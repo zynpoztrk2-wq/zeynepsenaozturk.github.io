@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essay Puzzle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful classroom game — warm, simple, one step at a time
+   IDEA: a puzzle board on crumpled blue paper, like the class slides: topic boxes, then outline pieces that click together
+   PICTURE: the topic boxes; then the outline board with pieces snapping into place
+   COLOUR and TYPE: royal blue paper, cream pieces, orange star, pink blob, coral asterisk; Chewy display, Nunito text
+   LAYOUT: one centred column (max 900px), small tabs on top, decorations pinned to the corners */
+:root{color-scheme:light;--blue:#3a40d8;--cream:#fbf3e6;--orange:#f2b04b;--pink:#f28fd9;--coral:#dc5a4b;--lilac:#cdd0ff;--ink:#1d2160;--muted:#5a5f92;--green:#1f8a5b;--line:#e4d9c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--cream);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(1100px 600px at 12% -5%,rgba(255,255,255,.10),transparent 60%),radial-gradient(900px 700px at 95% 35%,rgba(10,10,60,.18),transparent 60%),radial-gradient(800px 600px at 25% 95%,rgba(255,255,255,.07),transparent 60%),var(--blue);background-attachment:fixed}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.25;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.deco{position:fixed;pointer-events:none;z-index:0}
+.d1{top:-14px;left:-14px;width:clamp(90px,13vw,180px)}
+.d2{top:-24px;right:-14px;width:clamp(100px,15vw,210px)}
+.d3{bottom:-24px;left:-14px;width:clamp(90px,13vw,190px)}
+.d4{bottom:-34px;right:-34px;width:clamp(110px,16vw,240px)}
+.d5{top:46%;left:3%;width:30px}.d6{bottom:14%;right:11%;width:32px}
+@media(max-width:1100px){.deco{opacity:.5}.d5,.d6{display:none}}
+@media(max-width:700px){.d3,.d4{display:none}.d1,.d2{opacity:.35}}
+.hd,main{position:relative;z-index:1}
+h1,h2,h3{font-family:Chewy,'Arial Rounded MT Bold',Nunito,system-ui,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.hd{max-width:900px;margin:0 auto;padding:1.1rem 16px .4rem;display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center;justify-content:space-between}
+.logo{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:2rem;line-height:1}
+.logo small{display:block;font:700 .8rem Nunito,sans-serif;opacity:.8;margin-top:.2rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.3rem;background:rgba(0,0,40,.2);padding:.3rem;border-radius:999px}
+.tabs button{border:0;background:transparent;color:var(--cream);font-weight:800;font-size:.92rem;padding:.4rem .95rem;border-radius:999px;min-height:44px}
+.tabs button.on{background:var(--cream);color:var(--blue)}
+.tabs button[aria-disabled=true]{opacity:.45}
+main{max-width:900px;margin:0 auto;padding:0 16px 4rem}
+.hero{text-align:center;padding:1.4rem 0 1.4rem}
+.hero h1{font-size:clamp(2.6rem,8vw,4.4rem);text-transform:uppercase}
+.hero p{margin:.5rem auto 0;max-width:34rem;font-size:1.08rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:1rem}
+.tcard{position:relative;overflow:hidden;text-align:left;border:0;border-radius:22px;padding:1.1rem 1.1rem 1rem;min-height:200px;display:flex;flex-direction:column;gap:.45rem;color:var(--ink);box-shadow:0 6px 0 rgba(0,0,40,.25);transition:transform .15s}
+.tcard:hover{transform:translateY(-3px) rotate(-1deg)}
+.tcard:nth-child(even):hover{transform:translateY(-3px) rotate(1deg)}
+.tcard svg{position:absolute;top:-10px;right:-10px;width:66px;height:66px}
+.tt{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:1.55rem;line-height:1.05;padding-right:2.6rem}
+.tq{font-size:.92rem;line-height:1.4}
+.tstat{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.65);border-radius:999px;padding:.15rem .65rem}
+.c-cream{background:var(--cream)}.c-orange{background:var(--orange)}.c-pink{background:var(--pink)}.c-lilac{background:var(--lilac)}
+.top2{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:1rem 0 .3rem}
+.top2 h2{font-size:clamp(1.9rem,5vw,2.7rem)}
+.back{border:2px solid rgba(251,243,230,.6);background:transparent;color:var(--cream);font-weight:800;font-size:.9rem;border-radius:999px;padding:.3rem .9rem;min-height:44px}
+.q{margin:.2rem 0 1rem;font-size:1.02rem}
+.piece{position:relative;background:var(--cream);color:var(--ink);border-radius:18px;padding:1rem 1.1rem;margin-top:1.5rem;box-shadow:0 5px 0 rgba(0,0,40,.22)}
+.piece+.piece::before{content:'';position:absolute;top:-14px;left:36px;width:30px;height:30px;border-radius:50%;background:inherit}
+.piece.thesis{background:var(--orange)}
+.ptag{display:inline-block;font-weight:800;font-size:.78rem;background:var(--ink);color:var(--cream);border-radius:999px;padding:.1rem .65rem}
+.big{font-size:1.18rem;font-weight:800;margin:.45rem 0 0}
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.kw{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:1.5rem;line-height:1.1}
+.asp{font-size:.78rem;font-weight:700;color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:.05rem .55rem}
+.change{margin-left:auto;border:0;background:none;color:var(--muted);text-decoration:underline;font-weight:700;font-size:.88rem;min-height:40px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:.7rem}
+@media(max-width:560px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{border-radius:12px;padding:.55rem .7rem;display:flex;gap:.55rem;align-items:flex-start;font-weight:700;min-height:2.9rem}
+.ab{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--cream);font-size:.85rem;font-weight:800}
+.slot.full{background:#dcf2e5}
+.slot.empty{border:2.5px dashed #cdbfa6;color:var(--muted)}
+.slot.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.tray{margin-top:1.8rem}
+.tray h3{font-size:clamp(1.5rem,4vw,1.9rem)}
+.tray p{margin:.3rem 0 .9rem}
+.majors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:.75rem}
+.maj{border:0;border-radius:16px;background:var(--cream);color:var(--ink);padding:.9rem 1rem;text-align:left;display:grid;gap:.2rem;box-shadow:0 4px 0 rgba(0,0,40,.22);min-height:76px;transition:transform .15s}
+.maj:hover{transform:translateY(-2px)}
+.maj b{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-weight:400;font-size:1.35rem;line-height:1.1}
+.maj small{font-size:.78rem;font-weight:700;color:var(--muted)}
+.mcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media(max-width:560px){.mcards{grid-template-columns:minmax(0,1fr)}}
+.mc{border:3px solid transparent;border-radius:16px;background:var(--cream);color:var(--ink);padding:.85rem 1rem;text-align:left;font-weight:700;font-size:1.04rem;line-height:1.35;box-shadow:0 4px 0 rgba(0,0,40,.22);min-height:66px}
+.mc.got{background:#dcf2e5;border-color:var(--green);cursor:default}
+.mc.got::before{content:'✓ ';color:var(--green);font-weight:800}
+.mc.bad{background:var(--coral);color:#fff;cursor:default}
+.why{display:block;font-weight:600;font-size:.9rem;margin-top:.35rem}
+.mc.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.mc.shake,.slot.pop{animation:none}.tcard,.maj{transition:none}}
+.cta{margin-top:1.8rem;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.btn{border:0;border-radius:999px;background:var(--orange);color:var(--ink);font-weight:800;font-size:1.05rem;padding:.7rem 1.4rem;min-height:48px;box-shadow:0 4px 0 rgba(0,0,40,.25)}
+.btn.alt{background:var(--cream)}
+.btn.sm{font-size:.95rem;padding:.5rem 1.1rem;min-height:44px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;color:var(--cream);text-decoration:underline;font-weight:700;font-size:.92rem;min-height:44px}
+.confirm{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-weight:800}
+.bpills{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0 .9rem}
+.bp{border:2px solid rgba(251,243,230,.55);background:transparent;color:var(--cream);border-radius:999px;padding:.35rem 1rem;font-weight:800;font-size:.92rem;min-height:44px}
+.bp.on{background:var(--cream);color:var(--blue);border-color:var(--cream)}
+.mini{background:rgba(0,0,40,.2);border-radius:14px;padding:.7rem .95rem;font-size:.95rem;display:grid;gap:.25rem}
+.mini b{color:var(--orange);margin-right:.35rem}
+.dots{list-style:none;padding:0;margin:1rem 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
+.dot{width:100%;border:0;border-radius:12px;background:rgba(0,0,40,.22);color:var(--cream);padding:.45rem .3rem;font-weight:700;font-size:.8rem;line-height:1.2;display:grid;justify-items:center;gap:.25rem;min-height:60px}
+.dot i{font-style:normal;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:rgba(251,243,230,.25);font-weight:800}
+.dot.done i{background:var(--green);color:#fff}
+.dot.on{background:var(--cream);color:var(--ink)}
+.dot.on i{background:var(--orange);color:var(--ink)}
+@media(max-width:520px){.dot span{display:none}.dot{min-height:48px}}
+.card{background:var(--cream);color:var(--ink);border-radius:20px;padding:clamp(1rem,3vw,1.5rem);box-shadow:0 5px 0 rgba(0,0,40,.22)}
+.card h3{font-size:clamp(1.6rem,4vw,2rem);margin:.4rem 0 .15rem}
+.do{margin:.2rem 0 .6rem}
+.idea{background:#fff7de;border:2.5px dashed var(--orange);border-radius:12px;padding:.55rem .8rem;margin:.4rem 0 .8rem;font-weight:800}
+.idea span{color:var(--muted);font-weight:700}
+.strip{min-height:4.4rem;border:2.5px dashed #cdbfa6;border-radius:16px;padding:.6rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;background:#fff}
+.strip .ph{color:var(--muted);font-weight:700;padding:0 .3rem}
+.strip.ok{border-style:solid;border-color:var(--green);background:#e2f4ea}
+.strip.bad{border-style:solid;border-color:var(--coral)}
+.done-s{margin:0;font-size:1.2rem;font-weight:700;line-height:1.5;padding:.1rem .3rem}
+.done-s mark{background:var(--orange);color:var(--ink);border-radius:6px;padding:0 .25rem}
+.tray2{display:flex;flex-wrap:wrap;gap:.55rem;margin:.9rem 0 .4rem;min-height:3rem}
+.tile{border:2px solid var(--ink);background:var(--cream);color:var(--ink);border-radius:12px;padding:.45rem .8rem;font-weight:800;font-size:1.08rem;line-height:1.25;min-height:44px;box-shadow:0 3px 0 var(--ink);text-align:left;transition:transform .12s}
+.tile:hover{transform:translateY(-2px)}
+.tray2 .tile:nth-child(4n+1){background:#ffe0a0}.tray2 .tile:nth-child(4n+2){background:#fbd3f1}.tray2 .tile:nth-child(4n+3){background:#dfe1ff}.tray2 .tile:nth-child(4n){background:#d6f0e1}
+.strip .tile{background:#fff;box-shadow:0 2px 0 var(--ink)}
+.strip .tile.wrong{background:var(--coral);color:#fff;border-color:#a3342a}
+.tile.pop{animation:pop .3s}
+.msg{min-height:1.5rem;font-weight:800;margin:.45rem 0 0}
+.msg.ok{color:var(--green)}.msg.bad{color:#a3342a}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.link2{border:0;background:none;color:var(--muted);text-decoration:underline;font-weight:700;min-height:44px;padding:0 .4rem}
+.nav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1rem}
+.paper{margin-top:1.2rem}
+.phead2{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.wc{color:var(--muted);font-size:.9rem;font-weight:700;white-space:nowrap}
+.pv{font-size:1.12rem;line-height:1.95;margin:.6rem 0 0}
+.ps{border-radius:5px;padding:.1rem .15rem;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+.r-ts{background:#ffe0a0}.r-m{background:#dfe1ff}.r-e{background:#d6f0e1}
+.ps.gh{background:none;color:var(--muted);font-style:italic}
+.ps.cur{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.legend span{font-size:.78rem;font-weight:800;border-radius:6px;padding:.05rem .5rem}
+.fin{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.yay{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:1.5rem;color:var(--green);margin:0;flex-basis:100%}
+.rjoin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem;margin-top:.4rem}
+.rjoin .card h3{margin-top:0}
+.field{display:grid;gap:.25rem;margin:.6rem 0;font-weight:800;font-size:.92rem}
+.field input{border:2.5px solid var(--line);border-radius:12px;padding:.65rem .8rem;font:700 1.1rem Nunito,sans-serif;color:var(--ink);background:#fff;width:100%}
+.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(58,64,216,.2)}
+#rcode{text-transform:uppercase;letter-spacing:.2em;font-size:1.4rem}
+.err{color:#a3342a;font-weight:800;min-height:1.4rem;margin:.2rem 0}
+.rules{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}
+.rules span{background:rgba(0,0,40,.22);border-radius:999px;padding:.15rem .7rem;font-size:.85rem;font-weight:800}
+.card .rules span{background:#efe6d4;color:var(--ink)}
+.sbar{position:sticky;top:.5rem;z-index:3;margin:.8rem 0 .2rem;background:var(--ink);color:var(--cream);border-radius:18px;padding:.6rem .9rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;box-shadow:0 4px 0 rgba(0,0,40,.3)}
+.sbar .gname{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:1.35rem}
+.sbar .pts{margin-left:auto;font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:1.7rem;color:var(--orange);white-space:nowrap}
+.sbar small{font-weight:700;opacity:.85}
+.live{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;font-weight:800}
+.live::before{content:'';width:.6rem;height:.6rem;border-radius:50%;background:#9aa0c8}
+.live.on::before{background:#4ade80}
+.codebox{text-align:center;padding:1rem 0 .4rem}
+.codebox .lab2{font-weight:800;opacity:.9}
+.codebox .code{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:clamp(3.6rem,14vw,6.5rem);line-height:1;letter-spacing:.08em;color:var(--orange)}
+.board{display:grid;gap:.6rem;margin-top:1rem}
+.row{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:.8rem;align-items:center;background:var(--cream);color:var(--ink);border-radius:16px;padding:.7rem .9rem;box-shadow:0 4px 0 rgba(0,0,40,.22)}
+.row .rk{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:1.7rem;text-align:center}
+.row:nth-child(1) .rk{color:#c98a12}
+.row .tn{font-weight:800;font-size:1.12rem}
+.row .tm{font-size:.86rem;color:var(--muted);font-weight:700}
+.row .sc{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:1.8rem;white-space:nowrap}
+.note2{background:rgba(0,0,40,.22);border-radius:14px;padding:.8rem 1rem;margin-top:1rem;font-size:.95rem}
+@media(max-width:420px){.tabs button{padding:.35rem .65rem;font-size:.84rem}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile.pop{animation:none}}
+.codebox .qr{width:min(220px,60vw);margin:.8rem auto .3rem;background:#fff;border-radius:14px;padding:6px;border:4px solid var(--orange)}
+.codebox .qr svg{display:block;width:100%;height:auto}
+.jurl{font-size:.85rem;font-weight:700;opacity:.85;overflow-wrap:anywhere;margin:.2rem 0 0}
+
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,calc(100% + 2rem));opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--cream);font-weight:800;padding:.7rem 1.2rem;border-radius:14px;transition:transform .25s,opacity .25s,visibility .25s;z-index:9;max-width:90vw}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+</style>
+</head>
+<body>
+<svg class="deco d1" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 50C4 26 20 8 34 14 46 20 40 44 28 42 18 40 26 18 46 18 66 18 76 40 80 60 84 78 84 88 84 94" fill="none" stroke="#fbf3e6" stroke-width="8" stroke-linecap="round"/></svg>
+<svg class="deco d2" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,5 61,37 96,38 68,59 78,93 50,73 22,93 32,59 4,38 39,37" fill="#f2b04b" stroke="#f2b04b" stroke-width="7" stroke-linejoin="round"/></svg>
+<svg class="deco d3" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#dc5a4b" stroke-width="13"><path d="M52 4 47 96"/><path d="M10 30 90 68"/><path d="M14 74 86 26"/></g></svg>
+<svg class="deco d4" viewBox="0 0 100 100" aria-hidden="true"><path d="M24 96C8 92 6 72 10 56 14 40 22 30 30 32 38 34 34 50 36 58 42 40 54 18 68 10 82 4 90 14 84 28 78 40 66 52 62 60 72 52 86 48 94 56 100 64 90 72 80 76 68 80 64 90 52 94 42 98 32 98 24 96Z" fill="#f28fd9"/></svg>
+<svg class="deco d5" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#fbf3e6"/></svg>
+<svg class="deco d6" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="#fbf3e6"/></svg>
+<header class="hd">
+  <div class="logo">Essay Puzzle<small>Opinion essay · B2</small></div>
+  <nav class="tabs" aria-label="Sections">
+    <button data-act="view" data-v="topics">Topics</button>
+    <button data-act="view" data-v="outline">Outline</button>
+    <button data-act="view" data-v="build">Body Practice</button>
+    <button data-act="view" data-v="room">Room</button>
+  </nav>
+</header>
+<main id="app"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH={
+ star:'<polygon points="50,5 61,37 96,38 68,59 78,93 50,73 22,93 32,59 4,38 39,37" fill="%C" stroke="%C" stroke-width="7" stroke-linejoin="round"/>',
+ sparkle:'<path d="M50 4C54 38 62 46 96 50 62 54 54 62 50 96 46 62 38 54 4 50 38 46 46 38 50 4Z" fill="%C"/>',
+ asterisk:'<g stroke="%C" stroke-width="13"><path d="M52 4 47 96"/><path d="M10 30 90 68"/><path d="M14 74 86 26"/></g>',
+ blob:'<path d="M24 96C8 92 6 72 10 56 14 40 22 30 30 32 38 34 34 50 36 58 42 40 54 18 68 10 82 4 90 14 84 28 78 40 66 52 62 60 72 52 86 48 94 56 100 64 90 72 80 76 68 80 64 90 52 94 42 98 32 98 24 96Z" fill="%C"/>',
+ squiggle:'<path d="M8 50C4 26 20 8 34 14 46 20 40 44 28 42 18 40 26 18 46 18 66 18 76 40 80 60 84 78 84 88 84 94" fill="none" stroke="%C" stroke-width="9" stroke-linecap="round"/>'
+};
+const shape=(n,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${SH[n].replace(/%C/g,c)}</svg>`;
+
+const OTHER='This is about ',NEW='This is a new topic — it doesn’t support this reason.',OPP='This supports the opposite view.',DRAW='This is a drawback — it supports the opposite view.';
+const TOPICS=[
+ {id:'shop',c:'cream',sh:'star',shc:'#f2b04b',title:'Online shopping',q:'Some people think online shopping is better than shopping in stores. Do you agree or disagree?',thesis:'Shopping online is more beneficial than shopping in stores for several reasons.',majors:[
+  {kw:'Saving time',asp:'Personal / social life',ok:['no travel or traffic to reach the shops','shopping 24/7, even late at night'],no:[['lower prices on many websites',OTHER+'money — it belongs to another reason.'],['shop assistants give useful advice',OPP]]},
+  {kw:'Lower prices',asp:'Economics / money',ok:['easy to compare prices on different websites','frequent discounts and free delivery'],no:[['no long queues at the checkout',OTHER+'time — it belongs to another reason.'],['delivery creates a lot of packaging waste',DRAW]]},
+  {kw:'Wider choice',asp:'Personal / social life',ok:['millions of products in one place','products from other countries and small brands'],no:[['clothes cannot be tried on before buying',OPP],['online banking apps are more secure today',NEW]]},
+  {kw:'Easier access',asp:'Health',ok:['easier for people with disabilities or illnesses','elderly people do not need to carry heavy bags'],no:[['many people enjoy shopping with friends',OPP],['frequent discounts and free delivery',OTHER+'money — it belongs to another reason.']]}]},
+ {id:'job',c:'orange',sh:'sparkle',shc:'#fbf3e6',title:'Part-time jobs for students',q:'University students should have a part-time job while they are studying. Do you agree or disagree?',thesis:'Having a part-time job is beneficial for university students for several reasons.',majors:[
+  {kw:'Work experience',asp:'Professional life',ok:['a stronger CV after graduation','learning how a real workplace works'],no:[['earning their own pocket money',OTHER+'money — it belongs to another reason.'],['less time to study for exams',DRAW]]},
+  {kw:'Financial independence',asp:'Economics / money',ok:['paying for their own rent and books','less financial pressure on their families'],no:[['meeting people from different backgrounds',OTHER+'social life — it belongs to another reason.'],['feeling tired in morning classes',DRAW]]},
+  {kw:'Personal development',asp:'Personal / social life',ok:['better time management','more responsibility and self-confidence'],no:[['a job related to their university major',OTHER+'work experience — it belongs to another reason.'],['many universities have large libraries',NEW]]},
+  {kw:'Social skills',asp:'Personal / social life',ok:['communicating with customers and colleagues','teamwork with people of different ages'],no:[['paying for their own rent and books',OTHER+'money — it belongs to another reason.'],['online courses are more flexible',NEW]]}]},
+ {id:'transport',c:'pink',sh:'asterisk',shc:'#dc5a4b',title:'Free public transport',q:'Public transport should be free in big cities. Do you agree or disagree?',thesis:'Public transport should be free in big cities for several reasons.',majors:[
+  {kw:'Cleaner air',asp:'Environment',ok:['fewer cars, less air pollution','lower carbon emissions in the city'],no:[['saving money on fuel and parking',OTHER+'money — it belongs to another reason.'],['buses are often crowded at rush hour',DRAW]]},
+  {kw:'Saving money for families',asp:'Economics / money',ok:['no daily ticket costs for workers and students','more money for basic needs like food and rent'],no:[['fewer traffic accidents',OTHER+'safety — it belongs to another reason.'],['the government needs higher taxes to pay for it',DRAW]]},
+  {kw:'Equal opportunities',asp:'Society & culture',ok:['low-income people can reach jobs and hospitals','students can travel to school and university easily'],no:[['lower carbon emissions in the city',OTHER+'the environment — it belongs to another reason.'],['many tourists visit big cities every year',NEW]]},
+  {kw:'Safer roads',asp:'Security',ok:['fewer cars, fewer traffic accidents','fewer people driving after drinking alcohol'],no:[['more money for basic needs like food and rent',OTHER+'money — it belongs to another reason.'],['metro stations can feel unsafe late at night',OPP]]}]},
+ {id:'phones',c:'lilac',sh:'blob',shc:'#f28fd9',title:'Phones at school',q:'Smartphones should be banned in schools. Do you agree or disagree?',thesis:'Smartphones should be banned in schools for several reasons.',majors:[
+  {kw:'Better concentration',asp:'Education',ok:['no notifications during lessons','students listen and take notes better'],no:[['less cyberbullying at school',OTHER+'safety — it belongs to another reason.'],['phones help students find information quickly',OPP]]},
+  {kw:'Stronger friendships',asp:'Personal / social life',ok:['more face-to-face talk during breaks','more games and sports with classmates'],no:[['higher exam results',OTHER+'education — it belongs to another reason.'],['parents cannot reach their children in an emergency',OPP]]},
+  {kw:'Less cyberbullying',asp:'Security',ok:['no secret photos or videos of classmates','fewer hurtful messages during school hours'],no:[['more time to play outside',OTHER+'friendships — it belongs to another reason.'],['new phone models come out every year',NEW]]},
+  {kw:'Better health',asp:'Health',ok:['less stress and anxiety from social media','less screen time, fewer headaches and eye problems'],no:[['students take better notes',OTHER+'concentration — it belongs to another reason.'],['some apps help students relax',OPP]]}]},
+ {id:'remote',c:'cream',sh:'asterisk',shc:'#dc5a4b',title:'Working from home',q:'Working from home is better than working in an office. Do you agree or disagree?',thesis:'Working from home has several advantages over working in an office.',majors:[
+  {kw:'Higher productivity',asp:'Professional life',ok:['fewer interruptions from colleagues','a quiet, comfortable place to work'],no:[['more time with family',OTHER+'personal life — it belongs to another reason.'],['the internet connection may be slow',DRAW]]},
+  {kw:'Work–life balance',asp:'Personal / social life',ok:['more time with family','flexible hours for hobbies and exercise'],no:[['companies save money on electricity',OTHER+'money — it belongs to another reason.'],['some people feel lonely at home',DRAW]]},
+  {kw:'Lower costs',asp:'Economics / money',ok:['no money spent on transport and lunches out','companies save on office rent'],no:[['less air pollution from cars',OTHER+'the environment — it belongs to another reason.'],['home electricity bills may go up',DRAW]]},
+  {kw:'Cleaner environment',asp:'Environment',ok:['fewer cars on the roads every morning','less energy used by big office buildings'],no:[['fewer interruptions from colleagues',OTHER+'productivity — it belongs to another reason.'],['offices often have better equipment',OPP]]}]},
+ {id:'pets',c:'orange',sh:'squiggle',shc:'#fbf3e6',title:'Living with a pet',q:'Living with a pet brings many benefits to people. Do you agree or disagree?',thesis:'Having a pet is beneficial for people in several ways.',majors:[
+  {kw:'Physical health',asp:'Health · physical',ok:['daily walks with a dog','a more active lifestyle, lower risk of heart disease'],no:[['less loneliness for elderly people',OTHER+'emotions — it belongs to another reason.'],['pet food and vet bills are expensive',DRAW]]},
+  {kw:'Emotional support',asp:'Health · mental',ok:['less loneliness, especially for elderly people','lower stress after a long day'],no:[['daily walks with a dog',OTHER+'physical health — it belongs to another reason.'],['some people are allergic to cats',DRAW]]},
+  {kw:'Teaching children responsibility',asp:'Personal / social life',ok:['feeding and cleaning the pet every day','learning to care for another living thing'],no:[['meeting other dog owners in the park',OTHER+'social life — it belongs to another reason.'],['pets can damage furniture',DRAW]]},
+  {kw:'Social connections',asp:'Personal / social life',ok:['meeting other pet owners in parks','an easy way to start a conversation'],no:[['learning to care for another living thing',OTHER+'responsibility — it belongs to another reason.'],['many flats do not allow pets',DRAW]]}]},
+ {id:'fashion',c:'pink',sh:'star',shc:'#f2b04b',title:'Fast fashion',q:'Buying cheap, fast-fashion clothes is harmful. Do you agree or disagree?',thesis:'Fast fashion is harmful for several reasons.',majors:[
+  {kw:'Environmental damage',asp:'Environment',ok:['huge amounts of textile waste','water pollution from dyes and chemicals'],no:[['very low wages for factory workers',OTHER+'workers — it belongs to another reason.'],['cheap clothes help families save money',OPP]]},
+  {kw:'Poor working conditions',asp:'Professional life',ok:['very low wages for factory workers','long hours in unsafe buildings'],no:[['clothes lose their shape quickly',OTHER+'quality and money — it belongs to another reason.'],['new styles in the shops every season',OPP]]},
+  {kw:'Wasting money',asp:'Economics / money',ok:['low-quality clothes wear out quickly','buying many things people do not need'],no:[['plastic fibres end up in the sea',OTHER+'the environment — it belongs to another reason.'],['fashion shows are popular on social media',NEW]]},
+  {kw:'Pressure to follow trends',asp:'Society & culture',ok:['new trends on social media every week','ads that make people want more and more'],no:[['long hours in unsafe buildings',OTHER+'workers — it belongs to another reason.'],['some brands now use recycled cotton',OPP]]}]},
+ {id:'volunteer',c:'lilac',sh:'sparkle',shc:'#3a40d8',title:'Volunteering',q:'Volunteering brings many benefits to young people. Do you agree or disagree?',thesis:'Volunteering offers young people several important benefits.',majors:[
+  {kw:'Useful skills',asp:'Professional life',ok:['teamwork and leadership skills','experience for a future CV'],no:[['making new friends',OTHER+'social life — it belongs to another reason.'],['it takes time away from studying',DRAW]]},
+  {kw:'New friendships',asp:'Personal / social life',ok:['meeting people with similar interests','feeling part of a community'],no:[['experience for a future CV',OTHER+'skills — it belongs to another reason.'],['volunteers do not get paid',DRAW]]},
+  {kw:'Happiness and well-being',asp:'Health · mental',ok:['a sense of purpose','less stress and a better mood'],no:[['teamwork and leadership skills',OTHER+'skills — it belongs to another reason.'],['some projects are physically tiring',DRAW]]},
+  {kw:'Awareness of social problems',asp:'Society & culture',ok:['understanding poverty and inequality','more empathy for people in need'],no:[['less stress and a better mood',OTHER+'well-being — it belongs to another reason.'],['many universities offer online courses',NEW]]}]}
+];
+
+/* Room topics — not on the main Topics page */
+const RTOPICS=[
+ {id:'uniform',c:'orange',sh:'star',shc:'#fbf3e6',title:'School uniforms',q:'All students should wear a school uniform. Do you agree or disagree?',thesis:'Wearing a school uniform has several benefits for students.',majors:[
+  {kw:'Equality',asp:'Society & culture',ok:['no visible difference between rich and poor students','less pressure to wear expensive brands'],no:[['uniforms are cheaper than many clothes',OTHER+'money — it belongs to another reason.'],['students cannot show their own style',OPP]]},
+  {kw:'Saving money',asp:'Economics / money',ok:['one uniform instead of many fashionable clothes','families spend less on clothes every year'],no:[['getting dressed takes less time in the morning',OTHER+'time — it belongs to another reason.'],['uniforms can be uncomfortable in hot weather',DRAW]]},
+  {kw:'Better focus',asp:'Education',ok:['fewer distractions about fashion in class','a serious atmosphere for learning'],no:[['less bullying about clothes',OTHER+'safety — it belongs to another reason.'],['uniforms are popular in many countries',NEW]]},
+  {kw:'Safety',asp:'Security',ok:['strangers are easy to notice in the school','less bullying about clothes'],no:[['families spend less on clothes every year',OTHER+'money — it belongs to another reason.'],['students cannot show their own style',OPP]]}]},
+ {id:'fourday',c:'pink',sh:'sparkle',shc:'#fbf3e6',title:'A four-day work week',q:'Companies should introduce a four-day work week. Do you agree or disagree?',thesis:'A four-day work week would bring several advantages.',majors:[
+  {kw:'Better health',asp:'Health',ok:['more time to rest and sleep','lower stress and less burnout'],no:[['companies save money on electricity',OTHER+'money — it belongs to another reason.'],['some customers need services five days a week',OPP]]},
+  {kw:'Higher productivity',asp:'Professional life',ok:['rested workers focus better','fewer unnecessary meetings'],no:[['more time with family',OTHER+'personal life — it belongs to another reason.'],['work may become more stressful on four days',DRAW]]},
+  {kw:'Family and free time',asp:'Personal / social life',ok:['more time with family','time for hobbies and learning new skills'],no:[['lower stress and less burnout',OTHER+'health — it belongs to another reason.'],['salaries might be reduced',DRAW]]},
+  {kw:'Cleaner environment',asp:'Environment',ok:['fewer commuters on the roads','less energy used in offices'],no:[['rested workers focus better',OTHER+'productivity — it belongs to another reason.'],['people may travel more by plane at weekends',OPP]]}]},
+ {id:'cycling',c:'cream',sh:'squiggle',shc:'#3a40d8',title:'Cycling in the city',q:'Governments should encourage people to cycle instead of driving in cities. Do you agree or disagree?',thesis:'Governments should encourage cycling in cities for several reasons.',majors:[
+  {kw:'Fitness',asp:'Health',ok:['regular exercise on the way to work','lower risk of heart disease and obesity'],no:[['no money spent on fuel or parking',OTHER+'money — it belongs to another reason.'],['cycling in heavy traffic can be dangerous',DRAW]]},
+  {kw:'Cleaner cities',asp:'Environment',ok:['no exhaust fumes','less noise in the streets'],no:[['regular exercise on the way to work',OTHER+'health — it belongs to another reason.'],['bike lanes take space from cars',OPP]]},
+  {kw:'Saving money',asp:'Economics / money',ok:['no money spent on fuel or parking','bikes are cheap to repair'],no:[['less noise in the streets',OTHER+'the environment — it belongs to another reason.'],['good bicycles can be expensive',OPP]]},
+  {kw:'Less traffic',asp:'Society & culture',ok:['fewer cars in the city centre','faster journeys in rush hour'],no:[['bikes are cheap to repair',OTHER+'money — it belongs to another reason.'],['it is difficult to cycle in the rain',DRAW]]}]},
+ {id:'zoos',c:'lilac',sh:'blob',shc:'#f28fd9',title:'Zoos',q:'Zoos should be closed. Do you agree or disagree?',thesis:'Zoos should be closed for several reasons.',majors:[
+  {kw:'Animal welfare',asp:'Society & culture',ok:['small cages instead of natural habitats','stress and unusual behaviour in animals'],no:[['zoos earn money from tickets',OTHER+'money — it doesn’t support this reason.'],['zoos protect endangered species',OPP]]},
+  {kw:'The wrong message for children',asp:'Education',ok:['animals seem like toys for entertainment','children do not see real animal behaviour'],no:[['small cages instead of natural habitats',OTHER+'animal welfare — it belongs to another reason.'],['school trips to zoos are fun',OPP]]},
+  {kw:'Better alternatives',asp:'Environment',ok:['protecting animals in their natural habitats','wildlife documentaries and virtual tours'],no:[['animals seem like toys for entertainment',OTHER+'education — it belongs to another reason.'],['zoos create jobs in cities',OPP]]},
+  {kw:'Health risks for animals',asp:'Health',ok:['diseases spread easily in crowded zoos','unhealthy food from visitors'],no:[['zoos earn money from tickets',OTHER+'money — it doesn’t support this reason.'],['zoo vets give animals regular check-ups',OPP]]}]},
+ {id:'recycling',c:'orange',sh:'asterisk',shc:'#dc5a4b',title:'Compulsory recycling',q:'Recycling should be compulsory for every household. Do you agree or disagree?',thesis:'Recycling should be compulsory for several reasons.',majors:[
+  {kw:'Less waste',asp:'Environment',ok:['less rubbish in landfills','less plastic in the sea'],no:[['new jobs in recycling centres',OTHER+'jobs — it belongs to another reason.'],['sorting rubbish takes time',DRAW]]},
+  {kw:'Saving natural resources',asp:'Environment',ok:['fewer trees cut down for paper','reusing metal and glass'],no:[['less plastic in the sea',OTHER+'waste — it belongs to another reason.'],['recycling factories also use energy',DRAW]]},
+  {kw:'New jobs',asp:'Professional life',ok:['workers needed in recycling centres','new businesses that make recycled products'],no:[['less rubbish in landfills',OTHER+'waste — it belongs to another reason.'],['some families do not have space for many bins',DRAW]]},
+  {kw:'Responsible citizens',asp:'Society & culture',ok:['everyone shares the responsibility','children learn good habits at home'],no:[['workers needed in recycling centres',OTHER+'jobs — it belongs to another reason.'],['people should be free to choose',OPP]]}]},
+ {id:'coding',c:'pink',sh:'star',shc:'#f2b04b',title:'Coding at primary school',q:'Coding should be taught at primary school. Do you agree or disagree?',thesis:'Coding should be taught at primary school for several reasons.',majors:[
+  {kw:'Future jobs',asp:'Professional life',ok:['many future jobs need digital skills','an early start for a career in technology'],no:[['better problem-solving skills',OTHER+'thinking skills — it belongs to another reason.'],['young children need more time to play outside',OPP]]},
+  {kw:'Problem-solving',asp:'Education',ok:['breaking big problems into small steps','learning from mistakes'],no:[['many future jobs need digital skills',OTHER+'jobs — it belongs to another reason.'],['computers are expensive for some schools',DRAW]]},
+  {kw:'Creativity',asp:'Personal / social life',ok:['creating their own games and stories','turning ideas into real projects'],no:[['learning from mistakes',OTHER+'problem-solving — it belongs to another reason.'],['too much screen time is unhealthy',OPP]]},
+  {kw:'Teamwork',asp:'Personal / social life',ok:['working on projects in pairs and groups','sharing ideas to solve problems'],no:[['creating their own games and stories',OTHER+'creativity — it belongs to another reason.'],['some children prefer to work alone',OPP]]}]}
+];
+/* Model sentences, chunked with " / ". ts has no sequence word (added by body position);
+   ms[i] and ex[i] belong to minor ok[i]; minor 2 gets an addition linker in front. */
+const SENT={
+ shop:[
+  {ts:'online shopping / saves / a lot of time / for busy people.',ms:['Online shoppers / do not need to travel / to the shops / or sit in traffic.','Online stores / are open / 24 hours a day, / seven days a week.'],ex:['For example, / a working parent / can order / groceries / during a lunch break.','As a result, / people with long working hours / can shop / late at night.']},
+  {ts:'products / are often / cheaper online / than in stores.',ms:['Shoppers / can easily compare / the prices / on different websites.','Online stores / frequently offer / discounts / and free delivery.'],ex:['For instance, / a student / can find / the cheapest laptop / in a few minutes.','As a result, / families / may save / a considerable amount of money / every year.']},
+  {ts:'online shopping / offers / a much wider choice / of products.',ms:['Large websites / sell / millions of products / in one place.','Customers / can buy / products / from other countries and small brands.'],ex:['For example, / a shopper / can compare / hundreds of shoes / on one website.','For instance, / people in small towns / can order / books and clothes / that local shops do not sell.']},
+  {ts:'online shopping / makes life easier / for people / with health problems.',ms:['People with disabilities or illnesses / can shop / from home / without any difficulty.','Elderly people / do not have to carry / heavy bags / from the shops.'],ex:['For example, / a person in a wheelchair / can order / everything / with a few clicks.','As a result, / they / can avoid / back pain / and tiring trips.']}],
+ job:[
+  {ts:'a part-time job / gives / students / valuable work experience.',ms:['Students with work experience / usually have / a stronger CV / after graduation.','Students / learn / how a real workplace works / before they graduate.'],ex:['For example, / employers / often prefer / candidates / who have already worked.','For instance, / they / learn / to follow instructions / and meet deadlines.']},
+  {ts:'a part-time job / helps / students / become financially independent.',ms:['Working students / can pay / for their own rent and books.','Families / feel / less financial pressure / when their children earn money.'],ex:['For example, / a student / can use / a weekend salary / to buy textbooks.','As a result, / parents / may spend / more money / on other needs.']},
+  {ts:'working / while studying / supports / personal development.',ms:['Students with jobs / learn / to manage their time / better.','A job / gives / young people / more responsibility and self-confidence.'],ex:['For example, / they / plan / their study hours / around their shifts.','As a result, / they / feel / more mature / in their daily lives.']},
+  {ts:'students / can develop / important social skills / at work.',ms:['Working students / need to communicate / with customers / and colleagues.','Students / work in teams / with people / of different ages.'],ex:['For instance, / a café worker / learns / to stay polite / with difficult customers.','As a result, / they / become / better team players / in group projects.']}],
+ transport:[
+  {ts:'free public transport / can make / the air in big cities / cleaner.',ms:['If transport is free, / fewer people / drive their cars, / so there is less air pollution.','Fewer cars on the roads / mean / lower carbon emissions / in the city.'],ex:['For example, / cities with free buses / may have / cleaner air / during rush hour.','As a result, / the city / can fight / climate change / more effectively.']},
+  {ts:'free public transport / helps / families / save money.',ms:['Workers and students / do not have to pay / for tickets every day.','Families / have / more money / for basic needs / like food and rent.'],ex:['For example, / a student / who travels daily / can save / a large part of their pocket money.','As a result, / low-income families / may feel / less financial stress.']},
+  {ts:'free transport / gives / everyone / equal opportunities.',ms:['People on low incomes / can reach / jobs and hospitals / more easily.','Students / can travel / to school and university / without worrying about the cost.'],ex:['For instance, / an unemployed person / can attend / job interviews / in other parts of the city.','As a result, / more young people / may continue / their education.']},
+  {ts:'free public transport / can make / the roads / safer.',ms:['With fewer cars on the roads, / there are / fewer traffic accidents.','People / are less likely / to drive / after drinking alcohol.'],ex:['For example, / pedestrians and cyclists / can travel / more safely / in city centres.','For instance, / people / can take / a free night bus / home after a party.']}],
+ phones:[
+  {ts:'students / can concentrate better / without smartphones in class.',ms:['Without phones, / students / do not get / notifications / during lessons.','Students / listen to the teacher / and take notes / more carefully.'],ex:['For example, / a student / can follow / a difficult maths lesson / without any distraction.','As a result, / they / may get / better grades / in their exams.']},
+  {ts:'a phone ban / can help / students / build stronger friendships.',ms:['Students / talk / face to face / during breaks.','Students / play / more games and sports / with their classmates.'],ex:['For instance, / they / share / their ideas / instead of scrolling through social media.','As a result, / they / feel / closer / to each other.']},
+  {ts:'banning phones / can reduce / cyberbullying / at school.',ms:['Students / cannot take / secret photos or videos / of their classmates.','There are / fewer hurtful messages / during school hours.'],ex:['For example, / an embarrassing video / cannot be shared / with the whole school.','As a result, / students / may feel / safer / at school.']},
+  {ts:'a phone ban / can improve / students’ health.',ms:['Students / experience / less stress and anxiety / from social media.','Less screen time / can lead to / fewer headaches / and eye problems.'],ex:['For instance, / they / do not worry / about likes and comments / during the school day.','As a result, / students / may feel / more energetic / in the afternoon.']}],
+ remote:[
+  {ts:'employees / are often / more productive / at home.',ms:['People / who work from home / have / fewer interruptions / from colleagues.','Home / can be / a quiet and comfortable place / to work.'],ex:['For example, / a writer / can focus / on a report / for hours without stopping.','As a result, / employees / may finish / their tasks / more quickly.']},
+  {ts:'remote work / creates / a better balance / between work and private life.',ms:['Employees / can spend / more time / with their families.','Flexible hours / leave / time / for hobbies and exercise.'],ex:['For instance, / parents / can have breakfast / with their children every morning.','As a result, / employees / may feel / happier and healthier.']},
+  {ts:'working from home / reduces / costs / for both employees and companies.',ms:['Employees / do not spend money / on transport / or lunches out.','Companies / can save / a lot of money / on office rent.'],ex:['For example, / a worker / can save / the cost of a monthly bus pass.','As a result, / companies / may invest / more money / in their employees.']},
+  {ts:'remote work / is better / for the environment.',ms:['When people work from home, / there are / fewer cars on the roads / every morning.','Big office buildings / use / less energy / for heating, cooling and lighting.'],ex:['As a result, / the air in big cities / may become / cleaner.','For example, / an empty office floor / does not need / air conditioning / all day.']}],
+ pets:[
+  {ts:'pets / can improve / their owners’ physical health.',ms:['Dog owners / usually / go for walks / every day.','An active lifestyle / can lower / the risk / of heart disease.'],ex:['For example, / a thirty-minute walk / helps / owners / stay fit.','As a result, / pet owners / may visit / the doctor / less often.']},
+  {ts:'pets / provide / important emotional support / to people.',ms:['A pet / can reduce / loneliness, / especially for elderly people.','Spending time with a pet / can lower / stress / after a long day.'],ex:['For instance, / an elderly person / who lives alone / may feel / less lonely with a cat.','As a result, / owners / may sleep better / and feel calmer.']},
+  {ts:'pets / can teach / children / responsibility.',ms:['Children / have to feed and clean / their pet / every day.','Children / learn / to care for / another living thing.'],ex:['For example, / a child / may take / the dog / for a walk after school.','As a result, / they / become / kinder and more patient.']},
+  {ts:'having a pet / can help / people / make new social connections.',ms:['Pet owners / often meet / other pet owners / in parks.','A pet / is / an easy way / to start a conversation.'],ex:['For instance, / dog owners / may become friends / during their morning walks.','As a result, / shy people / may feel / more comfortable / with strangers.']}],
+ fashion:[
+  {ts:'fast fashion / causes / serious damage / to the environment.',ms:['Cheap clothes / are thrown away quickly, / so they create / huge amounts of textile waste.','Dyes and chemicals / from factories / pollute / rivers and seas.'],ex:['For example, / many old T-shirts / end up / in landfills after a few months.','As a result, / fish and other animals / may die / in polluted water.']},
+  {ts:'fast fashion / depends on / poor working conditions.',ms:['Many factory workers / earn / very low wages.','Workers / often work / long hours / in unsafe buildings.'],ex:['For instance, / some workers / cannot afford / enough food / for their families.','As a result, / factory accidents / may injure / many people.']},
+  {ts:'fast fashion / makes / people / waste money.',ms:['Low-quality clothes / wear out / quickly.','People / often buy / many things / that they do not need.'],ex:['For example, / a cheap sweater / may lose / its shape / after a few washes.','As a result, / their wardrobes / are full of clothes / that they never wear.']},
+  {ts:'fast fashion / puts / pressure on people / to follow trends.',ms:['Social media / shows / new trends / every week.','Advertisements / make / people / want more and more.'],ex:['For instance, / teenagers / may feel / old-fashioned / in last year’s clothes.','As a result, / many people / go shopping / even when they do not need anything.']}],
+ volunteer:[
+  {ts:'volunteering / helps / young people / gain useful skills.',ms:['Volunteers / develop / teamwork and leadership skills.','Volunteering / gives / young people / valuable experience / for their future CV.'],ex:['For example, / a volunteer / may organise / a charity event / with a team.','As a result, / employers / may see / them / as responsible candidates.']},
+  {ts:'volunteering / is / a great way / to make new friends.',ms:['Volunteers / meet / people / with similar interests.','Young volunteers / feel / part of a community.'],ex:['For instance, / students / who clean a beach together / often stay in touch.','As a result, / they / feel / less lonely / in a new city.']},
+  {ts:'volunteering / can improve / young people’s well-being.',ms:['Helping others / gives / young people / a sense of purpose.','Volunteering / can lead to / less stress / and a better mood.'],ex:['For example, / a student / who teaches children / may feel / proud and useful.','As a result, / volunteers / often feel / happier / in their daily lives.']},
+  {ts:'volunteering / makes / young people / more aware / of social problems.',ms:['Volunteers / understand / poverty and inequality / better.','Young people / develop / more empathy / for people in need.'],ex:['For instance, / working in a food bank / shows / how difficult life can be / for poor families.','As a result, / they / may want / to help their communities / in the future.']}],
+ uniform:[
+  {ts:'school uniforms / create / a feeling of equality / among students.',ms:['Students from rich and poor families / look / the same / in a uniform.','Students / feel / less pressure / to wear expensive brands.'],ex:['For example, / a student / from a low-income family / does not feel different / at school.','As a result, / teenagers / may judge each other less / by their clothes.']},
+  {ts:'uniforms / help / families / save money.',ms:['Parents / buy / one uniform / instead of many fashionable clothes.','Families / spend / less money on clothes / every year.'],ex:['For instance, / parents / do not need to buy / new trainers / every season.','As a result, / they / can use / the money / for books and other needs.']},
+  {ts:'uniforms / help / students / focus on their lessons.',ms:['There are / fewer distractions / about fashion / in class.','A uniform / creates / a serious atmosphere / for learning.'],ex:['For example, / students / do not spend time / comparing their clothes.','As a result, / they / may pay more attention / to the teacher.']},
+  {ts:'school uniforms / can make / schools / safer.',ms:['Teachers / can easily notice / strangers / in the school.','There is / less bullying / about clothes and appearance.'],ex:['For instance, / staff / can quickly find / their students / on a school trip.','As a result, / shy students / may feel / more comfortable / at school.']}],
+ fourday:[
+  {ts:'a shorter week / can improve / employees’ health.',ms:['Employees / have / more time / to rest and sleep.','A three-day weekend / can lower / stress / and prevent burnout.'],ex:['For example, / workers / can go to the gym / or see a doctor / on their day off.','As a result, / fewer people / may take / sick leave.']},
+  {ts:'employees / are often / more productive / in a shorter week.',ms:['Rested workers / focus / better / on their tasks.','Managers / plan / fewer unnecessary meetings.'],ex:['For instance, / a team / may finish / the same project / in less time.','As a result, / the company / does not lose / any work.']},
+  {ts:'a four-day week / gives / people / more free time.',ms:['Parents / can spend / more time / with their families.','Employees / have time / for hobbies / and learning new skills.'],ex:['For example, / a father / can take his children / to the park / every Friday.','As a result, / people / may feel / happier / with their lives.']},
+  {ts:'a shorter work week / is good / for the environment.',ms:['There are / fewer commuters on the roads / one day a week.','Offices / use / less energy / for lighting and heating.'],ex:['For instance, / traffic in big cities / may decrease / on Fridays.','As a result, / companies / may reduce / their carbon emissions.']}],
+ cycling:[
+  {ts:'cycling / helps / people / stay fit.',ms:['Cyclists / get / regular exercise / on the way to work.','Cycling / can lower / the risk / of heart disease and obesity.'],ex:['For example, / a twenty-minute ride / is / a good daily workout.','As a result, / people / may need / fewer visits to the doctor.']},
+  {ts:'more bicycles / mean / cleaner cities.',ms:['Bicycles / do not produce / exhaust fumes.','Streets / become / quieter / with fewer cars.'],ex:['For instance, / bike-friendly cities / often have / cleaner air.','As a result, / people / can enjoy / walking / in the city centre.']},
+  {ts:'cycling / is much cheaper / than driving.',ms:['Cyclists / do not spend money / on fuel or parking.','Repairing a bicycle / costs / much less / than repairing a car.'],ex:['For example, / a student / can save / a lot of money / every month.','As a result, / families / may spend less / on transport.']},
+  {ts:'cycling / can reduce / traffic / in big cities.',ms:['There are / fewer cars / in the city centre.','Cyclists / can travel / faster / during rush hour.'],ex:['For instance, / a cyclist / can pass / long lines of cars / at traffic lights.','As a result, / buses and ambulances / can move / more quickly.']}],
+ zoos:[
+  {ts:'zoos / are often harmful / to animals.',ms:['Many animals / live / in small cages / instead of natural habitats.','Animals in zoos / may suffer / from stress / and show unusual behaviour.'],ex:['For example, / a lion / cannot run / long distances / in a small area.','As a result, / some animals / walk / in circles / all day.']},
+  {ts:'zoos / send / the wrong message / to children.',ms:['Children / may see / animals / as toys for entertainment.','Children / do not see / how animals / really behave in the wild.'],ex:['For instance, / visitors / often shout / at animals / to make them move.','As a result, / young people / may not learn / to respect nature.']},
+  {ts:'there are / better ways / to protect animals.',ms:['Money / can be spent / on protecting animals / in their natural habitats.','Documentaries and virtual tours / can show / wild animals / without cages.'],ex:['For example, / national parks / protect / whole ecosystems.','As a result, / people / can still learn / about animals.']},
+  {ts:'zoos / can be dangerous / for animals’ health.',ms:['Diseases / can spread easily / in crowded zoos.','Some visitors / give / animals / unhealthy food.'],ex:['For instance, / one sick animal / may infect / others / in the same area.','As a result, / animals / may become / overweight / or ill.']}],
+ recycling:[
+  {ts:'compulsory recycling / can reduce / waste.',ms:['There is / less rubbish / in landfills.','Less plastic / ends up / in the sea.'],ex:['For example, / plastic bottles / can become / new products / instead of rubbish.','As a result, / sea animals / may be / safer.']},
+  {ts:'recycling / helps / save / natural resources.',ms:['Recycled paper / means / fewer trees / are cut down.','Metal and glass / can be reused / many times.'],ex:['For instance, / old cans / can be turned / into new ones.','As a result, / forests / can be protected / for the future.']},
+  {ts:'recycling / creates / new jobs.',ms:['Recycling centres / need / many workers.','New businesses / make / products / from recycled materials.'],ex:['For example, / some companies / make / clothes / from old plastic bottles.','As a result, / local unemployment / may decrease.']},
+  {ts:'compulsory recycling / makes / people / more responsible citizens.',ms:['Every household / shares / the responsibility / for the environment.','Children / learn / good habits / at home.'],ex:['For instance, / children / who sort rubbish with their parents / often keep this habit / as adults.','As a result, / the whole community / may become / cleaner.']}],
+ coding:[
+  {ts:'coding / prepares / children / for future jobs.',ms:['Many future jobs / are likely to need / digital skills.','Children / get / an early start / for a career in technology.'],ex:['For example, / engineers and doctors / already use / software / every day.','As a result, / they / may find / good jobs / more easily.']},
+  {ts:'coding / improves / children’s problem-solving skills.',ms:['Children / learn / to break big problems / into small steps.','Coding / teaches / children / to learn from their mistakes.'],ex:['For instance, / a child / has to find / the error / when a program does not work.','As a result, / they / may do better / in maths and science.']},
+  {ts:'coding / helps / children / become more creative.',ms:['Children / can create / their own games / and stories.','Coding / helps / children / turn their ideas into real projects.'],ex:['For example, / a class / can design / a simple game / about animals.','As a result, / children / feel / proud / of their work.']},
+  {ts:'coding lessons / can improve / teamwork.',ms:['Students / often work / on projects / in pairs and groups.','Students / share / ideas / to solve problems together.'],ex:['For instance, / one student / writes the code / while another / tests it.','As a result, / they / learn / to listen / to each other.']}]
+};
+[...TOPICS,...RTOPICS].forEach(t=>t.majors.forEach((m,i)=>Object.assign(m,SENT[t.id][i])));
+
+const STEPS=[
+ {k:'ts',r:'ts',short:'Topic sentence',name:'Topic sentence',do:'Build the topic sentence. It starts with a sequence word and states the major reason.'},
+ {k:'m1',r:'m',short:'Minor 1',name:'Minor support 1',do:'Build minor support 1. It explains minor idea a.'},
+ {k:'e1',r:'e',short:'Example 1',name:'Example or result',do:'Build the example or result for minor support 1.'},
+ {k:'m2',r:'m',short:'Minor 2',name:'Minor support 2',do:'Build minor support 2. It starts with an addition linker.'},
+ {k:'e2',r:'e',short:'Example 2',name:'Example or result',do:'Build the example or result for minor support 2.'}
+];
+const SEQW=['Firstly,','Secondly,','Finally,'],ADDW=['Moreover,','In addition,','Furthermore,'];
+const PTS={minor:10,wrong:-5,first:20,retry:10,hint:5};
+const words=t=>(String(t).trim().match(/\S+/g)||[]).length;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,20);
+
+const KEY='essayPuzzle.v1';
+let S=null,pending=null,lastBad=null,lastGot=null,lastTile=null,joinErr='';
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||typeof S!=='object'||!S.data) S={view:'topics',topic:null,data:{},bb:0,step:0};
+const blankRoom=()=>({role:null,code:'',team:'',topic:null,data:{},score:0,stage:'pick',bb:0,step:0});
+if(!S.room||typeof S.room!=='object') S.room=blankRoom();
+if(S.room.role==='team'&&!S.room.sid) S.room.sid=Math.random().toString(36).slice(2,12);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const inRoom=()=>S.view==='room'&&S.room.role==='team';
+const P=()=>inRoom()?S.room:S;
+const T=()=>inRoom()?RTOPICS.find(t=>t.id===S.room.topic):TOPICS.find(t=>t.id===S.topic);
+const D=()=>{const box=inRoom()?S.room.data:S.data,id=inRoom()?S.room.topic:S.topic;return box[id]||(box[id]={bodies:[]})};
+const isDone=b=>b.got.length===2;
+const sentOk=(b,k)=>!!(b.w&&b.w[k]&&b.w[k].ok);
+const written=b=>STEPS.every(s=>sentOk(b,s.k));
+const started=b=>!!b.w&&Object.values(b.w).some(w=>w.placed.length||w.ok);
+const doneCount=()=>T()?D().bodies.filter(isDone).length:0;
+const mText=(t,b,i)=>{const m=t.majors[b.m];return i<2?m.ok[i]:m.no[i-2][0]};
+const firstEmpty=b=>{const i=STEPS.findIndex(s=>!sentOk(b,s.k));return i<0?4:i};
+const sp=s=>s.split(' / ');
+function chunks(t,b,i,k){
+ const x=t.majors[b.m],j=Math.min(i,2);
+ if(k==='ts') return [SEQW[j],...sp(x.ts)];
+ if(k==='m1') return sp(x.ms[b.got[0]]);
+ if(k==='e1') return sp(x.ex[b.got[0]]);
+ if(k==='m2'){const a=sp(x.ms[b.got[1]]);a[0]=a[0][0].toLowerCase()+a[0].slice(1);return [ADDW[j],...a]}
+ return sp(x.ex[b.got[1]]);
+}
+function W(t,b,i,k){
+ b.w=b.w||{};const n=chunks(t,b,i,k).length;let w=b.w[k];
+ if(!w||w.order.length!==n){let o;do{o=shuffle([...Array(n).keys()])}while(n>2&&o.every((v,p)=>v===p));w=b.w[k]={order:o,placed:[],miss:0,hint:false,ok:false}}
+ return w;
+}
+const sentence=(t,b,i,k)=>chunks(t,b,i,k).join(' ');
+let tt;
+const toast=m=>{const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2400)};
+function award(n,why){if(!inRoom())return;S.room.score=Math.max(0,(S.room.score||0)+n);toast(`${n>0?'+':''}${n} points${why?' · '+why:''}`)}
+
+/* ---------- room (live scoreboard) ----------
+   Inside Claude: the artifact `room` capability (signed-in viewers).
+   Elsewhere (GitHub Pages): PeerJS — the teacher's screen hosts, groups connect with the code. */
+const NETMODE=(window.claude&&typeof claude.use==='function')?'room':'p2p';
+let RM=null,rm=null,peers=[],live=false;
+let peer=null,conns=new Map(),states=new Map(),hostConn=null,board=[],p2pOk=false,p2pMsg='',retryT=null,hostTries=0;
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let j=0;j<4;j++)c+=A[Math.floor(Math.random()*A.length)];return c};
+const hostId=c=>'essaypuzzle-'+String(c).toLowerCase();
+const QS=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams()}})();
+function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
+ if(QS.get('ph')){o.host=QS.get('ph');o.port=+(QS.get('pp')||9000);o.path=QS.get('pa')||'/';o.secure=QS.get('ps')==='1'}return o}
+const joinURL=()=>NETMODE==='p2p'&&/^https?:/.test(location.protocol)?location.origin+location.pathname+'?room='+S.room.code:'';
+function qrSvg(text){try{if(!text||typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
+if(NETMODE==='room') claude.use('room').then(r=>{RM=r;connectRoom()}).catch(()=>{});
+function connectRoom(){
+ const R=S.room;if(!R.role||!/^[A-Z0-9]{4}$/.test(R.code))return;
+ if(NETMODE==='room'){roomJoin();return}
+ if(typeof window.Peer!=='function'){p2pMsg='The live connection could not load.';liveUpdate();return}
+ if(R.role==='host')p2pHost();else p2pTeam();
+}
+async function roomJoin(){
+ if(!RM)return;const name='ep-'+S.room.code.toLowerCase();
+ if(rm&&rm.name===name){announce();return}
+ if(rm){try{await rm.leave()}catch(e){}rm=null;peers=[]}
+ try{rm=await RM.join(name)}catch(e){rm=null;live=false;liveUpdate();return}
+ rm.onPeers(ch=>{peers=ch.peers;liveUpdate()},()=>{live=false;liveUpdate()});
+ rm.onConnection(c=>{live=c;liveUpdate()},()=>{live=false;liveUpdate()});
+ announce();
+}
+function p2pReset(){clearTimeout(retryT);try{if(peer)peer.destroy()}catch(e){}peer=null;hostConn=null;conns=new Map();p2pOk=false}
+function p2pHost(){
+ p2pReset();states=new Map();p2pMsg='';liveUpdate();
+ const p=peer=new window.Peer(hostId(S.room.code),peerOpts());
+ p.on('open',()=>{hostTries=0;p2pOk=true;liveUpdate()});
+ p.on('error',e=>{
+  if(p!==peer)return;
+  if(e.type==='unavailable-id'){hostTries++;if(hostTries>3){S.room.code=newCode();hostTries=0;save();render()}retryT=setTimeout(p2pHost,2500)}
+  else{p2pOk=false;liveUpdate();retryT=setTimeout(()=>{if(p===peer&&p.disconnected&&!p.destroyed){try{p.reconnect()}catch(x){}}},3000)}
+ });
+ p.on('disconnected',()=>{if(p!==peer)return;p2pOk=false;liveUpdate();setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(x){}},1500)});
+ p.on('connection',conn=>{
+  conn.on('open',()=>{conns.set(conn,null);sendBoard(conn)});
+  conn.on('data',m=>{if(m&&m.t==='st'&&m.s&&typeof m.s.sid==='string'){const sid=m.s.sid.slice(0,24);conns.set(conn,sid);states.set(sid,Object.assign(norm(m.s),{sid}));liveUpdate();broadcast()}});
+  const gone=()=>{conns.delete(conn)};conn.on('close',gone);conn.on('error',gone);
+ });
+}
+function boardData(){return teams().map(x=>({sid:x.sid,team:x.team,score:x.score}))}
+function sendBoard(c){try{if(c.open)c.send({t:'board',d:boardData()})}catch(e){}}
+function broadcast(){for(const c of conns.keys())sendBoard(c)}
+function p2pTeam(){
+ p2pReset();p2pMsg='';liveUpdate();
+ const p=peer=new window.Peer(peerOpts());
+ p.on('open',()=>teamConnect());
+ p.on('error',e=>{if(p!==peer)return;p2pMsg=e.type==='peer-unavailable'?'Room not found yet. Check the code; retrying…':'';p2pOk=false;liveUpdate();clearTimeout(retryT);retryT=setTimeout(teamConnect,3000)});
+ p.on('disconnected',()=>{if(p!==peer)return;setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(x){}},1500)});
+}
+function teamConnect(){
+ const p=peer;if(!p||p.destroyed||S.room.role!=='team')return;
+ if(p.disconnected){clearTimeout(retryT);retryT=setTimeout(teamConnect,2000);return}
+ if(hostConn&&hostConn.open)return;
+ try{if(hostConn)hostConn.close()}catch(e){}
+ const c=hostConn=p.connect(hostId(S.room.code),{reliable:true});
+ c.on('open',()=>{p2pOk=true;p2pMsg='';liveUpdate();announce()});
+ c.on('data',m=>{if(m&&m.t==='board'&&Array.isArray(m.d)){board=m.d.slice(0,60);liveUpdate()}});
+ c.on('close',()=>{if(c!==hostConn)return;p2pOk=false;liveUpdate();clearTimeout(retryT);retryT=setTimeout(teamConnect,1500)});
+ c.on('error',()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NETMODE==='p2p'&&S.room.role==='team'&&!(hostConn&&hostConn.open)){clearTimeout(retryT);retryT=setTimeout(teamConnect,200)}});
+async function leaveRoom(){if(rm){try{await rm.leave()}catch(e){}}rm=null;peers=[];live=false;p2pReset();states=new Map();board=[];p2pMsg=''}
+function teamStats(){
+ const R=S.room;let ob=0,sd=0;
+ Object.values(R.data).forEach(d=>d.bodies.forEach(b=>{if(isDone(b))ob++;STEPS.forEach(s=>{if(sentOk(b,s.k))sd++})}));
+ const t=RTOPICS.find(x=>x.id===R.topic);
+ return {ob,sd,topic:t?t.title:''};
+}
+function announce(){
+ const R=S.room;if(!R.role)return;
+ if(NETMODE==='room'){if(!rm)return;rm.presence(R.role==='host'?{role:'host'}:Object.assign({role:'team',team:R.team,score:R.score},teamStats())).catch(()=>{});return}
+ if(R.role==='team'&&hostConn&&hostConn.open){try{hostConn.send({t:'st',s:Object.assign({sid:R.sid,team:R.team,score:R.score},teamStats())})}catch(e){}}
+}
+const num=(v,max)=>Math.max(0,Math.min(max,Math.round(Number(v)||0)));
+const norm=s=>({team:clean(s.team)||'Group',topic:String(s.topic||'').slice(0,60),score:num(s.score,99999),ob:num(s.ob,99),sd:num(s.sd,999)});
+function teams(){
+ let L;
+ if(NETMODE==='room') L=peers.filter(p=>p.presence&&p.presence.role==='team').map(p=>Object.assign(norm(p.presence),{me:p.isMe&&p.sameTab,sid:p.peer}));
+ else if(S.room.role==='host') L=[...states.values()].map(s=>Object.assign({},s,{me:false}));
+ else L=board.map(s=>Object.assign(norm(s),{sid:String(s.sid||''),me:s.sid===S.room.sid}));
+ return L.sort((a,b)=>b.score-a.score);
+}
+const liveOn=()=>NETMODE==='room'?!!(rm&&live):p2pOk;
+function boardHTML(){
+ const L=teams();
+ if(!L.length){
+  let m;
+  if(liveOn()) m='Waiting for groups… Groups open the Room tab and type this code.';
+  else if(NETMODE==='room') m=RM?'Connecting…':'The live scoreboard cannot connect in this view. Groups can still play; their points stay on their own screens.';
+  else m=p2pMsg||'Opening the room…';
+  return `<p class="note2">${esc(m)}</p>`;
+ }
+ return L.map((x,i)=>`<div class="row"><span class="rk">${i+1}</span><div><div class="tn">${esc(x.team)}</div><div class="tm">${esc(x.topic||'choosing a topic')} · outline ${x.ob} · sentences ${x.sd}</div></div><span class="sc">${x.score}</span></div>`).join('');
+}
+function rankText(){
+ if(!liveOn())return p2pMsg;
+ const L=teams();if(!L.length)return '';
+ const i=L.findIndex(x=>x.me);return i<0?`${L.length} groups`:`${i+1}${['st','nd','rd'][i]||'th'} of ${L.length}`;
+}
+function liveUpdate(){
+ const b=$('#board');if(b)b.innerHTML=boardHTML();
+ const r=$('#rank');if(r)r.textContent=rankText();
+ document.querySelectorAll('.live').forEach(el=>{const on=liveOn();el.classList.toggle('on',on);el.textContent=on?'Live':'Offline'});
+}
+
+/* ---------- views ---------- */
+function cardsHTML(list,box){
+ return `<div class="grid">${list.map(t=>{const d=box[t.id],B=d?d.bodies:[],n=B.filter(isDone).length,w=B.filter(b=>isDone(b)&&written(b)).length;
+  const st=!B.length?'New':w?`${w} ${w>1?'bodies':'body'} written`:`Outline ${n}/3`;
+  return `<button class="tcard c-${t.c}" data-act="topic" data-v="${t.id}">${shape(t.sh,t.shc)}<span class="tt">${esc(t.title)}</span><span class="tq">${esc(t.q)}</span><span class="tstat">${esc(st)}</span></button>`}).join('')}</div>`;
+}
+function topicsHTML(){
+ return `<section class="hero"><h1>Choose a topic</h1><p>The thesis is ready for you. Build the outline like a puzzle, then build each body sentence by sentence.</p></section>${cardsHTML(TOPICS,S.data)}`;
+}
+function outlineHTML(){
+ const t=T(),B=D().bodies,last=B[B.length-1],n=B.filter(isDone).length;
+ let h=`<div class="top2"><button class="back" data-act="go" data-v="topics">← Topics</button><h2>${esc(t.title)}</h2></div>
+ <p class="q">${esc(t.q)} Use specific reasons and examples to explain your choice.</p>
+ <div class="piece thesis"><span class="ptag">Thesis</span><p class="big">${esc(t.thesis)}</p></div>`;
+ B.forEach((b,i)=>{const m=t.majors[b.m],canChange=i===B.length-1&&!started(b)&&!b.bad.length&&!(inRoom()&&b.got.length);
+  h+=`<div class="piece"><div class="phead"><span class="ptag">Body ${i+1}</span><span class="kw">${esc(m.kw)}</span><span class="asp">${esc(m.asp)}</span>${canChange?`<button class="change" data-act="undo">Change</button>`:''}</div>
+  <div class="slots">${[0,1].map(j=>{const g=b.got[j];return g===undefined?`<div class="slot empty"><span class="ab">${'ab'[j]}</span>?</div>`:`<div class="slot full${lastGot===i+':'+j?' pop':''}"><span class="ab">${'ab'[j]}</span>${esc(mText(t,b,g))}</div>`}).join('')}</div></div>`;
+ });
+ if(last&&!isDone(last)){const m=t.majors[last.m];
+  h+=`<div class="tray"><h3>Find the 2 minor supports</h3><p>Which ideas support “${esc(m.kw)}”? Two belong here, two don’t.${inRoom()?` <b>+${PTS.minor}</b> for a right one, <b>${PTS.wrong}</b> for a wrong one.`:''}</p>
+  <div class="mcards">${last.order.map(i=>{const got=last.got.includes(i),bad=last.bad.includes(i);
+   return `<button class="mc${got?' got':''}${bad?' bad':''}${bad&&lastBad===i?' shake':''}" data-act="minor" data-v="${i}"${got||bad?' aria-disabled="true"':''}>${esc(mText(t,last,i))}${bad?`<span class="why">${esc(m.no[i-2][1])}</span>`:''}</button>`}).join('')}</div></div>`;
+ } else if(B.length<3){const used=B.map(b=>b.m);
+  h+=`<div class="tray"><h3>Body ${B.length+1}: choose a major reason${B.length===2?' (optional)':''}</h3><p>${B.length===2?'Add a third body, or start building the paragraphs now.':'Pick the keyword this body will defend.'}</p>
+  <div class="majors">${t.majors.map((m,i)=>used.includes(i)?'':`<button class="maj" data-act="major" data-v="${i}"><b>${esc(m.kw)}</b><small>${esc(m.asp)}</small></button>`).join('')}</div></div>`;
+ }
+ h+=`<div class="cta">${n>=2?`<button class="btn" data-act="go" data-v="build">Start Body Practice →</button>`:''}${!inRoom()&&B.length?(pending==='reset'?`<span class="confirm">Clear this outline? <button class="btn sm alt" data-act="reset" data-v="yes">Yes, clear</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="reset">Start again</button>`):''}</div>`;
+ return h;
+}
+function ideaHTML(t,b,i,k){
+ const m=t.majors[b.m],a=mText(t,b,b.got[0]),c=mText(t,b,b.got[1]);
+ if(k==='ts') return `<p class="idea"><span>Major reason:</span> ${esc(m.kw)}</p>`;
+ if(k==='m1') return `<p class="idea"><span>Minor idea a:</span> ${esc(a)}</p>`;
+ if(k==='m2') return `<p class="idea"><span>Minor idea b:</span> ${esc(c)}</p>`;
+ const prev=k==='e1'?'m1':'m2';
+ return `<p class="idea"><span>Support this:</span> ${esc(sentOk(b,prev)?sentence(t,b,i,prev):(k==='e1'?a:c))}</p>`;
+}
+function noticeHTML(k,first){
+ if(k==='ts') return `<b>${esc(first)}</b> is a sequence word.`;
+ if(k==='m2') return `<b>${esc(first)}</b> is an addition linker.`;
+ if(k[0]==='e'&&/^(for example|for instance)/i.test(first)) return `<b>${esc(first)}</b> introduces an example.`;
+ if(k[0]==='e'&&/^as a result/i.test(first)) return `<b>${esc(first)}</b> shows a result.`;
+ return '';
+}
+function buildHTML(){
+ const t=T(),d=D(),pp=P(),list=d.bodies.map((b,i)=>[b,i]).filter(([b])=>isDone(b));
+ if(!list.some(([,i])=>i===pp.bb)) pp.bb=list[0][1];
+ const i=pp.bb,b=d.bodies[i],m=t.majors[b.m],st=STEPS[pp.step],w=W(t,b,i,st.k),ch=chunks(t,b,i,st.k);
+ const full=w.placed.length===ch.length,wrong=full&&!w.ok;
+ let strip;
+ if(w.ok){const nt=noticeHTML(st.k,ch[0]);strip=`<div class="strip ok"><p class="done-s">${nt?`<mark>${esc(ch[0])}</mark> ${esc(ch.slice(1).join(' '))}`:esc(ch.join(' '))}</p></div><p class="msg ok">Correct!${nt?' '+nt:''}</p>`}
+ else strip=`<div class="strip${wrong?' bad':''}">${w.placed.length?w.placed.map((x,p)=>`<button class="tile${wrong&&ch[x]!==ch[p]?' wrong':''}${lastTile===p?' pop':''}" data-act="unplace" data-v="${p}">${esc(ch[x])}</button>`).join(''):'<span class="ph">Tap the pieces in the right order.</span>'}</div><p class="msg bad">${wrong?'Almost! The red pieces are in the wrong place — tap them to send them back.':''}</p>`;
+ const tray=w.ok?'':`<div class="tray2">${w.order.filter(x=>!w.placed.includes(x)).map(x=>`<button class="tile" data-act="place" data-v="${x}">${esc(ch[x])}</button>`).join('')}</div>
+  <div class="tools"><button class="btn sm alt" data-act="hint">Hint${inRoom()?` (${PTS.hint} pts)`:''}</button>${w.placed.length?'<button class="link2" data-act="clear">Clear</button>':''}</div>`;
+ return `<div class="top2"><button class="back" data-act="go" data-v="outline">← Outline</button><h2>Body Practice</h2></div>
+ <div class="bpills">${list.map(([x,j])=>`<button class="bp${j===i?' on':''}" data-act="bb" data-v="${j}">Body ${j+1} · ${esc(t.majors[x.m].kw)}</button>`).join('')}</div>
+ <div class="mini"><div><b>Thesis</b>${esc(t.thesis)}</div><div><b>Major</b>${esc(m.kw)}</div><div><b>a</b>${esc(mText(t,b,b.got[0]))}</div><div><b>b</b>${esc(mText(t,b,b.got[1]))}</div></div>
+ <ol class="dots">${STEPS.map((s,j)=>`<li><button class="dot${j===pp.step?' on':''}${sentOk(b,s.k)?' done':''}" data-act="step" data-v="${j}" aria-label="${s.short}"><i>${sentOk(b,s.k)?'✓':j+1}</i><span>${s.short}</span></button></li>`).join('')}</ol>
+ <section class="card"><span class="ptag">Sentence ${pp.step+1} of 5</span><h3>${st.name}</h3><p class="do">${st.do}</p>${ideaHTML(t,b,i,st.k)}
+ ${strip}${tray}
+ <div class="nav"><button class="btn sm alt" data-act="prev"${pp.step?'':' disabled'}>← Back</button><button class="btn sm" data-act="next">${pp.step===4?'Done':'Next →'}</button></div></section>
+ <section class="card paper" id="paper"><div class="phead2"><h3>Body ${i+1}</h3><span class="wc">${words(STEPS.filter(s=>sentOk(b,s.k)).map(s=>sentence(t,b,i,s.k)).join(' '))} words</span></div>
+ <p class="pv">${STEPS.map((s,j)=>{const cur=j===pp.step?' cur':'';return sentOk(b,s.k)?`<span class="ps r-${s.r}${cur}" data-act="step" data-v="${j}">${esc(sentence(t,b,i,s.k))}</span>`:`<span class="ps gh${cur}" data-act="step" data-v="${j}">[${s.short.toLowerCase()}]</span>`}).join(' ')}</p>
+ <div class="legend"><span class="r-ts">Topic sentence</span><span class="r-m">Minor support</span><span class="r-e">Example / result</span></div>${finHTML(d,i,b)}</section>`;
+}
+function finHTML(d,i,b){
+ if(!written(b)) return '';
+ const nx=d.bodies.findIndex((x,j)=>j!==i&&isDone(x)&&!written(x));
+ const more=nx>=0?`<button class="btn sm alt" data-act="bb" data-v="${nx}">Build Body ${nx+1} →</button>`:d.bodies.length<3?`<button class="btn sm alt" data-act="go" data-v="outline">Add Body ${d.bodies.length+1} in Outline</button>`:`<button class="btn sm alt" data-act="go" data-v="topics">Choose another topic</button>`;
+ return `<div class="fin"><p class="yay">Body ${i+1} is complete!</p><button class="btn sm" data-act="copy">Copy paragraph</button>${more}</div>`;
+}
+function roomHTML(){
+ const R=S.room;
+ if(!R.role) return `<section class="hero"><h1>Room</h1><p>Group competition. The teacher opens a room and shows the code; each group joins with the code and plays on new topics.</p></section>
+ <div class="rjoin"><section class="card"><h3>Teacher</h3><p class="do">Open a room and put the code on the board. The scoreboard updates live.</p><button class="btn" data-act="host">Create a room</button></section>
+ <section class="card"><h3>Group</h3><form id="joinf" autocomplete="off"><label class="field">Room code<input id="rcode" maxlength="4" inputmode="text" placeholder="ABCD" value="${esc(PREFILL)}" required></label><label class="field">Group name<input id="rteam" maxlength="20" placeholder="e.g. Blue Stars" required></label><p class="err" id="jerr">${esc(joinErr)}</p><button class="btn" type="submit">Join</button></form>
+ <div class="rules"><span>Right minor +${PTS.minor}</span><span>Wrong minor ${PTS.wrong}</span><span>Sentence first try +${PTS.first}</span><span>After a mistake +${PTS.retry}</span><span>With a hint +${PTS.hint}</span></div></section></div>`;
+ if(R.role==='host') return `<div class="top2"><h2>Scoreboard</h2><span class="live${liveOn()?' on':''}">${liveOn()?'Live':'Offline'}</span></div>
+ <div class="codebox"><div class="lab2">Room code</div><div class="code">${esc(R.code)}</div><p>Groups: open the <b>Room</b> tab, type the code and your group name.</p>${joinURL()?`<div class="qr">${qrSvg(joinURL())}</div><p class="jurl">${esc(joinURL())}</p>`:''}</div>
+ <div class="board" id="board">${boardHTML()}</div>
+ <div class="cta">${pending==='leave'?`<span class="confirm">Close this room? <button class="btn sm alt" data-act="leave" data-v="yes">Yes, close</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="leave">Close room</button>`}</div>`;
+ const bar=`<div class="sbar"><span class="gname">${esc(R.team)}</span><small>Room ${esc(R.code)}</small><span class="live${liveOn()?' on':''}">${liveOn()?'Live':'Offline'}</span><small id="rank">${esc(rankText())}</small><span class="pts">${R.score} pts</span></div>`;
+ let body;
+ if(R.stage==='pick') body=`<section class="hero" style="padding-top:.8rem"><h1 style="font-size:clamp(2rem,6vw,3.2rem)">Choose your topic</h1><p>New topics for the room. Start with the outline, then build the bodies. Every right answer earns points.</p>
+  <div class="rules" style="justify-content:center"><span>Right minor +${PTS.minor}</span><span>Wrong minor ${PTS.wrong}</span><span>Sentence first try +${PTS.first}</span><span>After a mistake +${PTS.retry}</span><span>With a hint +${PTS.hint}</span></div></section>${cardsHTML(RTOPICS,R.data)}`;
+ else if(R.stage==='build') body=buildHTML();
+ else body=outlineHTML();
+ return bar+body+`<div class="cta">${pending==='leave'?`<span class="confirm">Leave the room? Your points will be cleared. <button class="btn sm alt" data-act="leave" data-v="yes">Yes, leave</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="leave">Leave room</button>`}</div>`;
+}
+function render(){
+ const R=S.room;
+ if(S.view==='room'&&R.role==='team'){if(R.stage!=='pick'&&!T())R.stage='pick';if(R.stage==='build'&&!doneCount())R.stage='outline'}
+ if(S.view!=='topics'&&S.view!=='room'&&!T()) S.view='topics';
+ if(S.view==='build'&&!doneCount()) S.view='outline';
+ document.querySelectorAll('.tabs button').forEach(el=>{const v=el.dataset.v,on=v===S.view;
+  let dis=false;if(v==='outline'||v==='build'){const keep=S.view;S.view='topics';dis=v==='outline'?!T():!doneCount();S.view=keep}
+  el.classList.toggle('on',on);el.setAttribute('aria-disabled',String(dis));if(on)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ $('#app').innerHTML=S.view==='room'?roomHTML():S.view==='outline'?outlineHTML():S.view==='build'?buildHTML():topicsHTML();
+ lastBad=null;lastGot=null;lastTile=null;save();announce();
+}
+function copy(x){
+ const done=()=>toast('Copied.');
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=x;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Copied.':'Copy was blocked — select the text and press Ctrl+C.')};
+ try{navigator.clipboard.writeText(x).then(done,fb)}catch(e){fb()}
+}
+function check(t,b,i,k){
+ const w=W(t,b,i,k),ch=chunks(t,b,i,k);
+ if(w.placed.length!==ch.length||w.ok) return;
+ if(w.placed.every((x,p)=>ch[x]===ch[p])){w.ok=true;const n=w.hint?PTS.hint:w.miss?PTS.retry:PTS.first;if(inRoom())award(n,'sentence');else toast('Correct!')}
+ else w.miss++;
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='joinf')return;e.preventDefault();
+ const code=String($('#rcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),team=clean($('#rteam').value);
+ if(!/^[A-Z0-9]{4}$/.test(code)){joinErr='The code has 4 letters or numbers.';render();return}
+ if(!team){joinErr='Type a group name.';render();return}
+ joinErr='';S.room=Object.assign(blankRoom(),{role:'team',code,team,sid:Math.random().toString(36).slice(2,12)});render();window.scrollTo(0,0);connectRoom();
+});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el||el.disabled||(el.getAttribute('aria-disabled')==='true'&&el.dataset.act!=='view'))return;
+ const a=el.dataset.act,v=el.dataset.v,R=S.room;
+ if(!['reset','cancel','leave'].includes(a)) pending=null;
+ let top=false;
+ switch(a){
+  case 'view':
+   if(v==='outline'||v==='build'){const keep=S.view;S.view='topics';const ok=v==='outline'?!!T():!!doneCount();const hasT=!!T();S.view=keep;
+    if(!ok){toast(!hasT?'Choose a topic first.':'Finish at least one body in the outline first.');return}}
+   S.view=v;top=true;if(v==='build'){const b=D().bodies[S.bb];S.step=b&&isDone(b)?firstEmpty(b):0}break;
+  case 'go':
+   if(inRoom()){R.stage=v==='topics'?'pick':v;if(v==='build'){const b=D().bodies[R.bb];R.step=b&&isDone(b)?firstEmpty(b):0}}
+   else{S.view=v;if(v==='build'){const b=D().bodies[S.bb];S.step=b&&isDone(b)?firstEmpty(b):0}}
+   top=true;break;
+  case 'topic': if(inRoom()){R.topic=v;R.stage='outline';R.bb=0;R.step=0}else{S.topic=v;S.view='outline';S.bb=0;S.step=0}top=true;break;
+  case 'major': D().bodies.push({m:+v,order:shuffle([0,1,2,3]),got:[],bad:[],w:{}});break;
+  case 'minor':{const B=D().bodies,b=B[B.length-1],x=+v;if(!b||b.got.includes(x)||b.bad.includes(x))return;
+   if(x<2){b.got.push(x);lastGot=(B.length-1)+':'+(b.got.length-1);award(PTS.minor,'right minor');if(isDone(b)&&!inRoom())toast(`Body ${B.length} is ready!`)}
+   else{b.bad.push(x);lastBad=x;award(PTS.wrong,'wrong minor')}break}
+  case 'undo': D().bodies.pop();break;
+  case 'reset': if(v==='yes'){delete S.data[S.topic];pending=null;S.bb=0;S.step=0;toast('Outline cleared.')}else pending='reset';break;
+  case 'cancel': pending=null;break;
+  case 'bb':{const pp=P();pp.bb=+v;pp.step=firstEmpty(D().bodies[pp.bb]);if(inRoom())R.stage='build';else S.view='build';break}
+  case 'step': P().step=+v;break;
+  case 'prev': P().step=Math.max(0,P().step-1);break;
+  case 'next': if(P().step<4){P().step++;break}
+   {const p=$('#paper');if(p)p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}return;
+  case 'place':case 'unplace':case 'hint':case 'clear':{
+   const t=T(),pp=P(),b=D().bodies[pp.bb],k=STEPS[pp.step].k,w=W(t,b,pp.bb,k),ch=chunks(t,b,pp.bb,k);if(w.ok)return;
+   if(a==='place'){const x=+v;if(w.placed.includes(x))return;w.placed.push(x);lastTile=w.placed.length-1}
+   else if(a==='unplace') w.placed.splice(+v,1);
+   else if(a==='clear') w.placed=[];
+   else{let p=0;while(p<w.placed.length&&ch[w.placed[p]]===ch[p])p++;w.placed=w.placed.slice(0,p);
+    const nx=w.order.find(x=>!w.placed.includes(x)&&ch[x]===ch[p]);if(nx!==undefined){w.placed.push(nx);lastTile=p}w.hint=true}
+   check(t,b,pp.bb,k);break}
+  case 'copy':{const t=T(),pp=P(),b=D().bodies[pp.bb];copy(STEPS.filter(s=>sentOk(b,s.k)).map(s=>sentence(t,b,pp.bb,s.k)).join(' '));return}
+  case 'host': S.room=Object.assign(blankRoom(),{role:'host',code:newCode()});render();connectRoom();return;
+  case 'leave': if(v==='yes'){pending=null;leaveRoom();S.room=blankRoom()}else pending='leave';break;
+  default: return;
+ }
+ render();
+ if(top) window.scrollTo(0,0);
+});
+let PREFILL='';
+try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z0-9]{4}$/.test(q)){PREFILL=q.toUpperCase();if(!S.room.role||S.room.code!==PREFILL)S.view='room'}}catch(e){}
+render();
+if(S.room.role) connectRoom();
+
+}
+</script>
+</body>
+</html>
