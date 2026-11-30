@@ -11,7 +11,7 @@
   --bg:#EEF2F7; --ink:#1B2B4B; --muted:#5A6882; --card:#FFFFFF; --line:#C9D3E3;
   --accent:#2F5BD3; --accent-ink:#FFFFFF;
   --good:#0F8B6A; --good-soft:#D5F1E7; --bad:#D23B3B; --bad-soft:#FBE0E0; --warn:#C27A00;
-  --w3:#2F5BD3; --w5:#0F8B7A; --w9:#B4448C; --w10:#6A4FC9; --w11:#1F7A8C; --sp:#C26A00; --env:#3F8A2E;
+  --w3:#2F5BD3; --w5:#0F8B7A; --w9:#B4448C; --w10:#6A4FC9; --w11:#1F7A8C; --w12:#B8323C; --sp:#C26A00; --env:#3F8A2E;
   --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
 }
@@ -21,7 +21,7 @@
     --bg:#111827; --ink:#E6ECF7; --muted:#9AA7BF; --card:#1B2436; --line:#2E3A52;
     --accent:#7B9DF4; --accent-ink:#0E1422;
     --good:#3CC29A; --good-soft:#163A30; --bad:#F07070; --bad-soft:#3D1D22; --warn:#F2B04A;
-    --w3:#7B9DF4; --w5:#3CC2AE; --w9:#E07DBE; --w10:#A894F2; --w11:#5CC3D6; --sp:#F2A54A; --env:#7CCB63;
+    --w3:#7B9DF4; --w5:#3CC2AE; --w9:#E07DBE; --w10:#A894F2; --w11:#5CC3D6; --w12:#F07A82; --sp:#F2A54A; --env:#7CCB63;
   }
 }
 :root[data-theme="dark"]{
@@ -29,7 +29,7 @@
   --bg:#111827; --ink:#E6ECF7; --muted:#9AA7BF; --card:#1B2436; --line:#2E3A52;
   --accent:#7B9DF4; --accent-ink:#0E1422;
   --good:#3CC29A; --good-soft:#163A30; --bad:#F07070; --bad-soft:#3D1D22; --warn:#F2B04A;
-  --w3:#7B9DF4; --w5:#3CC2AE; --w9:#E07DBE; --w10:#A894F2; --w11:#5CC3D6; --sp:#F2A54A; --env:#7CCB63;
+  --w3:#7B9DF4; --w5:#3CC2AE; --w9:#E07DBE; --w10:#A894F2; --w11:#5CC3D6; --w12:#F07A82; --sp:#F2A54A; --env:#7CCB63;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.45}
@@ -262,6 +262,25 @@ const DECKS = [
     ["declare",["state","announce","say","officially"]],
     ["occur",["happen","event","take place","accident"]],
     ["assess",["evaluate","test","judge","exam"]]
+  ]},
+  {id:"w12", label:"Week 12", color:"--w12", cards:[
+    ["consistent",["same","always","change","regular"]],
+    ["strikes",["workers","stop working","protest","union"]],
+    ["diverted",["direction","route","traffic","change"]],
+    ["prayer",["pray","God","religion","mosque"]],
+    ["hardship",["difficult","poor","suffering","problem"]],
+    ["worse off",["bad","situation","money","better off"]],
+    ["dilemma",["choice","choose","difficult","decision"]],
+    ["trustworthy",["trust","honest","reliable","believe"]],
+    ["assault",["attack","hit","violence","crime"]],
+    ["break down",["car","stop working","fail","machine"]],
+    ["concerned with",["related","about","topic","interested"]],
+    ["utility",["useful","use","bill","electricity"]],
+    ["arise",["happen","occur","problem","appear"]],
+    ["principle",["rule","belief","moral","basic"]],
+    ["get away with",["punishment","escape","caught","wrong"]],
+    ["implication",["result","consequence","effect","suggest"]],
+    ["duty",["responsibility","job","must","tax"]]
   ]},
   {id:"sp", label:"Sports & culture", color:"--sp", cards:[
     ["highly",["very","much","recommend","high"]],
