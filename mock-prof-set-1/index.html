@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock PROF Speaking Set 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@500;600;700&display=swap">
+<style>
+html,body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+/* Layout: one deck of colour cards on a quiet ground (header, instruction + progress, wrapping grid).
+   Choosing a card opens it large in a dialog; the card flips to a ~1-minute sample answer. */
+:root{
+  --bg:#F5F4F9;
+  --surface:#FFFFFF;
+  --soft:#E9E7F1;
+  --ink:#1E1B2E;
+  --muted:#686480;
+  --line:#DCD9E8;
+  --card-ink:#1E1B2E;
+  --paper:rgba(255,255,255,.72);
+  --accent:#5B3FD6; --accent-ink:#FFFFFF;
+  --k0:#FF8A6B; --k1:#FFC34D; --k2:#3FC4A9; --k3:#6AA6FF; --k4:#A98BF5; --k5:#F27DAE;
+  --good:#1D8A55;
+  --shadow:rgba(30,27,46,.18);
+  --qr-bg:#FFFFFF;
+  --emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;
+  --scale:1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14121D; --surface:#211E2E; --soft:#2B2840; --ink:#F2F0FA; --muted:#A9A5C2; --line:#353149;
+    --accent:#A893FF; --accent-ink:#17122E; --good:#5FD69A; --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14121D; --surface:#211E2E; --soft:#2B2840; --ink:#F2F0FA; --muted:#A9A5C2; --line:#353149;
+  --accent:#A893FF; --accent-ink:#17122E; --good:#5FD69A; --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html, body{height:100%}
+body{background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; overflow:hidden}
+/* App shell: header stays put, the deck scrolls inside its own box, so the page also works in a fixed-size embed (e.g. Canva). */
+.wrap{
+  height:100%; max-width:1240px; margin:0 auto;
+  padding-inline:clamp(16px,3vw,40px);
+  padding-block:clamp(14px,2.2vw,28px) 0;
+  display:flex; flex-direction:column; gap:clamp(12px,1.6vw,20px);
+}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+
+.k0{--c:var(--k0)} .k1{--c:var(--k1)} .k2{--c:var(--k2)}
+.k3{--c:var(--k3)} .k4{--c:var(--k4)} .k5{--c:var(--k5)}
+
+/* header */
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; min-width:0}
+.mark{display:flex; gap:4px; flex:none}
+.mark i{width:12px; height:28px; border-radius:6px}
+.mark i:nth-child(1){background:var(--k0)} .mark i:nth-child(2){background:var(--k1); height:20px; align-self:flex-end}
+.mark i:nth-child(3){background:var(--k3); height:34px; margin-top:-6px}
+.topic{
+  font:700 .8rem var(--font-body); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--accent-ink); background:var(--accent); border-radius:999px; padding:4px 12px; white-space:nowrap;
+}
+h1{
+  font-family:var(--font-display); font-weight:800; font-optical-sizing:auto;
+  font-size:clamp(1.9rem,3.4vw,2.9rem); line-height:1.05; margin:0; letter-spacing:-.02em; text-wrap:balance;
+}
+.tools{display:flex; gap:8px; flex-wrap:wrap}
+.tool{
+  font:600 .92rem var(--font-body); color:var(--ink);
+  background:var(--surface); border:1.5px solid var(--line); border-radius:999px;
+  padding:6px 16px; min-height:42px; min-width:42px; cursor:pointer;
+}
+.tool:hover{border-color:var(--muted)}
+.tool.hot{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+
+.row{display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; justify-content:space-between}
+.top, .row{flex:none}
+.instr{margin:0; color:var(--muted); font-size:calc(clamp(1rem,1.4vw,1.15rem)*var(--scale)); max-width:75ch}
+.progress{
+  font:600 .9rem var(--font-body); font-variant-numeric:tabular-nums; color:var(--muted);
+  display:flex; align-items:center; gap:10px; white-space:nowrap;
+}
+.meter{width:120px; height:8px; border-radius:99px; background:var(--soft); overflow:hidden}
+.meter i{display:block; height:100%; width:var(--w,0%); background:var(--good); border-radius:99px; transition:width .3s}
+
+/* deck */
+.deck{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,212px),1fr));
+  gap:clamp(14px,1.6vw,20px);
+  align-content:start; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:8px 8px 24px; margin-inline:-8px;
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+}
+.pick{
+  display:flex; flex-direction:column; gap:12px; text-align:left; min-width:0;
+  padding:16px 16px 18px; border:0; border-radius:20px;
+  background:var(--c); color:var(--card-ink); cursor:pointer;
+  box-shadow:0 1px 2px var(--shadow), 0 14px 24px -18px var(--shadow);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.pick:hover{transform:translateY(-3px); box-shadow:0 2px 4px var(--shadow), 0 20px 30px -18px var(--shadow)}
+.pick:active{transform:translateY(0)}
+.pick .head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.pick .no{font:800 1.9rem/1 var(--font-display); letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.pick .emo{
+  display:grid; place-items:center; width:38px; height:38px; border-radius:50%;
+  background:var(--paper); font-size:1.2rem; line-height:1; font-family:var(--emoji);
+}
+.pick .pq{font:600 calc(clamp(.96rem,1.2vw,1.06rem)*var(--scale))/1.4 var(--font-body); overflow-wrap:anywhere}
+.stamp{
+  display:none; align-self:flex-start; margin-top:auto;
+  font:700 .76rem var(--font-body); letter-spacing:.06em; text-transform:uppercase; color:var(--good);
+}
+.pick.done{background:var(--soft); color:var(--muted); box-shadow:none}
+.pick.done .emo{background:var(--surface); filter:grayscale(1); opacity:.6}
+.pick.done .stamp{display:block}
+
+/* open card */
+dialog{
+  border:0; padding:0; background:transparent; color:var(--ink);
+  width:min(960px, calc(100% - 24px)); max-width:none;
+  max-height:calc(100% - 24px); overflow:visible;
+}
+dialog::backdrop{background:rgba(16,13,30,.6); backdrop-filter:blur(3px)}
+.sheet{
+  display:flex; flex-direction:column; gap:18px;
+  max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px);
+  overflow-y:auto; padding:4px 4px 14px;
+}
+.flip{perspective:1800px}
+.inner{display:grid; transform-style:preserve-3d; transition:transform .65s cubic-bezier(.45,.05,.2,1)}
+.inner.flipped{transform:rotateY(180deg)}
+.face{
+  grid-area:1/1; -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  border-radius:28px; box-shadow:0 30px 60px -30px rgba(0,0,0,.55);
+  padding:clamp(22px,3.8vw,48px); display:flex; flex-direction:column; gap:clamp(14px,2vw,22px); min-width:0;
+}
+.front{background:var(--c); color:var(--card-ink)}
+.face{max-height:calc(100vh - 120px); max-height:calc(100dvh - 120px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin}
+@media (max-width:600px){ .face{max-height:calc(100vh - 200px); max-height:calc(100dvh - 200px)} }
+.back{background:var(--surface); color:var(--ink); transform:rotateY(180deg); border-top:10px solid var(--c)}
+.fhead{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.chip{font:700 .82rem var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--card-ink); opacity:.75}
+.bigemo{
+  display:grid; place-items:center; width:64px; height:64px; border-radius:50%; flex:none;
+  background:var(--paper); font-size:2rem; line-height:1; font-family:var(--emoji);
+}
+.bigq{
+  margin:0; font:700 calc(clamp(1.7rem,3.6vw,2.9rem)*var(--scale))/1.15 var(--font-display);
+  letter-spacing:-.015em; text-wrap:balance; overflow-wrap:anywhere;
+}
+.follow{
+  background:var(--paper); color:var(--card-ink); border-radius:18px;
+  padding:clamp(14px,2vw,22px); display:flex; flex-direction:column; gap:6px;
+}
+.lbl{font:700 .78rem var(--font-body); letter-spacing:.08em; text-transform:uppercase}
+.follow .lbl{opacity:.65}
+.follow p{margin:0; font:600 calc(clamp(1.1rem,2vw,1.55rem)*var(--scale))/1.35 var(--font-body)}
+.backhead{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:6px 16px}
+.backhead .lbl{color:var(--good)}
+.backhead .meta{font:500 .88rem var(--font-body); color:var(--muted); font-variant-numeric:tabular-nums}
+.backq{margin:0; color:var(--muted); font-size:calc(clamp(.98rem,1.4vw,1.12rem)*var(--scale)); font-weight:600}
+.answer{display:flex; flex-direction:column; gap:.8em; max-width:75ch}
+.answer p{margin:0; font-weight:500; font-size:calc(clamp(1.06rem,1.75vw,1.42rem)*var(--scale)); line-height:1.6; text-wrap:pretty}
+
+.bar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between}
+.btn{
+  font:700 calc(clamp(1rem,1.45vw,1.15rem)*var(--scale))/1 var(--font-body);
+  border-radius:16px; padding:.8em 1.25em; min-height:54px; cursor:pointer;
+  border:0; background:var(--surface); color:var(--ink);
+  box-shadow:0 10px 24px -14px rgba(0,0,0,.5); transition:transform .1s;
+}
+.btn:active{transform:scale(.98)}
+.btn.main{flex:0 1 360px; background:var(--accent); color:var(--accent-ink)}
+.timer{
+  font-variant-numeric:tabular-nums; min-width:9.5em; color:var(--card-ink);
+  background:linear-gradient(to right, var(--k1) calc(var(--p,1)*100%), #FFF3D6 0);
+}
+.timer.up{background:var(--k0)}
+.timer{min-width:9em; font-size:calc(clamp(1.02rem,1.55vw,1.25rem)*var(--scale))}
+.bar .btn.main{flex:0 1 260px}
+.bar .btn{padding:.8em 1.05em}
+.timer.t2{background:linear-gradient(to right, var(--k2) calc(var(--p,1)*100%), #DDF5EF 0)}
+.timer.t2.up{background:var(--k0)}
+.timer.live{outline:3px solid var(--ink); outline-offset:2px}
+/* key ideas */
+.keys{display:flex; flex-direction:column; gap:16px}
+.kgroup h3{margin:0 0 8px; font:700 .82rem var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.kws{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 10px}
+.kws li{font:600 calc(clamp(1rem,1.6vw,1.3rem)*var(--scale))/1.3 var(--font-body); padding:.45em .85em; border-radius:12px;
+  background:var(--soft); color:var(--ink); border-left:5px solid var(--c)}
+.pick .head{justify-content:flex-start}
+@media (max-width:600px){
+  .btn.main{order:-1; flex-basis:100%}
+  .bar .btn:not(.main){flex:1}
+  .timer{min-width:0}
+}
+
+
+/* Short frames (embeds, small laptop screens): tighter chrome so more cards show */
+@media (max-height:700px){
+  .wrap{padding-block:10px 0; gap:8px}
+  h1{font-size:clamp(1.4rem,3vw,2rem)}
+  .mark{transform:scale(.72); transform-origin:left center; margin-right:-8px}
+  .tool{min-height:34px; padding:3px 12px; font-size:.82rem}
+  .instr{font-size:.9rem}
+  .pick{padding:12px 12px 14px; gap:8px; border-radius:16px}
+  .pick .no{font-size:1.5rem}
+  .pick .emo{width:32px; height:32px; font-size:1rem}
+  .face{padding:18px 24px; gap:12px; border-radius:22px}
+  .bigemo{width:48px; height:48px; font-size:1.5rem}
+  .follow{padding:12px 16px}
+  .btn{min-height:44px; padding:.6em 1em}
+  .sheet{gap:12px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .inner, .pick, .btn, .meter i{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1>Speaking Cards</h1>
+      <span class="topic">Mock PROF · Set 1</span>
+    </div>
+    <div class="tools">
+      <button class="tool" id="random" type="button">Random card</button>
+      <button class="tool" id="reset" type="button">Reset</button>
+      <button class="tool" id="smaller" type="button" aria-label="Smaller text">A−</button>
+      <button class="tool" id="bigger" type="button" aria-label="Larger text">A+</button>
+      <button class="tool" id="fs" type="button">Full screen</button>
+    </div>
+  </header>
+
+  <div class="row">
+    <p class="instr">Choose a card. Pair 1 speaks for two minutes, then Pair 2. Flip the card to see key ideas.</p>
+    <span class="progress"><span class="meter"><i id="meter"></i></span><span id="progress"></span></span>
+  </div>
+
+  <main class="deck" id="deck" aria-label="Speaking cards"></main>
+</div>
+
+<dialog id="dlg" aria-label="Speaking card">
+  <div class="sheet">
+    <div class="flip">
+      <div class="inner" id="inner">
+        <section class="face front" id="front"></section>
+        <section class="face back" id="back" aria-hidden="true"></section>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="btn" id="close" type="button">← All cards</button>
+      <button class="btn timer" id="t1" type="button">Pair 1 · Start 2:00</button>
+      <button class="btn timer t2" id="t2" type="button">Pair 2 · Start 2:00</button>
+      <button class="btn main" id="flipBtn" type="button" autofocus>Show key ideas</button>
+    </div>
+  </div>
+</dialog>
+
+
+<script>
+const CARDS = [
+  {q:"Would you allow your child to get a tattoo before he/she becomes 18 years old?", f:["Why/Why not?"],
+   k:[["Yes",["personal freedom & self-expression","small, meaningful design","with parents' permission","safe, licensed studio"]],["No",["body still changing","may regret it later","permanent / expensive to remove","prejudice in job interviews","health risks: infection"]],["Middle way",["wait until 18","try a temporary tattoo first"]]]},
+  {q:"What should parents do to prevent their children from committing a crime?", f:[],
+   k:[["Ideas",["spend quality time together","be a good role model","teach values: honesty, respect","set clear rules & limits","know their friends","talk openly & listen","monitor internet use","encourage hobbies & sport","support their education"]]]},
+  {q:"What are the factors contributing to crime?", f:[],
+   k:[["Social & economic",["poverty & unemployment","lack of education","inequality","drugs & alcohol"]],["Family & personal",["neglect at home","peer pressure / bad friends","violence in the family","anger, desperation"]],["System",["weak laws / light punishments","not enough police","corruption"]]]},
+  {q:"How important is it to get on well with your neighbors?", f:[],
+   k:[["Why it matters",["help in emergencies","safety: watch each other's homes","small favours, sharing","peaceful, happy environment","children play together","less loneliness, esp. elderly"]],["Today",["in cities we often don't know neighbours","busy lifestyles","noise & parking conflicts"]]]},
+  {q:"Why is friendship so important?", f:[],
+   k:[["Ideas",["emotional support in hard times","sharing happiness","trust & loyalty","less loneliness, better mental health","advice & different views","fun & shared hobbies","help us grow as people","'friends are the family we choose'"]]]},
+  {q:"What are some ways to make friends in today's world?", f:[],
+   k:[["Face to face",["university clubs & societies","sports teams, gym classes","volunteering","part-time job","courses / language exchange"]],["Online",["social media groups","online games","apps for hobbies & events"]],["Tips",["be open & friendly","start small talk","be a good listener"]]]},
+  {q:"What is the most important issue in your society at present?", f:["What can be done to solve it?"],
+   k:[["Possible issues",["high cost of living / inflation","youth unemployment","earthquake safety","quality of education","traffic & crowded cities","environment & water shortage"]],["Solutions",["government investment & planning","job programmes for young people","strict building controls","public awareness campaigns","better public transport"]]]},
+  {q:"How important is family in your country?", f:["Why?"],
+   k:[["Very important",["strong family ties in Türkiye","respect for elders","Sunday breakfasts, Bayram visits","financial & emotional support","grandparents help with childcare","young people often live with parents for a long time"]],["Changes",["smaller families","people move to big cities","busy lives, less time together"]]]},
+  {q:"What are the advantages and drawbacks of doing business with your family?", f:[],
+   k:[["Advantages",["trust","shared goals & values","flexible working hours","money stays in the family","loyalty in hard times"]],["Drawbacks",["family conflicts affect business","hard to criticise or fire relatives","work & home mix: no break","unclear roles","unfair to non-family staff"]]]},
+  {q:"Being self-employed is better than working for somebody else.", f:["Do you agree?"],
+   k:[["Agree",["be your own boss","flexible hours","follow your passion","no limit on earnings","make your own decisions"]],["Disagree",["no regular salary / risk","long hours, stress","no paid holidays or insurance","all responsibility on you","need money to start"]]]},
+  {q:"Is it better to work for a small company or a large multinational company?", f:["Why?"],
+   k:[["Small company",["friendly atmosphere","you know everyone","more responsibility & varied tasks","your work is noticed","flexible"]],["Multinational",["higher salary & benefits","career ladder & training","international experience","job security","prestige on your CV"]],["Downsides",["small: fewer resources","big: bureaucracy, you feel like a number"]]]},
+  {q:"A well-paid job that you do not enjoy very much is better than an enjoyable job with an average salary.", f:["Do you agree?"],
+   k:[["Agree",["financial security","support your family","buy a house, travel","money gives freedom","enjoy life outside work"]],["Disagree",["we spend 8+ hours a day at work","stress & burnout","motivation & creativity","happiness > money","job satisfaction affects health"]]]},
+  {q:"What advice would you give someone who will be starting university tomorrow?", f:[],
+   k:[["Advice",["attend classes, take notes","manage your time & budget","make friends, join clubs","don't be afraid to ask for help","balance study & social life","get enough sleep","look for internships early","step out of your comfort zone"]]]},
+  {q:"Who can help people most to become successful: parents, friends, siblings, or teachers?", f:["Why?"],
+   k:[["Parents",["first role models","emotional & financial support","teach values & discipline"]],["Teachers",["guide & inspire","professional knowledge","notice talent"]],["Friends & siblings",["motivation, peer support","share experiences","healthy competition"]],["Also",["yourself: effort & determination"]]]},
+  {q:"What is your ideal job?", f:["What qualities and skills do you need to have to get that job?"],
+   k:[["Example jobs",["engineer","doctor","teacher","designer","software developer","psychologist"]],["Qualities & skills",["patience","responsibility","creativity","teamwork","problem-solving","communication","good English","computer skills"]],["Steps",["the right degree","internships & experience","lifelong learning"]]]},
+  {q:"What is the meaning of success for you?", f:["What do you think is the most important key to success?"],
+   k:[["Meaning",["reaching personal goals","being happy & healthy","a job you love","good relationships","financial independence","helping others"]],["Keys to success",["hard work & discipline","patience & persistence","learning from failure","clear goals","self-confidence","support from others"]]]},
+  {q:"Should women work after having a baby?", f:["Why? / Why not?"],
+   k:[["For working",["personal choice","financial independence","career continuity","use education & skills","role model for children"]],["For staying at home",["bonding in the early years","childcare is expensive","mother's health & rest","less stress for some families"]],["Key points",["maternity & paternity leave","flexible / part-time work","shared parenting","workplace nurseries"]]]},
+  {q:"What are the differences between a person who does sport and a person who doesn't?", f:[],
+   k:[["Does sport",["fitter & healthier","more energy","better sleep","less stress, happier","discipline & self-confidence","team spirit, social life"]],["Doesn't",["higher risk of illness","tired, less active","weight problems","more stress","may have time for other hobbies"]]]},
+  {q:"Do you think it is better to raise teenagers in the city or in a small town?", f:["Why/Why not?"],
+   k:[["City",["better schools & universities","cultural activities","more opportunities","diversity, open-mindedness"]],["Small town",["safer","close community","less pollution & traffic","nature, healthy lifestyle","fewer bad influences"]],["Downsides",["city: crime, stress, expensive","town: fewer opportunities, boring, everyone knows your business"]]]},
+  {q:"A lot of people are addicted to their mobile phones nowadays.", f:["Why do you think this is?"],
+   k:[["Reasons",["social media is designed to be addictive","notifications & likes","fear of missing out (FOMO)","everything in one device: work, banking, maps","boredom & loneliness","online games","habit"]],["Effects",["less sleep","poor concentration","less face-to-face contact","neck & eye problems"]]]},
+  {q:"Is it a good idea to marry someone from another country?", f:["Why? / Why not?"],
+   k:[["Advantages",["learn a new culture & language","bilingual, open-minded children","exciting, broadens horizons","love has no borders"]],["Challenges",["cultural differences: food, religion, traditions","language barrier","family acceptance","where to live?","visa & legal problems","missing your family"]]]},
+  {q:"What would you like to learn about a foreign country before you visit it?", f:[],
+   k:[["Ideas",["basic phrases in the language","customs & traditions","what is polite or rude","local food","safety & laws","weather & best time to visit","currency & prices","transport","famous places"]]]},
+  {q:"In today's world, the rich are getting richer, and the poor are getting poorer.", f:["Why do you think this is so?"],
+   k:[["Reasons",["the rich invest: money makes money","unequal access to good education","inflation hits the poor hardest","low wages, high prices","unfair tax systems","automation replaces low-skilled jobs","inheritance","corruption"]],["Solutions",["fair taxes","free quality education","minimum wage","social support"]]]},
+  {q:"What are the problems of the poor?", f:[],
+   k:[["Problems",["hunger, poor nutrition","no proper housing","limited healthcare","children leave school to work","unemployment, low wages","debt","stress & poor mental health","social exclusion","unsafe neighbourhoods"]]]},
+  {q:"What are the problems of the rich?", f:[],
+   k:[["Problems",["security: theft","lack of privacy","fake friends","stress of managing money & business","family arguments over inheritance","pressure to keep their status","spoiled children","loneliness","little free time"]]]},
+  {q:"Is it too early to get married at the age of 18?", f:["Why/Why not?"],
+   k:[["Too early",["not mature enough","still studying","no stable job or income","still discovering yourself","higher divorce risk","responsibility of children"]],["Not too early",["legal adult","personal choice","in love & ready","common in some cultures","grow up together"]]]},
+  {q:"What makes an advertisement more attractive?", f:[],
+   k:[["Ideas",["catchy slogan or jingle","humour","celebrities & influencers","bright colours, good visuals","emotional story","short & simple message","special offers & discounts","creativity, surprise","targeting the right audience"]]]},
+  {q:"Imagine that you have a friend from a foreign country.", f:["What would you like to learn about his/her country?"],
+   k:[["Ideas",["daily life & routines","food & cooking","festivals & holidays","language & expressions","education system","music, films, books","traditions & values","family life","what they think of Türkiye"]]]},
+  {q:"Why are there wars in the world?", f:[],
+   k:[["Reasons",["competition for resources: oil, water, land","border disputes","desire for power & control","political & economic interests","ethnic or religious tensions","history of conflict / revenge","the weapons industry","failed diplomacy"]]]},
+  {q:"What are the effects of wars on countries and people?", f:[],
+   k:[["On people",["deaths & injuries","refugees, people lose their homes","trauma, mental health problems","families separated","children can't go to school"]],["On countries",["destroyed cities & infrastructure","economic collapse","poverty & hunger","disease","environmental damage","decades to rebuild"]]]},
+  {q:"Why is fast food so popular among young people?", f:[],
+   k:[["Reasons",["quick & convenient","cheap","tasty: salt, sugar, fat","busy student life","advertising & social media","eating out with friends","delivery apps","no cooking skills"]],["Problems",["unhealthy","weight gain","low energy"]]]},
+  {q:"What are the advantages and disadvantages of hosting big international events such as the Olympic Games, the World Cup, and Formula 1 races for the host country?", f:[],
+   k:[["Advantages",["tourism & income","international image / prestige","new stadiums, metro lines, roads","jobs","encourages sport","national pride"]],["Disadvantages",["very expensive","unused stadiums later","debt","traffic & crowds","higher prices for locals","security risks","environmental damage"]]]},
+  {q:"What can be done to help homeless people?", f:[],
+   k:[["Ideas",["shelters, especially in winter","free hot meals","affordable housing","job training & employment","healthcare & mental health support","help with addiction","donations & volunteering","government social programmes"]]]},
+  {q:"What do you think about organ donation?", f:[],
+   k:[["Positive",["saves lives","one donor can help several people","gives meaning after death","long waiting lists, not enough organs"]],["Concerns",["religious / cultural beliefs","family objections","fear & misinformation","illegal organ trade"]],["Solutions",["awareness campaigns","easy registration","talk to your family"]]]},
+  {q:"What are the biggest problems facing the world?", f:[],
+   k:[["Ideas",["climate change","wars & conflicts","poverty & hunger","pandemics","water shortage","inequality","refugee crises","pollution","jobs & AI","fake news"]]]},
+  {q:"What are the disadvantages of getting old?", f:[],
+   k:[["Physical",["health problems, illness","less energy & strength","poorer eyesight & hearing","memory problems"]],["Social & emotional",["loneliness","losing friends & partner","depending on others","feeling useless after retirement","low pension, money worries","difficulty with technology"]]]},
+  {q:"Different seasons and different weather types affect people's moods.", f:["Do you agree? Why? / Why not?"],
+   k:[["Agree",["sunny days: happier, more energetic","less sunlight in winter: tired, sad","rainy days: lazy, stay at home","spring: hope, new beginnings","heat makes people irritable"]],["Disagree / depends",["personality matters","some people love rain or snow","we spend most of our time indoors"]]]},
+  {q:"Why are forests important?", f:["What should people do to save forests?"],
+   k:[["Importance",["produce oxygen","absorb CO₂, fight climate change","home for animals & plants","prevent floods & soil erosion","clean water","wood, medicine","places to relax"]],["How to save them",["plant trees","prevent forest fires","stop illegal logging","use less paper, recycle","protect national parks","strict laws"]]]},
+  {q:"Why is recycling important?", f:["What difference would it make to the world and its citizens?"],
+   k:[["Importance",["reduces waste & landfills","saves natural resources","saves energy","less pollution","protects animals & oceans"]],["Difference",["cleaner cities","new green jobs","lower costs in the long term","healthier world for future generations"]]]},
+  {q:"What are some benefits of doing sport?", f:[],
+   k:[["Physical",["stronger body, healthy heart","weight control","better sleep","stronger immune system"]],["Mental & social",["less stress","happiness hormones","self-confidence","discipline","teamwork","new friends"]]]},
+  {q:"Do people in your country usually do sport?", f:["Why? / Why not?"],
+   k:[["Not enough",["busy work / study schedules","long commutes, traffic","gyms are expensive","few parks & sports facilities","exam pressure on students","habit of sitting, watching TV"]],["Changing",["walking & running more popular","gyms, pilates, padel","football very popular to watch","success of the women's volleyball team"]]]},
+  {q:"Using animals for scientific experiments should be banned.", f:["Do you agree? Why? / Why not?"],
+   k:[["Agree",["animal suffering","animals have rights","results don't always apply to humans","alternatives: computer models, cell cultures"]],["Disagree",["medical progress, vaccines","saves human lives","no alternative for some tests","strict rules for animal welfare"]],["Middle way",["only for medicine, not cosmetics","use fewer animals, reduce pain"]]]},
+  {q:"Should young people have cosmetic surgery?", f:["Why? / Why not?"],
+   k:[["No",["body still developing","peer pressure & social media","unrealistic beauty standards","health risks","expensive","may regret it","doesn't solve low self-esteem"]],["Sometimes acceptable",["medical reasons, after an accident","serious psychological distress","with doctor & parental approval"]]]},
+  {q:"Should the government censor some programs on TV?", f:["Why? / Why not?"],
+   k:[["Yes",["protect children: violence, bad language","age ratings / late-night slots","prevent hate speech","stop false information"]],["No",["freedom of expression","adults can choose","risk of political censorship","parents can use parental controls"]],["Middle way",["clear rules, independent bodies","warnings & ratings instead of bans"]]]},
+  {q:"What are the results of a stressful life?", f:[],
+   k:[["Health",["headaches, high blood pressure","heart problems","weak immune system","sleep problems","unhealthy eating"]],["Mental & social",["anxiety, depression","anger, irritability","poor concentration","relationship problems","lower performance at work / school","bad habits: smoking, junk food"]]]},
+  {q:"What should people do to deal with stress?", f:[],
+   k:[["Ideas",["exercise regularly","get enough sleep","time management, to-do lists","take breaks","talk to friends & family","hobbies: music, art","meditation, breathing","spend time in nature","less social media","get professional help if needed"]]]},
+  {q:"Is a vegetarian diet healthy or not?", f:["Why? / Why not?"],
+   k:[["Healthy",["lots of vegetables, fruit, fibre","lower risk of heart disease","less saturated fat","good for the environment"]],["Risks",["lack of protein, iron, vitamin B12","needs planning","supplements may be needed","not suitable for everyone"]],["Conclusion",["healthy if it is balanced"]]]},
+  {q:"Why do companies need advertising?", f:[],
+   k:[["Reasons",["introduce new products","attract customers","beat competitors","build brand image & loyalty","increase sales & profit","inform about prices & offers","reach target groups online"]]]},
+  {q:"What are the negative effects of some advertisements on children?", f:[],
+   k:[["Effects",["want everything they see","pressure on parents to buy","unhealthy food & sugary drinks","unrealistic body image","can't tell ads from reality","gender stereotypes","more screen time"]]]},
+  {q:"What are the positive effects of advertisements on people?", f:[],
+   k:[["Effects",["information about products & prices","compare options","learn about discounts","public service ads: health, safety","entertainment, creativity","support jobs & free media","awareness campaigns: recycling, road safety"]]]},
+  {q:"What kind of harmful effects does watching too much TV have on children?", f:[],
+   k:[["Physical",["less physical activity","weight gain","eye problems","poor sleep"]],["Mental & social",["less reading & imagination","attention problems","copying violence","less time with family & friends","influenced by ads","lower school performance"]]]},
+  {q:"Why is the Internet important all around the world?", f:[],
+   k:[["Ideas",["instant communication","access to information & education","online shopping & banking","working from home","news","entertainment","connects people across countries","business & jobs","emergency information"]]]},
+  {q:"What are the advantages of online shopping?", f:[],
+   k:[["Advantages",["convenient: 24/7, from home","saves time, no traffic","compare prices easily","wider choice","reviews from other buyers","discounts & sales","home delivery","easy returns"]],["But",["can't try products on","risk of fraud","impulse buying"]]]},
+  {q:"If you were the president of your country, what would you do first to make the country a better place?", f:[],
+   k:[["Possible priorities",["improve education","create jobs for young people","lower the cost of living","healthcare for everyone","earthquake-resistant buildings","protect the environment","fight corruption","equality & women's rights","invest in technology"]]]},
+  {q:"What do you think has been the most important invention of the 21st century?", f:[],
+   k:[["Ideas",["smartphone","social media","artificial intelligence","electric cars","new vaccine technology","renewable energy technology","mobile banking & apps","cloud computing"]],["Explain",["how it changed daily life","benefits & problems"]]]},
+  {q:"What are the inventions that make people's daily lives easier?", f:[],
+   k:[["Ideas",["washing machine & dishwasher","refrigerator","smartphone","internet","cars & public transport","microwave","GPS / map apps","online payment","air conditioning","robot vacuum"]]]},
+  {q:"What do you think about online education?", f:[],
+   k:[["Advantages",["flexible time & place","saves travel time & money","recorded lessons","access from anywhere","learn at your own pace"]],["Disadvantages",["less interaction","hard to concentrate","technical & internet problems","needs self-discipline","no social life","hard for practical subjects"]],["Best option",["blended learning"]]]},
+  {q:"What are the most common factors that affect language learning negatively?", f:[],
+   k:[["Factors",["fear of making mistakes","low motivation","not enough practice outside class","shyness, anxiety","focusing only on grammar","no real-life use","poor teaching methods","lack of time","comparing yourself to others"]]]},
+  {q:"What should people do to be successful language learners?", f:[],
+   k:[["Ideas",["practise every day","watch films & series in English","read books, news","speak, don't fear mistakes","learn vocabulary in context","use apps","find a speaking partner","set clear goals","think in English","travel / exchange programmes"]]]},
+  {q:"What are the main problems that university students face?", f:[],
+   k:[["Problems",["exam stress & heavy workload","money: rent, books, food","finding accommodation","homesickness","time management","loneliness","pressure to find a job","balancing part-time work & study","choosing the right career"]]]},
+  {q:"Parents should decide what their children study at university.", f:["Do you agree? Why? / Why not?"],
+   k:[["Agree",["more life experience","know their children well","often pay for education","think about job security"]],["Disagree",["children's own interests & talents","motivation & happiness","they will do the job for life","risk of failure & regret","right to choose"]],["Best",["parents advise, children decide"]]]},
+  {q:"A good education is essential for success and a high income.", f:["Do you agree? Why? / Why not?"],
+   k:[["Agree",["better job opportunities","higher salaries for graduates","knowledge & skills","professional network","required for doctors, engineers, lawyers"]],["Disagree",["some successful people left school","talent, hard work & luck","practical skills & experience","unemployed graduates","success is not only money"]]]},
+  {q:"What jobs are the most difficult?", f:["Why do you think so?"],
+   k:[["Examples",["doctors & nurses","firefighters","miners","teachers","soldiers","construction workers","police officers","social workers"]],["Reasons",["physically demanding","dangerous","long hours, night shifts","high stress & responsibility","emotional pressure","low pay for hard work"]]]},
+  {q:"What are the advantages and disadvantages of homeschooling?", f:[],
+   k:[["Advantages",["personalised learning","flexible schedule","learn at your own pace","safe from bullying","close family bond","focus on the child's interests"]],["Disadvantages",["less social contact","parents may lack teaching skills","time & money for parents","less structure","fewer activities: sports, clubs","harder to get official diplomas"]]]},
+  {q:"What can be done to prevent bullying in schools?", f:[],
+   k:[["Ideas",["clear anti-bullying rules","teachers watch break times","anonymous reporting system","teach empathy in lessons","school counsellors & support","work with parents","fair consequences for bullies","encourage bystanders to speak up","deal with cyberbullying"]]]},
+  {q:"Why is it important to plan your budget as a student?", f:[],
+   k:[["Reasons",["limited income","avoid debt","pay rent & bills on time","save for emergencies","less money stress","learn responsibility","save for travel or goals","prepare for adult life"]],["Tips",["track your spending","cook at home","use student discounts","avoid impulse buying"]]]}
+];
+
+const NCOL = 6;
+const SCALES = [.88, 1, 1.15, 1.3, 1.45];
+const TIME = 120;
+
+const state = { done:new Set(), scale:1 };
+try{
+  const s = JSON.parse(localStorage.getItem("spk-mock-prof-1") || "null");
+  if(s){
+    if(Array.isArray(s.done)) state.done = new Set(s.done.filter(i => Number.isInteger(i) && i >= 0 && i < CARDS.length));
+    if(SCALES.includes(s.scale)) state.scale = s.scale;
+  }
+}catch(e){}
+function save(){
+  try{ localStorage.setItem("spk-mock-prof-1", JSON.stringify({done:[...state.done], scale:state.scale})); }catch(e){}
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const $ = id => document.getElementById(id);
+const deck = $("deck"), dlg = $("dlg"), inner = $("inner"), front = $("front"), back = $("back");
+const flipBtn = $("flipBtn");
+
+/* deck */
+function renderDeck(){
+  deck.innerHTML = CARDS.map((c,i) => `
+    <button class="pick k${i%NCOL}${state.done.has(i) ? " done" : ""}" type="button" data-i="${i}" aria-label="Card ${i+1}: ${esc(c.q)}">
+      <span class="head"><span class="no">${pad(i+1)}</span></span>
+      <span class="pq">${esc(c.q)}</span>
+      <span class="stamp">✓ Done</span>
+    </button>`).join("");
+  $("progress").textContent = `${state.done.size} of ${CARDS.length} done`;
+  $("meter").style.setProperty("--w", `${state.done.size / CARDS.length * 100}%`);
+}
+deck.addEventListener("click", e => {
+  const b = e.target.closest(".pick"); if(b) openCard(+b.dataset.i);
+});
+
+/* open card */
+let flipped = false;
+function openCard(i){
+  const c = CARDS[i], col = `k${i%NCOL}`;
+  front.className = `face front ${col}`;
+  back.className = `face back ${col}`;
+  front.innerHTML = `
+    <div class="fhead"><span class="chip">Card ${pad(i+1)} / ${CARDS.length}</span></div>
+    <h2 class="bigq">${esc(c.q)}</h2>
+    ${c.f.length ? `<div class="follow"><span class="lbl">Follow-up</span>${c.f.map(f => `<p>${esc(f)}</p>`).join("")}</div>` : ""}`;
+  back.innerHTML = `
+    <div class="backhead"><span class="lbl">Key ideas</span><span class="meta">Use them to build your answer</span></div>
+    <p class="backq">${esc(c.q)}</p>
+    <div class="keys">${c.k.map(([h, items]) => `<div class="kgroup"><h3>${esc(h)}</h3><ul class="kws">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+  setFlip(false, true);
+  resetTimer();
+  state.done.add(i);
+  save();
+  if(!dlg.open) dlg.showModal();
+  flipBtn.focus();
+  dlg.querySelector(".sheet").scrollTop = 0;
+}
+function setFlip(v, instant){
+  flipped = v;
+  if(instant){ inner.style.transition = "none"; }
+  inner.classList.toggle("flipped", v);
+  if(instant){ void inner.offsetWidth; inner.style.transition = ""; }
+  front.setAttribute("aria-hidden", v ? "true" : "false");
+  back.setAttribute("aria-hidden", v ? "false" : "true");
+  flipBtn.textContent = v ? "Back to question" : "Show key ideas";
+}
+flipBtn.addEventListener("click", () => setFlip(!flipped));
+$("close").addEventListener("click", () => dlg.close());
+dlg.addEventListener("close", () => { stopTimer(); renderDeck(); });
+dlg.addEventListener("click", e => { if(e.target === dlg) dlg.close(); });
+
+/* two pair timers: 2 minutes each; starting one pauses the other; a short beep at time up */
+function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+const timers = [1, 2].map(n => ({ n, btn: $("t" + n), left: TIME, tick: null, endAt: 0 }));
+let audio = null;
+function beep(){
+  try{
+    if(!audio) return;
+    [0, .35, .7].forEach(t => {
+      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + t;
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.3, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .28);
+      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + .3);
+    });
+  }catch(e){}
+}
+function paint(t){
+  const secs = Math.ceil(t.left);
+  t.btn.style.setProperty("--p", Math.max(0, t.left / TIME));
+  t.btn.classList.toggle("up", t.left <= 0);
+  t.btn.classList.toggle("live", !!t.tick);
+  t.btn.textContent = t.left <= 0 ? `Pair ${t.n} · Time’s up`
+    : t.tick ? `Pair ${t.n} · ⏸ ${fmt(secs)}`
+    : t.left < TIME ? `Pair ${t.n} · ▶ ${fmt(secs)}` : `Pair ${t.n} · Start 2:00`;
+}
+function pause(t){
+  if(!t.tick) return;
+  t.left = Math.max(0, (t.endAt - Date.now()) / 1000);
+  clearInterval(t.tick); t.tick = null; paint(t);
+}
+function start(t){
+  timers.forEach(o => { if(o !== t) pause(o); });
+  if(t.left <= 0) t.left = TIME;
+  t.endAt = Date.now() + t.left * 1000;
+  t.tick = setInterval(() => {
+    t.left = Math.max(0, (t.endAt - Date.now()) / 1000);
+    if(t.left <= 0){ clearInterval(t.tick); t.tick = null; beep(); }
+    paint(t);
+  }, 200);
+  paint(t);
+}
+function stopTimer(){ timers.forEach(pause); }
+function resetTimer(){ timers.forEach(t => { if(t.tick){ clearInterval(t.tick); t.tick = null; } t.left = TIME; paint(t); }); }
+timers.forEach(t => t.btn.addEventListener("click", () => {
+  try{ if(!audio){ const A = window.AudioContext || window.webkitAudioContext; if(A) audio = new A(); } if(audio && audio.state === "suspended") audio.resume(); }catch(e){}
+  t.tick ? pause(t) : start(t);
+}));
+
+/* tools */
+$("random").addEventListener("click", () => {
+  const all = [...CARDS.keys()];
+  const pool = all.filter(i => !state.done.has(i));
+  const from = pool.length ? pool : all;
+  openCard(from[Math.floor(Math.random() * from.length)]);
+});
+let resetArmed = null;
+const resetBtn = $("reset");
+function disarm(){ resetArmed = null; resetBtn.textContent = "Reset"; resetBtn.classList.remove("hot"); }
+resetBtn.addEventListener("click", () => {
+  if(resetArmed){ clearTimeout(resetArmed); disarm(); state.done.clear(); save(); renderDeck(); return; }
+  resetBtn.textContent = "Tap again to clear"; resetBtn.classList.add("hot");
+  resetArmed = setTimeout(disarm, 3000);
+});
+function applyScale(){ document.documentElement.style.setProperty("--scale", state.scale); }
+$("smaller").addEventListener("click", () => { state.scale = SCALES[Math.max(0, SCALES.indexOf(state.scale) - 1)]; applyScale(); save(); });
+$("bigger").addEventListener("click", () => { state.scale = SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(state.scale) + 1)]; applyScale(); save(); });
+
+const fsBtn = $("fs");
+if(!document.fullscreenEnabled || !document.documentElement.requestFullscreen){ fsBtn.hidden = true; }
+fsBtn.addEventListener("click", () => {
+  if(document.fullscreenElement){ document.exitFullscreen().catch(() => {}); }
+  else{ document.documentElement.requestFullscreen().catch(() => { fsBtn.hidden = true; }); }
+});
+document.addEventListener("fullscreenchange", () => {
+  fsBtn.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+});
+
+applyScale();
+renderDeck();
+</script>
+</body>
+</html>
