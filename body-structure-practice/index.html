@@ -176,6 +176,23 @@ main{max-width:900px;margin:0 auto;padding:0 16px 4rem}
 .codebox .qr{width:min(220px,60vw);margin:.8rem auto .3rem;background:#fff;border-radius:14px;padding:6px;border:4px solid var(--orange)}
 .codebox .qr svg{display:block;width:100%;height:auto}
 .jurl{font-size:.85rem;font-weight:700;opacity:.85;overflow-wrap:anywhere;margin:.2rem 0 0}
+.hostgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:1.2rem;align-items:start;margin-top:.9rem}
+@media(max-width:760px){.hostgrid{grid-template-columns:minmax(0,1fr)}}
+.joinp{background:var(--cream);color:var(--ink);border-radius:20px;padding:1rem 1rem 1.1rem;text-align:center;box-shadow:0 5px 0 rgba(0,0,40,.22)}
+.joinp .lab2{font-weight:800;color:var(--muted)}
+.joinp .code{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:clamp(3rem,6vw,4.4rem);line-height:1;letter-spacing:.08em;color:var(--blue);margin:.15rem 0 .3rem}
+.joinp .qr{width:min(190px,60vw);margin:.3rem auto;background:#fff;border-radius:12px;padding:4px;border:4px solid var(--orange)}
+.joinp .qr svg{display:block;width:100%;height:auto}
+.howjoin{margin:.5rem 0 0;font-size:.92rem}
+.joinp .jurl{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;margin:.3rem 0 0}
+.scorep{background:rgba(0,0,40,.24);border-radius:20px;padding:1rem}
+.sphead{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem}
+.sphead h2{font-size:clamp(2rem,4vw,2.8rem)}
+.tcount{margin-left:auto;font-weight:800;opacity:.9}
+.scorep .board{margin-top:.8rem}
+.row.empty{background:transparent;color:var(--cream);border:2.5px dashed rgba(251,243,230,.45);box-shadow:none}
+.row.empty .tm{color:var(--cream);opacity:.85}
+.row.empty .sc,.row.empty .rk{opacity:.45}
 
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,calc(100% + 2rem));opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--cream);font-weight:800;padding:.7rem 1.2rem;border-radius:14px;transition:transform .25s,opacity .25s,visibility .25s;z-index:9;max-width:90vw}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
@@ -513,13 +530,14 @@ function boardHTML(){
  const L=teams();
  if(!L.length){
   let m;
-  if(liveOn()) m='Waiting for groups… Groups open the Room tab and type this code.';
+  if(liveOn()) m='Waiting for groups to join…';
   else if(NETMODE==='room') m=RM?'Connecting…':'The live scoreboard cannot connect in this view. Groups can still play; their points stay on their own screens.';
   else m=p2pMsg||'Opening the room…';
-  return `<p class="note2">${esc(m)}</p>`;
+  return [1,2,3].map(i=>`<div class="row empty"><span class="rk">${i}</span><div class="tm">${i===1?esc(m):'—'}</div><span class="sc">0</span></div>`).join('');
  }
  return L.map((x,i)=>`<div class="row"><span class="rk">${i+1}</span><div><div class="tn">${esc(x.team)}</div><div class="tm">${esc(x.topic||'choosing a topic')} · outline ${x.ob} · sentences ${x.sd}</div></div><span class="sc">${x.score}</span></div>`).join('');
 }
+const countText=()=>{const n=teams().length;return n===1?'1 group':n+' groups'};
 function rankText(){
  if(!liveOn())return p2pMsg;
  const L=teams();if(!L.length)return '';
@@ -528,6 +546,7 @@ function rankText(){
 function liveUpdate(){
  const b=$('#board');if(b)b.innerHTML=boardHTML();
  const r=$('#rank');if(r)r.textContent=rankText();
+ const tc=$('#tcount');if(tc)tc.textContent=countText();
  document.querySelectorAll('.live').forEach(el=>{const on=liveOn();el.classList.toggle('on',on);el.textContent=on?'Live':'Offline'});
 }
 
@@ -608,10 +627,10 @@ function roomHTML(){
  <div class="rjoin"><section class="card"><h3>Teacher</h3><p class="do">Open a room and put the code on the board. The scoreboard updates live.</p><button class="btn" data-act="host">Create a room</button></section>
  <section class="card"><h3>Group</h3><form id="joinf" autocomplete="off"><label class="field">Room code<input id="rcode" maxlength="4" inputmode="text" placeholder="ABCD" value="${esc(PREFILL)}" required></label><label class="field">Group name<input id="rteam" maxlength="20" placeholder="e.g. Blue Stars" required></label><p class="err" id="jerr">${esc(joinErr)}</p><button class="btn" type="submit">Join</button></form>
  <div class="rules"><span>Right minor +${PTS.minor}</span><span>Wrong minor ${PTS.wrong}</span><span>Sentence first try +${PTS.first}</span><span>After a mistake +${PTS.retry}</span><span>With a hint +${PTS.hint}</span></div></section></div>`;
- if(R.role==='host') return `<div class="top2"><h2>Scoreboard</h2><span class="live${liveOn()?' on':''}">${liveOn()?'Live':'Offline'}</span></div>
- <div class="codebox"><div class="lab2">Room code</div><div class="code">${esc(R.code)}</div><p>Groups: open the <b>Room</b> tab, type the code and your group name.</p>${joinURL()?`<div class="qr">${qrSvg(joinURL())}</div><p class="jurl">${esc(joinURL())}</p>`:''}</div>
- <div class="board" id="board">${boardHTML()}</div>
- <div class="cta">${pending==='leave'?`<span class="confirm">Close this room? <button class="btn sm alt" data-act="leave" data-v="yes">Yes, close</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="leave">Close room</button>`}</div>`;
+ if(R.role==='host'){const u=joinURL();return `<div class="hostgrid">
+ <section class="joinp"><div class="lab2">Room code</div><div class="code">${esc(R.code)}</div>${u?`<div class="qr">${qrSvg(u)}</div>`:''}<p class="howjoin">${u?'Scan the QR code, or open':'Open'} the <b>Room</b> tab, type the code and a group name.</p>${u?`<p class="jurl">${esc(u)}</p>`:''}</section>
+ <section class="scorep"><div class="sphead"><h2>Scoreboard</h2><span class="live${liveOn()?' on':''}">${liveOn()?'Live':'Offline'}</span><span class="tcount" id="tcount">${esc(countText())}</span></div><div class="board" id="board">${boardHTML()}</div></section></div>
+ <div class="cta">${pending==='leave'?`<span class="confirm">Close this room? <button class="btn sm alt" data-act="leave" data-v="yes">Yes, close</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="leave">Close room</button>`}</div>`}
  const bar=`<div class="sbar"><span class="gname">${esc(R.team)}</span><small>Room ${esc(R.code)}</small><span class="live${liveOn()?' on':''}">${liveOn()?'Live':'Offline'}</span><small id="rank">${esc(rankText())}</small><span class="pts">${R.score} pts</span></div>`;
  let body;
  if(R.stage==='pick') body=`<section class="hero" style="padding-top:.8rem"><h1 style="font-size:clamp(2rem,6vw,3.2rem)">Choose your topic</h1><p>New topics for the room. Start with the outline, then build the bodies. Every right answer earns points.</p>
