@@ -259,7 +259,24 @@ const FORMS = {
   "arise":["arose:past","arisen:past participle"],
   "principle":["principled:adj"],
   "get away with":["getaway:n"],
-  "duty":["dutiful:adj"]
+  "duty":["dutiful:adj"],
+  "limitation":["limit:v / n","limited:adj"],
+  "reveal":["revelation:n"],
+  "unforeseen":["foresee:v","foreseeable:adj"],
+  "enable":["able:adj","disable:opposite"],
+  "privilege":["privileged:adj","underprivileged:adj"],
+  "implant":["implantation:n"],
+  "edit":["editor:n","edition:n","editing:n"],
+  "inherit":["inheritance:n","inherited:adj"],
+  "master":["mastery:n","masterpiece:n","slave:opposite"],
+  "upgrade":["downgrade:opposite"],
+  "nurture":["nature:vs"],
+  "gene":["genetic:adj","genetics:n","genetically:adv"],
+  "alike":["like:prep"],
+  "transcend":["transcendent:adj"],
+  "quality":["qualitative:adj"],
+  "corporation":["corporate:adj"],
+  "troubling":["trouble:n / v","troubled:adj"]
 };
 const ARROWS = {1:["↓"], 2:["↙","↘"], 3:["↙","↓","↘"]};
 
@@ -347,6 +364,14 @@ const SETS = {
     ["assault","attack",9,"👊"],["break down","fail",10,"🛠️"],["concerned with","related to",11,"🔗"],["utility","usefulness",12,"🧰"],
     ["arise","occur",13,"🌅"],["principle","moral rule",14,"📐"],["get away with","escape punishment",15,"🏃"],
     ["implication","consequence",16,"➡️"],["duty","responsibility",17,"🫡"]
+  ],
+  w12ch2: [
+    ["limitation","restriction",0,"🚧"],["reveal","show",1,"🔦"],
+    ["unforeseen","unexpected",2,"❓"],["enable","make possible",3,"🔑"],["privilege","special advantage",4,"🎟️"],
+    ["implant","put into the body",5,"💉"],["edit","change",6,"✏️"],["inherit","receive from parents",7,"👨‍👩‍👧"],["master","person in control",8,"👑"],
+    ["upgrade","improve",9,"⬆️"],["nurture","upbringing",10,"🌱"],["gene","unit of heredity",11,"🧬"],["alike","very similar",12,"👯"],
+    ["shortcoming","weakness",13,"🕳️"],["transcend","go beyond",14,"🚀"],["quality","feature",15,"✨"],
+    ["corporation","company",16,"🏢"],["troubling","worrying",17,"😧"]
   ]
 };
 
@@ -356,7 +381,7 @@ const WEEKS = [
   {id:"w9", label:"Week 9", chapters:[{id:"w9ch1",label:"Ch 1"},{id:"w9ch2",label:"Ch 2"}]},
   {id:"w10", label:"Week 10", chapters:[{id:"w10ch1",label:"Ch 1"},{id:"w10ch2",label:"Ch 2"}]},
   {id:"w11", label:"Week 11", chapters:[{id:"w11ch1",label:"Ch 1"},{id:"w11ch2",label:"Ch 2"}]},
-  {id:"w12", label:"Week 12", chapters:[{id:"w12ch1",label:"Ch 1"}]}
+  {id:"w12", label:"Week 12", chapters:[{id:"w12ch1",label:"Ch 1"},{id:"w12ch2",label:"Ch 2"}]}
 ];
 
 const cloud = document.getElementById("cloud");
