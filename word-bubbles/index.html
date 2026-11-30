@@ -244,7 +244,22 @@ const FORMS = {
   "investigate":["investigation:n","investigator:n"],
   "contradiction":["contradict:v","contradictory:adj"],
   "convenience":["convenient:adj","inconvenient:adj"],
-  "interfere with":["interference:n"]
+  "interfere with":["interference:n"],
+  "consistent":["consistency:n","consistently:adv","inconsistent:adj"],
+  "strikes":["strike:v","striker:n"],
+  "diverted":["divert:v","diversion:n"],
+  "prayer":["pray:v"],
+  "hardship":["hard:adj"],
+  "worse off":["better off:opposite"],
+  "trustworthy":["trust:n / v","untrustworthy:adj"],
+  "assault":["assailant:n"],
+  "break down":["breakdown:n"],
+  "concerned with":["concern:n"],
+  "utility":["utilize:v","utilization:n"],
+  "arise":["arose:past","arisen:past participle"],
+  "principle":["principled:adj"],
+  "get away with":["getaway:n"],
+  "duty":["dutiful:adj"]
 };
 const ARROWS = {1:["↓"], 2:["↙","↘"], 3:["↙","↓","↘"]};
 
@@ -324,6 +339,14 @@ const SETS = {
     ["erase","remove",9,"🧽"],["error","mistake",12,"❌"],
     ["inevitable","unavoidable",13,"⏳"],["declare","state",15,"📢"],
     ["occur","happen",16,"💥"],["assess","evaluate",17,"📝"]
+  ],
+  w12ch1: [
+    ["consistent","unchanging",0,"🔁"],["strikes","work stoppages",1,"✊"],
+    ["diverted","redirected",2,"↪️"],["prayer","words to God",4,"🙏"],
+    ["hardship","difficulty",5,"🪨"],["worse off","in a worse situation",6,"📉"],["dilemma","tough choice",7,"🤔"],["trustworthy","reliable",8,"🛡️"],
+    ["assault","attack",9,"👊"],["break down","fail",10,"🛠️"],["concerned with","related to",11,"🔗"],["utility","usefulness",12,"🧰"],
+    ["arise","occur",13,"🌅"],["principle","moral rule",14,"📐"],["get away with","escape punishment",15,"🏃"],
+    ["implication","consequence",16,"➡️"],["duty","responsibility",17,"🫡"]
   ]
 };
 
@@ -332,7 +355,8 @@ const WEEKS = [
   {id:"w5", label:"Week 5", chapters:[{id:"w5ch1",label:"Ch 1"},{id:"w5ch2",label:"Ch 2"}]},
   {id:"w9", label:"Week 9", chapters:[{id:"w9ch1",label:"Ch 1"},{id:"w9ch2",label:"Ch 2"}]},
   {id:"w10", label:"Week 10", chapters:[{id:"w10ch1",label:"Ch 1"},{id:"w10ch2",label:"Ch 2"}]},
-  {id:"w11", label:"Week 11", chapters:[{id:"w11ch1",label:"Ch 1"},{id:"w11ch2",label:"Ch 2"}]}
+  {id:"w11", label:"Week 11", chapters:[{id:"w11ch1",label:"Ch 1"},{id:"w11ch2",label:"Ch 2"}]},
+  {id:"w12", label:"Week 12", chapters:[{id:"w12ch1",label:"Ch 1"}]}
 ];
 
 const cloud = document.getElementById("cloud");
