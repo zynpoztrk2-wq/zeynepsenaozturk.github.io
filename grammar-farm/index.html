@@ -257,7 +257,7 @@ body.ph-question .ctrls,body.ph-feedback .ctrls{display:none}
 .hgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
 .hcol{display:flex;flex-direction:column;gap:14px}
 @media(min-width:800px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.scenec{grid-column:1/-1}}
-@media(min-width:1180px){.hgrid{grid-template-columns:clamp(210px,15vw,280px) minmax(0,1fr) clamp(236px,16vw,300px)}.scenec{grid-column:2;grid-row:1}.hl{grid-column:1;grid-row:1}.hr{grid-column:3;grid-row:1}}
+@media(min-width:1180px){.hgrid{grid-template-columns:clamp(240px,18vw,330px) minmax(0,1fr) clamp(236px,16vw,300px)}.scenec{grid-column:2;grid-row:1}.hl{grid-column:1;grid-row:1}.hr{grid-column:3;grid-row:1}}
 .joinc{text-align:center;padding:14px}
 .joinc .lab{font:400 16px var(--disp);color:var(--ink2);letter-spacing:.03em}
 .code{font:400 clamp(42px,3.8vw,68px)/1 var(--disp);letter-spacing:.06em;white-space:nowrap;color:#5aa82a;text-shadow:0 4px 0 #2f7516;margin:4px 0 10px}
@@ -365,6 +365,38 @@ body.ph-question .ctrls,body.ph-feedback .ctrls{display:none}
 .gift small{font:400 14px var(--disp)}
 .sgift{margin-top:10px}
 .sgift svg{width:22px;height:22px}
+/* class chat */
+.chatc{display:flex;flex-direction:column;gap:8px;padding:12px}
+.chh{display:flex;align-items:center;gap:6px}
+.chh h3{flex:1;margin:0;white-space:nowrap}
+.chb{border:2px solid var(--woodD);background:#fff;border-radius:9px;padding:4px 7px;font:800 13px Nunito,sans-serif;color:var(--ink);white-space:nowrap;min-width:32px}
+.chb.off{background:#ffe0da;border-color:#b3261a;color:#b3261a}
+.chl{list-style:none;margin:0;padding:2px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:110px;max-height:min(40vh,420px)}
+.msg{position:relative;padding:6px 26px 7px 10px;border-radius:12px;background:#fff;border:2px solid #ead6ad;border-left:6px solid var(--mc,#c98a4b);animation:pop .3s both}
+.msg .who{font:800 12.5px/1.3 Nunito,sans-serif;color:var(--ink2)}
+.msg .txt{font:800 16px/1.3 Nunito,sans-serif;overflow-wrap:anywhere;color:var(--ink)}
+.msg.teacher{background:#eaf6ff;border-color:#9fd3f0;border-left-color:#2e86c1}
+.msg.teacher .who{color:#2e6f9e}
+.msg.me{background:#f1ffe0}
+.msg.pending{opacity:.55}
+.msg .del{position:absolute;top:3px;right:3px;border:0;background:transparent;color:#b8a07a;font-size:13px;padding:3px 6px;border-radius:7px;opacity:0}
+.msg:hover .del,.msg .del:focus-visible{opacity:1}.msg .del:hover{background:#ffe0da;color:var(--no)}
+.chempty{color:var(--ink2);font-weight:800;font-size:14px;text-align:center;padding:14px 6px;list-style:none}
+.choff{background:#ffe0da;color:#8a1f14;font-weight:800;font-size:13.5px;padding:6px 10px;border-radius:10px;text-align:center;margin:0}
+.choff[hidden]{display:none}
+.chf{display:flex;gap:6px}
+.chf input{flex:1;min-width:0;font:800 16px Nunito,sans-serif;border:3px solid var(--woodD);border-radius:12px;padding:8px 10px;color:var(--ink);background:#fff}
+.chf .btn{min-height:46px;padding:6px 14px;font-size:20px}
+.cbox{height:min(640px,calc(100dvh - 24px))}
+.cbox .chl{max-height:none;flex:1}
+.ctrls .chatb{flex:0 0 auto;min-width:54px;padding:8px 8px;position:relative;font-size:22px}
+.ctrls #nextb{white-space:nowrap;font-size:clamp(17px,5vw,22px);padding:8px 10px}
+@media(max-width:430px){.ctrls .gift small{display:none}.ctrls .gift{min-width:70px}}
+.sbtns{display:flex;gap:8px;margin-top:10px}
+.sbtns .btn{flex:1;position:relative}
+.badge{position:absolute;top:-9px;right:-9px;background:#e8392b;color:#fff;font:400 13px/1 var(--disp);min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;padding:0 6px;border:2px solid #fff;text-shadow:none}
+.badge[hidden]{display:none}
+.cnew{margin-left:6px;background:#e8392b;color:#fff;border-radius:999px;padding:1px 7px;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -373,6 +405,7 @@ body.ph-question .ctrls,body.ph-feedback .ctrls{display:none}
 <div id="app"></div>
 <div class="modal" id="modal" hidden><div class="card mbox" role="dialog" aria-modal="true"><p id="mtext"></p><div class="macts"><button class="btn" id="myes" type="button">Yes</button><button class="btn alt" id="mno" type="button">No</button></div></div></div>
 <div class="gsheet" id="gsheet" hidden></div>
+<div class="gsheet" id="csheet" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -796,8 +829,8 @@ async function roomJoin(){if(!RM)return;const name='gfarm-'+S.room.code.toLowerC
  if(rm){try{await rm.leave()}catch(e){}rm=null;peers=[]}
  try{rm=await RM.join(name)}catch(e){rm=null;live=false;liveUpdate();return}
  rm.onPeers(ch=>{peers=ch.peers;
-  if(S.room.role==='host'){ch.peers.forEach(p=>{if(!p.isMe&&p.presence&&p.presence.role==='player'){onState(p.presence);roomGifts(p.presence,true)}});ch.left.forEach(p=>{const sid=p.presence&&normP(p.presence).sid,x=sid&&PL.get(sid);if(x&&x.on){x.on=false;hostDirty()}})}
-  else{BOARD=ranked(peers.filter(p=>p.presence&&p.presence.role==='player').map(p=>normB(p.presence)));const h=peers.find(p=>p.presence&&p.presence.role==='host');if(h&&h.presence.f)onInfo(h.presence.f);peers.forEach(p=>{if(!p.isMe&&p.presence&&p.presence.role==='player')roomGifts(p.presence,false)});liveUpdate();renderGift()}},()=>{live=false;liveUpdate()});
+  if(S.room.role==='host'){ch.peers.forEach(p=>{if(!p.isMe&&p.presence&&p.presence.role==='player'){onState(p.presence);roomGifts(p.presence,true);roomChat(p.presence)}});ch.left.forEach(p=>{const sid=p.presence&&normP(p.presence).sid,x=sid&&PL.get(sid);if(x&&x.on){x.on=false;hostDirty()}})}
+  else{BOARD=ranked(peers.filter(p=>p.presence&&p.presence.role==='player').map(p=>normB(p.presence)));const h=peers.find(p=>p.presence&&p.presence.role==='host');if(h&&h.presence.f)onInfo(h.presence.f);if(h&&Array.isArray(h.presence.c))onChat(h.presence.c,h.presence.co);peers.forEach(p=>{if(!p.isMe&&p.presence&&p.presence.role==='player')roomGifts(p.presence,false)});liveUpdate();renderGift()}},()=>{live=false;liveUpdate()});
  rm.onConnection(c=>{live=c;liveUpdate()},()=>{live=false;liveUpdate()});
  announce()}
 function p2pReset(){clearTimeout(retryT);try{if(peer)peer.destroy()}catch(e){}peer=null;hostConn=null;conns=new Map();p2pOk=false}
@@ -808,8 +841,8 @@ function p2pHost(){p2pReset();p2pMsg='';liveUpdate();const p=peer=new window.Pee
   else{p2pOk=false;liveUpdate();retryT=setTimeout(()=>{if(p===peer&&p.disconnected&&!p.destroyed){try{p.reconnect()}catch(x){}}},3000)}});
  p.on('disconnected',()=>{if(p!==peer)return;p2pOk=false;liveUpdate();setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(x){}},1500)});
  p.on('connection',conn=>{
-  conn.on('open',()=>{conns.set(conn,null);sendBoard(conn)});
-  conn.on('data',m=>{if(m&&m.t==='st'&&m.s){const s=normP(m.s);if(!s.sid)return;conns.set(conn,s.sid);onState(s)}else if(m&&m.t==='gift'&&m.g){hostGift(conns.get(conn),m.g,conn)}});
+  conn.on('open',()=>{conns.set(conn,null);sendBoard(conn);try{conn.send({t:'chat',c:chatArr(),co:!S.chatOff})}catch(e){}});
+  conn.on('data',m=>{if(m&&m.t==='st'&&m.s){const s=normP(m.s);if(!s.sid)return;conns.set(conn,s.sid);onState(s)}else if(m&&m.t==='gift'&&m.g){hostGift(conns.get(conn),m.g,conn)}else if(m&&m.t==='chat'&&m.m){hostChat(conns.get(conn),m.m,conn)}});
   const gone=()=>{const sid=conns.get(conn);conns.delete(conn);if(sid&&![...conns.values()].includes(sid)){const x=PL.get(sid);if(x&&x.on){x.on=false;hostDirty()}}};
   conn.on('close',gone);conn.on('error',gone)})}
 function p2pPlayer(){p2pReset();p2pMsg='';liveUpdate();const p=peer=new window.Peer(peerOpts());
@@ -822,15 +855,15 @@ function playerConnect(){const p=peer;if(!p||p.destroyed||S.room.role!=='player'
  try{if(hostConn)hostConn.close()}catch(e){}
  const c=hostConn=p.connect(hostId(S.room.code),{reliable:true});
  c.on('open',()=>{p2pOk=true;p2pMsg='';liveUpdate();announce()});
- c.on('data',m=>{if(!m)return;if(m.t==='board'){if(Array.isArray(m.d))BOARD=m.d.slice(0,80).map(normB);if(m.f)onInfo(m.f);liveUpdate()}else if(m.t==='gift'&&m.g)onGift(m.g);else if(m.t==='gack')onGack(m)});
+ c.on('data',m=>{if(!m)return;if(m.t==='board'){if(Array.isArray(m.d))BOARD=m.d.slice(0,80).map(normB);if(m.f)onInfo(m.f);liveUpdate()}else if(m.t==='gift'&&m.g)onGift(m.g);else if(m.t==='gack')onGack(m);else if(m.t==='chat')onChat(m.c,m.co);else if(m.t==='cack')onCack(m)});
  c.on('close',()=>{if(c!==hostConn)return;p2pOk=false;liveUpdate();clearTimeout(retryT);retryT=setTimeout(playerConnect,1500)});
  c.on('error',()=>{})}
 function startKeep(){clearInterval(keepT);keepT=setInterval(()=>{if(S.room.role==='player')announce()},8000)}
 document.addEventListener('visibilitychange',()=>{syncMusic();if(document.visibilityState==='visible'&&NETMODE==='p2p'&&S.room.role==='player'&&!(hostConn&&hostConn.open)){clearTimeout(retryT);retryT=setTimeout(playerConnect,200)}});
 function leaveRoom(){clearInterval(keepT);clearTimeout(annT);if(rm){const r=rm;r.leave().catch(()=>{})}rm=null;peers=[];live=false;p2pReset();BOARD=[];p2pMsg=''}
-function myState(){const G=S.G;return {sid:S.room.sid,name:S.room.name,score:G?G.coins:0,correct:G?G.correct:0,answered:G?G.ans.length:0,n:NQ(),h:G?G.h:[],p:G?G.plots.map(p=>[p.c,p.g,p.w]):[],done:!!(G&&G.phase==='done'),help:!!(G&&G.help&&G.phase!=='done'),hp:G?(G.hp||0):0,...(NETMODE==='room'?{gf:MYG}:{})}}
+function myState(){const G=S.G;return {sid:S.room.sid,name:S.room.name,score:G?G.coins:0,correct:G?G.correct:0,answered:G?G.ans.length:0,n:NQ(),h:G?G.h:[],p:G?G.plots.map(p=>[p.c,p.g,p.w]):[],done:!!(G&&G.phase==='done'),help:!!(G&&G.help&&G.phase!=='done'),hp:G?(G.hp||0):0,...(NETMODE==='room'?{gf:MYG,cm:MYC}:{})}}
 function announce(){clearTimeout(annT);annT=null;const R=S.room;if(!R.role)return;
- if(NETMODE==='room'){if(!rm)return;rm.presence(R.role==='host'?{role:'host',f:hostInfo()}:Object.assign({role:'player'},myState())).catch(()=>{});return}
+ if(NETMODE==='room'){if(!rm)return;rm.presence(R.role==='host'?{role:'host',f:hostInfo(),c:chatArr().slice(-25),co:!S.chatOff}:Object.assign({role:'player'},myState())).catch(()=>{});return}
  if(R.role==='player'&&hostConn&&hostConn.open){try{hostConn.send({t:'st',s:myState()})}catch(e){}}}
 const queueAnnounce=()=>{if(S.room.role!=='player'||annT)return;annT=setTimeout(announce,350)};
 /* player: news from the class farm */
@@ -904,6 +937,41 @@ function hostGift(from,g,conn){const P=PL.get(from),T=g&&PL.get(g.to);
  if(ok){ok=false;for(const [c,sid] of conns){if(sid===g.to&&c.open){try{c.send({t:'gift',g:{id:g.id,fname:P.name,k:g.k,v:g.v}});ok=true}catch(e){}}}}
  try{if(conn&&conn.open)conn.send({t:'gack',id:g.id,ok})}catch(e){}
  if(ok)giftShow(P,T,g)}
+/* ---------- class chat ----------
+   p2p: students send each message to the teacher's screen; the board keeps the list and sends it to every phone.
+   Inside Claude: messages ride on presence (the student's last few; the board's last 25). */
+let CHATV=[],CHO=true,CPEND=[],MYC=[],lastChatAt=0,chatInit=false,cUnread=0;const CSEEN=new Set(),hostSeenC=new Set(),hostChatAt=new Map();
+const cleanMsg=t=>String(t||'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,120);
+const chatArr=()=>(Array.isArray(S.chat)?S.chat:[]).slice(-40).map(m=>[m.id,m.sid,m.name,m.text]);
+function hostChatPush(){if(S.room.role!=='host')return;if(NETMODE==='room'){announce();return}const msg={t:'chat',c:chatArr(),co:!S.chatOff};for(const c of conns.keys()){try{if(c.open)c.send(msg)}catch(e){}}}
+function addChat(sid,name,text,id){const t=cleanMsg(text);if(!t)return false;if(!Array.isArray(S.chat))S.chat=[];if(id&&S.chat.some(m=>m.id===id))return true;
+ S.chat.push({id:id||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),sid,name,text:t,t:Date.now()});if(S.chat.length>80)S.chat.splice(0,S.chat.length-80);
+ save();renderHostChat(true);hostChatPush();if(S.view==='host'&&sid!=='teacher'){const now=Date.now();if(now-blipAt>450){blipAt=now;sfx('join')}}return true}
+function hostChat(from,m,conn){const P=PL.get(from);let why='';
+ if(S.chatOff)why='closed';else if(!P)why='unknown';else if(!m||typeof m.id!=='string'||!cleanMsg(m.text))why='bad';else{const now=Date.now();if(now-(hostChatAt.get(from)||0)<2500)why='fast';else hostChatAt.set(from,now)}
+ if(!why)addChat(from,P.name,m.text,String(m.id).slice(0,40));
+ else try{if(conn&&conn.open)conn.send({t:'cack',id:m&&m.id,ok:false,why})}catch(e){}}
+function roomChat(pr){if(!pr||!Array.isArray(pr.cm))return;const from=normP(pr).sid;pr.cm.slice(-3).forEach(m=>{if(!m||typeof m.id!=='string'||hostSeenC.has(m.id))return;hostSeenC.add(m.id);hostChat(from,m,null)})}
+function sendChat(text){const t=cleanMsg(text);if(!t||S.room.role!=='player')return false;
+ if(!CHO){toast('Your teacher has closed the chat.');return false}
+ if(!liveOn()){toast('Not connected to the class farm yet.');return false}
+ const now=Date.now();if(now-lastChatAt<3000){toast('Wait a moment before your next message.');return false}
+ if(CPEND.length>=3){toast('Sending… please wait.');return false}
+ lastChatAt=now;const m={id:S.room.sid+'c'+now.toString(36),text:t};CPEND.push(m);
+ if(NETMODE==='room'){MYC=MYC.concat([m]).slice(-3);announce()}else{try{hostConn.send({t:'chat',m})}catch(e){}}
+ setTimeout(()=>{const i=CPEND.findIndex(x=>x.id===m.id);if(i>=0){CPEND.splice(i,1);toast('Your message didn’t get through.');renderChatS()}},15000);
+ renderChatS(true);return true}
+function onChat(c,co){if(!Array.isArray(c)||S.room.role!=='player')return;
+ CHATV=c.filter(x=>Array.isArray(x)&&x.length>=4).slice(-40).map(x=>({id:String(x[0]),sid:String(x[1]),name:clean(x[2])||'?',text:cleanMsg(x[3])}));const was=CHO;CHO=co!==false;
+ const onB=new Set(CHATV.map(m=>m.id));CPEND=CPEND.filter(m=>!onB.has(m.id));
+ const open=!$('#csheet').hidden;let fresh=0;
+ CHATV.forEach(m=>{if(CSEEN.has(m.id))return;CSEEN.add(m.id);if(!chatInit||m.sid===S.room.sid)return;fresh++;if(m.sid==='teacher'&&!open)toast(`Teacher: ${m.text}`)});
+ if(chatInit&&was!==CHO)toast(CHO?'The class chat is open.':'Your teacher closed the chat.');
+ chatInit=true;if(fresh&&!open){cUnread+=fresh;sfx('join')}renderChatS();updChatBadge()}
+function onCack(m){const i=CPEND.findIndex(x=>x.id===m.id);if(i>=0)CPEND.splice(i,1);toast(m.why==='closed'?'Your teacher has closed the chat.':m.why==='fast'?'Slow down a little!':'Message not sent.');renderChatS()}
+const NAMECOL=['#e8392b','#ff9f1c','#5aa82a','#2e86c1','#9b59b6','#d35400','#16a085','#c2185b'];
+const nameCol=n=>NAMECOL[hashStr(n)%NAMECOL.length];
+function msgHTML(m,o){o=o||{};const T=m.sid==='teacher';return `<li class="msg${T?' teacher':''}${o.me?' me':''}${o.pending?' pending':''}" style="--mc:${T?'#2e86c1':nameCol(m.name)}"><div class="who">${T?'🧑‍🏫 Teacher':esc(m.name)}${o.me&&!T?' (you)':''}${o.pending?' · sending…':''}</div><div class="txt">${esc(m.text)}</div>${o.host?`<button class="del" data-act="cdel" data-v="${esc(m.id)}" aria-label="Delete this message">✕</button>`:''}</li>`}
 function giftShow(P,T,g){if(g.k==='water')addFeed(`💧 ${P.name} watered ${T.name}’s field`,'gift');else addFeed(`${P.name} → ${T.name}: ${cheerTxt(g.v)}`,'gift');
  renderFeed();if(S.view==='host'){sfx(g.k==='water'?'plant':'join');giftFly(P.sid,T.sid,g)}}
 
@@ -920,7 +988,7 @@ function homeHTML(){const G=S.G,can=G&&G.F&&!S.room.role&&G.phase!=='done';
  <section class="card"><h2>Teacher</h2><p class="cd">Open a room for ${esc(PACKS[S.pk].name)} and put the farm on the board. Every student gets a field on the class farm.</p><button class="btn gold wide" data-act="host">Create a room</button></section>
  </div>
  <div class="rules"><span>${COIN} Right answer: +${RIGHT} and your crops grow</span><span><svg viewBox="0 0 100 100">${U('weed')}</svg> Wrong answer: a weed pops up</span><span>${COIN} ×2 coins for crops the orders need</span></div></main>`}
-const gameShell=()=>`<div class="play"><header class="pbar" id="pbar"></header><div class="strip" id="strip" hidden></div><div class="stage"><section class="qp" id="qp" aria-live="polite"></section><div class="farmwrap" id="fw"><div class="needs" id="needs"></div><div class="fieldbox"><div class="fgrid" id="fgrid" role="group" aria-label="My field">${S.G.plots.map((p,j)=>`<button class="plot" type="button" data-p="${j}"></button>`).join('')}</div></div><div class="seeds" id="seeds" role="radiogroup" aria-label="Seeds"></div><div class="fbanner" id="fban"></div></div><aside class="side" id="side"></aside></div><nav class="ctrls">${S.room.role==='player'?`<button class="btn gold gift" type="button" data-act="gopen" id="giftb" aria-label="Send something to a classmate"></button>`:''}<button class="btn" type="button" data-act="next" id="nextb">Next question ▶</button></nav></div>`;
+const gameShell=()=>`<div class="play"><header class="pbar" id="pbar"></header><div class="strip" id="strip" hidden></div><div class="stage"><section class="qp" id="qp" aria-live="polite"></section><div class="farmwrap" id="fw"><div class="needs" id="needs"></div><div class="fieldbox"><div class="fgrid" id="fgrid" role="group" aria-label="My field">${S.G.plots.map((p,j)=>`<button class="plot" type="button" data-p="${j}"></button>`).join('')}</div></div><div class="seeds" id="seeds" role="radiogroup" aria-label="Seeds"></div><div class="fbanner" id="fban"></div></div><aside class="side" id="side"></aside></div><nav class="ctrls">${S.room.role==='player'?`<button class="btn alt chatb" type="button" data-act="copen" aria-label="Class chat">💬<span class="badge cbadge" hidden></span></button>`:''}${S.room.role==='player'?`<button class="btn gold gift" type="button" data-act="gopen" id="giftb" aria-label="Send something to a classmate"></button>`:''}<button class="btn" type="button" data-act="next" id="nextb">Next question ▶</button></nav></div>`;
 const barHTML=()=>{const G=S.G,R=S.room,N=NQ();return `<span class="who">${esc(R.role==='player'?R.name:'Solo farm')}</span><span class="qn">Q ${Math.min(G.i+1,N)}/${N}</span><span class="sc" id="coins">${COIN}<b>${G.coins}</b></span>${togglesHTML()}<button class="x" data-act="quit" aria-label="Leave the game">✕</button>`};
 function stripHTML(){if(S.room.role!=='player')return '';const on=liveOn(),L=BOARD,i=L.findIndex(p=>p.sid===S.room.sid),f=HINFO;let t;
  if(!on)t=p2pMsg||(NETMODE==='room'&&!RM?'The live farm can’t connect here. Your coins still count.':'Connecting to the class farm…');
@@ -959,7 +1027,7 @@ function miniHTML(){const L=BOARD;if(!L.length)return `<li class="emp">${liveOn(
 function sideHTML(){const G=S.G,pl=S.room.role==='player',f=info();
  const ord=`<div class="card"><h3>${pl?'Class orders':'Orders'}<span class="lvchip">Farm Lv ${f?f.lv:1}</span></h3>${ordersHTML(f,false)}</div>`;
  const stats=`<div class="card"><h3>My farm</h3><div class="ms"><div><b>${G.correct}</b><span>correct</span></div><div><b>${totalH(G.h)}</b><span>crops</span></div><div><b>${G.coins}</b><span>coins</span></div></div></div>`;
- if(pl)return ord+`<div class="card"><h3>Top farmers <span class="live${liveOn()?' on':''}" id="slive">${liveOn()?'LIVE':'OFFLINE'}</span></h3><ol class="mini" id="mini">${miniHTML()}</ol><button class="btn gold sm wide sgift" data-act="gopen">${DROP} Send to a classmate · ${G.cans||0}</button></div>`+stats;
+ if(pl)return ord+`<div class="card"><h3>Top farmers <span class="live${liveOn()?' on':''}" id="slive">${liveOn()?'LIVE':'OFFLINE'}</span></h3><ol class="mini" id="mini">${miniHTML()}</ol><div class="sbtns"><button class="btn alt sm" data-act="copen">💬 Chat<span class="badge cbadge"${cUnread?'':' hidden'}>${cUnread||''}</span></button><button class="btn gold sm" data-act="gopen">${DROP} Send · ${G.cans||0}</button></div></div>`+stats;
  return ord+stats+`<div class="card"><h3>How to play</h3><ul class="keys"><li>1–4 or A–D: answer · Enter: go on</li><li>Tap or swipe across plots to plant or harvest</li><li>Pull weeds so the plot can grow</li><li>Every shipped order: +${SHIPBONUS} coins and farm points</li></ul></div>`}
 function runAnim(){const G=S.G;if(!G||!G.anim)return;if(!(wide()||G.phase==='farm'))return;const a=G.anim;G.anim=null;
  if(a.grow){a.grow.forEach((j,k)=>setTimeout(()=>updPlot(j,'grow'),k*90));if(a.grow.length){setTimeout(()=>sfx('grow'),150);fban(`${a.grow.length} crop${a.grow.length>1?'s':''} grew!`,'good')}else if(G.plots.every(p=>p.c<0))fban('Plant seeds so they can grow!','tip')}
@@ -969,7 +1037,7 @@ function renderGame(){const G=S.G;if(!G||!$('#fgrid'))return;document.body.class
  $('#pbar').innerHTML=barHTML();const st=$('#strip');st.hidden=S.room.role!=='player';st.innerHTML=stripHTML();
  $('#qp').innerHTML=qpHTML();$('#side').innerHTML=sideHTML();$('#needs').innerHTML=needsHTML();$('#seeds').innerHTML=seedsHTML();
  G.plots.forEach((p,j)=>updPlot(j,''));
- const gb=$('#giftb');if(gb)gb.innerHTML=giftBtnHTML();
+ const gb=$('#giftb');if(gb)gb.innerHTML=giftBtnHTML();updChatBadge();
  const nb=$('#nextb');if(nb)nb.textContent=G.ans.length===0?'Start questions ▶':G.i>=NQ()?'See results ▶':'Next question ▶';
  if(G.phase==='farm'&&G.ans.length===0&&G.plots.every(p=>p.c<0))setTimeout(()=>fban('Pick a seed, then tap the plots to plant','tip'),300);
  runAnim()}
@@ -986,7 +1054,7 @@ let POS=new Map(),PSIG=new Map(),lastLv=0,lastN=-1,newOrders=new Set(),lastOids=
 const sigOf=s=>JSON.stringify([s.name,s.score,s.correct,s.answered,s.h,s.p,s.done,s.help]);
 function hostHTML(){const R=S.room,u=joinURL(),qr=qrSvg(u),hj=!!S.hideJoin;
  return `<main class="host"><header class="hhead"><div class="hlogo"><span class="logo">GRAMMAR <span class="g2">FARM</span></span><span class="sub out">${esc(PACKS[R.pk||0].name)}</span></div><div class="lvbox"><div class="lvstar"><svg viewBox="0 0 100 100">${U('star')}</svg><b id="lvn">1</b></div><div class="lvtx"><span id="lvt">Farm level 1</span><div class="xp"><i id="xpb" style="width:0%"></i></div><span id="lvs" style="font-size:13px;opacity:.92"></span></div></div><button class="hcode" data-act="hidecode" title="Show or hide the join card">Room ${esc(R.code)}</button><div class="htools">${togglesHTML()}<button class="btn sm alt" data-act="gifts" id="giftsb" aria-pressed="${!S.giftsOff}">${S.giftsOff?'Gifts: off':'Gifts: on'}</button><button class="btn sm alt" data-act="copyres">Copy results</button><button class="btn sm alt" data-act="close">Close room</button></div></header>
- <div class="hgrid"><div class="hcol hl">${hj?'':`<section class="card joinc"><div class="lab">Room code</div><div class="code">${esc(R.code)}</div>${qr?`<div class="qr">${qr}</div>`:''}${u?`<p class="jurl">${esc(u)}</p>`:''}<p class="how">${u?'Scan the QR code or open the link, then type your name.':'Open this page, choose Join, then type the code and your name.'}</p><button class="btn sm alt hide" data-act="hidecode">Hide the code</button></section>`}<section class="card topc"><h3>Top farmers <span class="live" id="live">OFFLINE</span></h3><ol class="tops" id="tops"></ol></section></div>
+ <div class="hgrid"><div class="hcol hl">${hj?'':`<section class="card joinc"><div class="lab">Room code</div><div class="code">${esc(R.code)}</div>${qr?`<div class="qr">${qr}</div>`:''}${u?`<p class="jurl">${esc(u)}</p>`:''}<p class="how">${u?'Scan the QR code or open the link, then type your name.':'Open this page, choose Join, then type the code and your name.'}</p><button class="btn sm alt hide" data-act="hidecode">Hide the code</button></section>`}${S.chatHidden?`<button class="btn alt sm wide" data-act="cshow">💬 Show the class chat<span class="cnew" id="cnew" hidden></span></button>`:`<section class="card chatc" id="chatc"><div class="chh"><h3>💬 Class chat</h3><button class="chb" data-act="clock" id="clock"></button><button class="chb" data-act="cclear" title="Delete all messages" aria-label="Delete all messages">🗑</button><button class="chb" data-act="chide" title="Hide the chat" aria-label="Hide the chat">◀</button></div><p class="choff" id="choff" hidden>Chat is closed for students</p><ol class="chl" id="chl" aria-live="polite"></ol><form class="chf" id="chf" autocomplete="off"><input id="chin" maxlength="120" placeholder="Write to the class…" aria-label="Message to the class"><button class="btn sm" type="submit" aria-label="Send">➤</button></form></section>`}<section class="card topc"><h3>Top farmers <span class="live" id="live">OFFLINE</span></h3><ol class="tops" id="tops"></ol></section></div>
  <section class="card scenec"><div class="sbar"><h2>Class farm</h2><span class="pc" id="pc"></span></div><div class="scene" id="scene"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" id="scn" role="img" aria-label="The class farm: every student's field">${SCENE_BASE}<g id="blds"></g><g id="patches"></g><g id="fxl"></g></svg><div class="cel" id="cel"><div class="ct"></div><div class="cs"></div></div></div></section>
  <div class="hcol hr"><section class="card ordc"><h3>Orders <span class="pc" id="mx"></span></h3><div id="ords"></div></section><section class="card barnc"><h3>Class barn</h3><div class="barn" id="barn"></div></section><section class="card feedc"><h3>Live feed</h3><ol class="feed" id="feed"></ol></section></div></div></main>`}
 function hostWait(){if(liveOn())return 'Waiting for farmers to join…';if(NETMODE==='room')return RM?'Connecting…':'The live room can’t connect in this view.';return p2pMsg||'Opening the room…'}
@@ -1035,6 +1103,25 @@ function renderGift(){const sh=$('#gsheet');if(!sh||sh.hidden)return;const G=S.G
  <p class="gsub">2. Tap a classmate</p><ol class="glist">${L.length?L.map(p=>`<li><button class="gfr" data-act="gsend" data-v="${esc(p.sid)}"${on&&p.on!==false?'':' disabled'}><span class="gn">${esc(p.name)}${p.on===false?' · offline':''}</span>${p.help?'<span class="hf">NEEDS HELP</span>':'<span></span>'}<span class="gs">${pk==='w'?'💧 Water':esc(CHEERS[pk][0])+' Send'}</span></button></li>`).join(''):`<li class="gempty">${liveOn()?'No classmates on the farm yet.':'Connecting to the class farm…'}</li>`}</ol></div>`}
 function openGift(){if(S.room.role!=='player'||!S.G)return;const sh=$('#gsheet');sh.hidden=false;renderGift();const f=sh.querySelector('.gclose');if(f)f.focus()}
 function closeGift(){const sh=$('#gsheet');if(sh)sh.hidden=true}
+/* chat: board panel and phone sheet */
+let hostChatSeen=0;
+function renderHostChat(added){const l=$('#chl');const cn=$('#cnew');const L=Array.isArray(S.chat)?S.chat:[];
+ if(cn){const n=L.length-hostChatSeen;cn.hidden=n<=0;cn.textContent=n>0?n:''}
+ if(!l)return;hostChatSeen=L.length;const near=l.scrollHeight-l.scrollTop-l.clientHeight<60;
+ l.innerHTML=L.length?L.slice(-60).map(m=>msgHTML(m,{host:true})).join(''):'<li class="chempty">Messages from students appear here. You can write to the class too.</li>';
+ if(added===false||near||added)l.scrollTop=l.scrollHeight;
+ const lk=$('#clock');if(lk){lk.textContent=S.chatOff?'🔒':'🔓';lk.setAttribute('aria-label',S.chatOff?'Chat closed: open it':'Chat open: close it');lk.className='chb'+(S.chatOff?' off':'');lk.title=S.chatOff?'Students cannot write. Click to open the chat.':'Students can write. Click to close the chat.'}
+ const off=$('#choff');if(off)off.hidden=!S.chatOff}
+function updChatBadge(){document.querySelectorAll('.cbadge').forEach(b=>{b.hidden=!cUnread;b.textContent=cUnread||''})}
+function renderChatS(scroll){const sh=$('#csheet');if(!sh||sh.hidden)return;if(S.room.role!=='player'){sh.hidden=true;return}
+ if(!$('#cl'))sh.innerHTML=`<div class="card gbox cbox" role="dialog" aria-modal="true" aria-labelledby="ctitle"><div class="ghead"><h2 id="ctitle">💬 Class chat</h2><button class="gclose" data-act="cclose" aria-label="Close">✕</button></div><p class="choff" id="coff" hidden>Your teacher has closed the chat.</p><ol class="chl" id="cl" aria-live="polite"></ol><form class="chf" id="cform" autocomplete="off"><input id="cin" maxlength="120" placeholder="Write to the class…" aria-label="Message to the class" enterkeyhint="send"><button class="btn sm" type="submit" aria-label="Send">➤</button></form></div>`;
+ const l=$('#cl'),near=l.scrollHeight-l.scrollTop-l.clientHeight<60;
+ l.innerHTML=(CHATV.length||CPEND.length)?CHATV.map(m=>msgHTML(m,{me:m.sid===S.room.sid})).join('')+CPEND.map(m=>msgHTML({sid:S.room.sid,name:S.room.name,text:m.text},{me:true,pending:true})).join(''):`<li class="chempty">${liveOn()?'No messages yet. Say hello to your class!':'Connecting to the class farm…'}</li>`;
+ if(scroll||near)l.scrollTop=l.scrollHeight;
+ $('#coff').hidden=CHO;const inp=$('#cin');if(inp)inp.disabled=!CHO}
+function openChat(){if(S.room.role!=='player')return;closeGift();const sh=$('#csheet');sh.hidden=false;sh.innerHTML='';cUnread=0;updChatBadge();renderChatS(true);const i=$('#cin');if(i&&!matchMedia('(pointer:coarse)').matches)i.focus()}
+function resetChatP(){CHATV=[];CPEND=[];MYC=[];CHO=true;chatInit=false;cUnread=0;CSEEN.clear();closeChat()}
+function closeChat(){const sh=$('#csheet');if(sh)sh.hidden=true}
 const CELQ=[];let celOn=false;
 function celebrate(c){CELQ.push(c);if(CELQ.length>6)CELQ.splice(0,CELQ.length-6);if(!celOn)nextCel()}
 function nextCel(){const c=CELQ.shift(),el=$('#cel');if(!c||!el){celOn=false;return}celOn=true;
@@ -1054,11 +1141,11 @@ function bindField(){const fg=$('#fgrid');if(!fg)return;let drag=null;
  const end=()=>{drag=null};fg.addEventListener('pointerup',end);fg.addEventListener('pointercancel',end);
  fg.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.plot');if(b)plotAct(+b.dataset.p,null)});
  fg.addEventListener('contextmenu',e=>e.preventDefault())}
-function render(){const app=$('#app');if(S.view!=='game')closeGift();
+function render(){const app=$('#app');if(S.view!=='game'){closeGift();closeChat()}
  if(S.view==='game'&&S.G&&S.G.phase==='done')S.view='done';
  if(S.view==='game'&&S.G){app.innerHTML=gameShell();renderGame();bindField()}
  else if(S.view==='done'&&S.G){document.body.className='v-done';app.innerHTML=doneHTML();window.scrollTo(0,0)}
- else if(S.view==='host'&&S.room.role==='host'){document.body.className='v-host';app.innerHTML=hostHTML();lastLv=0;lastN=-1;lastOids=null;hostRender(true)}
+ else if(S.view==='host'&&S.room.role==='host'){document.body.className='v-host';app.innerHTML=hostHTML();lastLv=0;lastN=-1;lastOids=null;hostRender(true);renderHostChat(false)}
  else{S.view='home';document.body.className='v-home';app.innerHTML=homeHTML()}
  save();syncMusic()}
 
@@ -1070,18 +1157,21 @@ $('#mno').addEventListener('click',()=>{$('#modal').hidden=true;modalYes=null});
 function copy(x){const done=()=>toast('Results copied. Paste them into a spreadsheet.');
  const fb=()=>{const ta=document.createElement('textarea');ta.value=x;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok)done();else toast('Copy was blocked. Select the list and copy it by hand.')};
  try{navigator.clipboard.writeText(x).then(done,fb)}catch(e){fb()}}
-document.addEventListener('submit',e=>{if(e.target.id!=='joinf')return;e.preventDefault();
+document.addEventListener('submit',e=>{
+ if(e.target.id==='chf'){e.preventDefault();const i=$('#chin'),t=cleanMsg(i.value);if(t){addChat('teacher','Teacher',t);i.value=''}i.focus();return}
+ if(e.target.id==='cform'){e.preventDefault();const i=$('#cin');if(sendChat(i.value)){i.value=''}i.focus();return}
+ if(e.target.id!=='joinf')return;e.preventDefault();
  const code=String($('#rcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),name=clean($('#rname').value);
  if(!/^[A-Z0-9]{4}$/.test(code)){joinErr='The room code has 4 letters or numbers.';$('#jerr').textContent=joinErr;return}
  if(!name){joinErr='Type your name.';$('#jerr').textContent=joinErr;return}
- joinErr='';leaveRoom();S.lastName=name;HINFO=null;S.hinfo=null;S.room={role:'player',code,name,sid:Math.random().toString(36).slice(2,12)};S.G=newGame(packOfCode(code),false);S.view='game';sfx('click');render();connectRoom();startKeep()});
+ joinErr='';leaveRoom();resetChatP();S.lastName=name;HINFO=null;S.hinfo=null;S.room={role:'player',code,name,sid:Math.random().toString(36).slice(2,12)};S.G=newGame(packOfCode(code),false);S.view='game';sfx('click');render();connectRoom();startKeep()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const a=el.dataset.act;
  switch(a){
  case 'pk':S.pk=+el.dataset.v;sfx('click');save();render();break;
  case 'solo':sfx('click');leaveRoom();S.room={role:null};HINFO=null;S.hinfo=null;S.G=newGame(S.pk,true);S.view='game';render();break;
  case 'resume':sfx('click');S.view='game';render();break;
  case 'home':sfx('click');S.view='home';render();break;
- case 'host':{sfx('click');leaveRoom();const code=newCode(S.pk);S.room={role:'host',code,pk:S.pk};S.F=newFarm(code);PL=new Map();FEED=[];lastCoins=new Map();S.hostPL=[];S.hideJoin=false;S.view='host';render();connectRoom();break}
+ case 'host':{sfx('click');leaveRoom();const code=newCode(S.pk);S.room={role:'host',code,pk:S.pk};S.F=newFarm(code);PL=new Map();FEED=[];lastCoins=new Map();S.hostPL=[];S.hideJoin=false;S.chat=[];S.chatOff=false;S.chatHidden=false;hostChatSeen=0;S.view='host';render();connectRoom();break}
  case 'ans':answer(+el.dataset.v);break;
  case 'cont':cont();break;
  case 'next':nextQ();break;
@@ -1090,16 +1180,23 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  case 'sfx':S.sfx=!S.sfx;save();syncToggles();sfx('click');break;
  case 'copyres':copy(resultsText());break;
  case 'hidecode':S.hideJoin=!S.hideJoin;save();render();break;
- case 'quit':{const pl=S.room.role==='player';ask(pl?'Leave the farm? Your game ends here.':'Back to the menu? You can continue this farm later.',pl?'Yes, leave':'Menu',()=>{if(pl){leaveRoom();S.room={role:null};S.G=null;HINFO=null;S.hinfo=null}S.view='home';render()});break}
- case 'gopen':sfx('click');openGift();break;
+ case 'quit':{const pl=S.room.role==='player';ask(pl?'Leave the farm? Your game ends here.':'Back to the menu? You can continue this farm later.',pl?'Yes, leave':'Menu',()=>{if(pl){leaveRoom();resetChatP();S.room={role:null};S.G=null;HINFO=null;S.hinfo=null}S.view='home';render()});break}
+ case 'gopen':sfx('click');closeChat();openGift();break;
+ case 'copen':sfx('click');openChat();break;
+ case 'cclose':closeChat();break;
+ case 'clock':S.chatOff=!S.chatOff;save();renderHostChat();hostChatPush();addFeed(S.chatOff?'Chat closed for students':'Chat opened for students','gift');renderFeed();break;
+ case 'cclear':if(Array.isArray(S.chat)&&S.chat.length)ask('Delete all chat messages?','Delete',()=>{S.chat=[];hostChatSeen=0;save();renderHostChat();hostChatPush()});break;
+ case 'cdel':if(Array.isArray(S.chat)){S.chat=S.chat.filter(m=>m.id!==el.dataset.v);hostChatSeen=Math.min(hostChatSeen,S.chat.length);save();renderHostChat();hostChatPush()}break;
+ case 'chide':S.chatHidden=true;save();render();break;
+ case 'cshow':S.chatHidden=false;save();render();break;
  case 'gclose':closeGift();break;
  case 'gpick':S.gpick=el.dataset.v==='w'?'w':+el.dataset.v;sfx('click');renderGift();break;
  case 'gsend':sendGift(el.dataset.v,S.gpick==='w'?'water':'cheer',S.gpick==='w'?0:S.gpick);break;
  case 'ghelp':if(S.G){S.G.help=!S.G.help;sfx('click');save();announce();renderGift();toast(S.G.help?'Your field now shows a HELP! flag on the board.':'Help flag taken down.')}break;
  case 'gifts':S.giftsOff=!S.giftsOff;save();{const b=$('#giftsb');if(b){b.textContent=S.giftsOff?'Gifts: off':'Gifts: on';b.setAttribute('aria-pressed',String(!S.giftsOff))}}addFeed(S.giftsOff?'Gifts turned off':'Gifts turned on','gift');renderFeed();broadcast();break;
- case 'close':ask('Close this room? The class farm will be cleared.','Yes, close',()=>{leaveRoom();PL=new Map();FEED=[];S.hostPL=null;S.F=null;S.room={role:null};S.view='home';render()});break;
+ case 'close':ask('Close this room? The class farm will be cleared.','Yes, close',()=>{leaveRoom();PL=new Map();FEED=[];S.hostPL=null;S.F=null;S.chat=null;S.room={role:null};S.view='home';render()});break;
  }});
-document.addEventListener('keydown',e=>{if(!$('#gsheet').hidden){if(e.key==='Escape')closeGift();return}if(e.target.matches('input,textarea')||!$('#modal').hidden)return;const G=S.G;if(S.view!=='game'||!G)return;
+document.addEventListener('keydown',e=>{if(!$('#gsheet').hidden){if(e.key==='Escape')closeGift();return}if(!$('#csheet').hidden){if(e.key==='Escape')closeChat();return}if(e.target.matches('input,textarea')||!$('#modal').hidden)return;const G=S.G;if(S.view!=='game'||!G)return;
  if(G.phase==='question'){if(e.key.length!==1)return;let k='1234'.indexOf(e.key);if(k<0)k='abcd'.indexOf(e.key.toLowerCase());if(k>=0){answer(k);e.preventDefault()}return}
  if(e.key!=='Enter'||e.target.closest('button'))return;
  if(G.phase==='feedback'){cont();e.preventDefault()}else if(G.phase==='farm'){nextQ();e.preventDefault()}});
@@ -1114,7 +1211,7 @@ if(S.view==='game'&&S.G&&!S.G.F&&S.room.role!=='player')S.view='home';
 if(S.G&&Array.isArray(S.G.gseen))S.G.gseen.forEach(x=>SEENG.add(String(x)));
 render();
 if(S.room.role){connectRoom();if(S.room.role==='player')startKeep()}
-if(URLQ.get('test'))window.GF={S,get PL(){return PL},onState,hostTick,render,onInfo,plotAct,answer,cont,nextQ,onGift,onGack,giftShow,sendGift,get HINFO(){return HINFO},set BOARD(v){BOARD=v},setLive(v){p2pOk=v}};
+if(URLQ.get('test'))window.GF={S,get PL(){return PL},onChat,hostChat,addChat,onState,hostTick,render,onInfo,plotAct,answer,cont,nextQ,onGift,onGack,giftShow,sendGift,get HINFO(){return HINFO},set BOARD(v){BOARD=v},setLive(v){p2pOk=v}};
 }
 </script>
 </body>
