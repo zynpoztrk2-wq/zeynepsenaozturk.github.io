@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grammar Farm · Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sunny farm game, friendly and busy, but clear enough for a grammar test
+   IDEA: a Hay Day-style class farm: every student owns a field, right answers make crops grow, harvests fill class orders
+   PICTURE: on the board, one big farm with every student's field and name sign; buildings appear as the farm levels up
+   COLOUR and TYPE: sky blue, grass green, tilled-soil brown, cream paper on wooden frames, green and gold buttons; Lilita One + Nunito
+   LAYOUT: phone = bar, class needs, my field, seed bar, next button, question card over the field; desktop = question | field | orders; board = code + farmers | farm | orders + barn + feed */
+:root{color-scheme:light;--ink:#4a2810;--ink2:#7a4a22;--wood:#c98a4b;--woodD:#7a4a22;--woodL:#f2c27e;--paper:#fff7e2;--paper2:#ffeec4;--grass:#86d143;--grassD:#5aa82a;--soil:#a86a3a;--sky1:#5fc4f2;--sky2:#c7ecff;--ok:#2f9e3a;--no:#d63a2a;--gold:#ffd23f;--disp:'Lilita One','Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,#e9f8d8 100%) fixed;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+#app{position:relative;z-index:1}
+.spr{position:absolute;width:0;height:0;overflow:hidden}
+.out{color:#fff;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 4px 0 rgba(74,40,16,.35)}
+
+/* background */
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg svg{position:absolute;display:block}
+.bcl{left:-260px;animation:drift linear infinite}
+.bc1{top:6%;width:190px;animation-duration:90s;animation-delay:-20s}.bc2{top:18%;width:120px;animation-duration:70s;animation-delay:-50s}.bc3{top:4%;width:140px;animation-duration:110s;animation-delay:-80s}.bc4{top:32%;width:100px;animation-duration:80s;animation-delay:-5s}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 520px))}}
+.bsun{top:3%;right:4%;width:110px}.bsun .rays{transform-origin:50px 50px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bhill{left:0;bottom:0;width:100%;height:180px}
+body.v-game .bhill,body.v-host .bhill{display:none}
+@media(max-width:700px){.bsun{width:72px}.bc4{display:none}.bhill{height:110px}}
+
+/* shared */
+.card{background:var(--paper);border:4px solid var(--woodD);border-radius:20px;box-shadow:inset 0 0 0 3px #fffaf0,0 6px 0 var(--woodD),0 16px 26px -14px rgba(60,30,0,.55);padding:18px}
+.card h2{font:400 26px/1.1 var(--disp);margin:0 0 6px;letter-spacing:.01em}
+.card h3{font:400 20px/1.1 var(--disp);margin:0 0 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.cd{margin:0 0 14px;font-weight:700;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 22px;font:400 21px/1 var(--disp);letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,#b3ec5f 0%,#7ccf35 45%,#4fae22 100%);border:3px solid #2f7516;border-radius:16px;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.12),0 5px 0 #2a6312;text-shadow:0 2px 0 #2a6312,1px 0 0 #2a6312,-1px 0 0 #2a6312;cursor:pointer;transition:transform .06s}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 1px 0 #2a6312}
+.btn.alt{color:var(--ink);text-shadow:none;background:linear-gradient(180deg,#fffaf0 0%,#f6e2b6 100%);border-color:var(--woodD);box-shadow:inset 0 3px 0 #fff,0 5px 0 var(--woodD)}
+.btn.alt:active{box-shadow:0 1px 0 var(--woodD)}
+.btn.gold{color:#5a3200;text-shadow:0 1px 0 rgba(255,255,255,.6);background:linear-gradient(180deg,#ffe88a 0%,#ffc632 50%,#ff9f1c 100%);border-color:#a85c00;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 0 #8a4a00}
+.btn.sm{min-height:42px;font-size:16px;padding:8px 14px;border-radius:13px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.stackb{display:flex;flex-direction:column;gap:12px}
+.live{display:inline-block;font:400 12px/1.5 var(--disp);letter-spacing:.06em;padding:1px 8px;border-radius:8px;background:#8d7a68;color:#fff}
+.live.on{background:var(--ok)}
+.tgl{width:40px;height:40px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);border-radius:12px;position:relative;color:#fff;padding:8px}
+.tgl svg{width:100%;height:100%;display:block}
+.tgl:not(.on){opacity:.75}
+.tgl:not(.on)::after{content:'';position:absolute;left:4px;right:4px;top:calc(50% - 2px);height:4px;border-radius:2px;background:#ff6a5a;transform:rotate(-45deg)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:60;background:var(--ink);color:#fff;font:400 18px/1.25 var(--disp);letter-spacing:.02em;padding:10px 18px;border:3px solid #fff;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.v-game .toast{bottom:calc(176px + env(safe-area-inset-bottom));width:max-content;max-width:min(92vw,520px)}
+.toast.lv{background:linear-gradient(180deg,#ffe88a,#ffb52e);color:#5a3200;border-color:#a85c00}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(40,20,5,.55);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{max-width:420px;text-align:center}
+.mbox p{font:400 21px/1.3 var(--disp);margin:0 0 16px}
+.macts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ic{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;flex:none}
+.coin{display:inline-flex;align-items:center;gap:3px;font-weight:900}
+.coin svg{width:1.15em;height:1.15em;flex:none}
+
+/* home */
+.home{max-width:1080px;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 16px 150px;display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center}
+.title{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:clamp(0px,2vw,18px)}
+.logo{margin:0;font:400 clamp(54px,12vw,112px)/.92 var(--disp);letter-spacing:.01em;color:#ffd84a;text-shadow:4px 0 0 #8a3f0a,-4px 0 0 #8a3f0a,0 4px 0 #8a3f0a,0 -4px 0 #8a3f0a,3px 3px 0 #8a3f0a,-3px 3px 0 #8a3f0a,3px -3px 0 #8a3f0a,-3px -3px 0 #8a3f0a,0 9px 0 #5c2804,0 14px 18px rgba(60,25,0,.35)}
+.logo .g2{color:#9be04f}
+.sub{font:400 clamp(20px,3.6vw,30px)/1.1 var(--disp);letter-spacing:.04em}
+.lede{max-width:660px;font-weight:800;font-size:18px;margin:0;color:var(--ink);background:rgba(255,247,226,.85);padding:8px 16px;border-radius:14px}
+.topics{width:100%;text-align:left}
+.topics h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.topics h2 small{font:800 14px Nunito,sans-serif;color:var(--ink2)}
+.tlist{display:flex;flex-wrap:wrap;gap:10px}
+.tchip{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 14px;border-radius:14px;border:3px solid var(--woodD);background:#fffaf0;box-shadow:0 4px 0 var(--woodD);font:400 19px/1.15 var(--disp);color:var(--ink);text-align:left}
+.tchip small{font:800 13px/1.3 Nunito,sans-serif;color:var(--ink2)}
+.tchip[aria-checked=true]{background:linear-gradient(180deg,#d8f7a8,#a6e05c);border-color:#2f7516;box-shadow:0 4px 0 #2f7516}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px;width:100%;text-align:left}
+.field{display:flex;flex-direction:column;gap:4px;font:400 17px var(--disp);margin-bottom:10px;letter-spacing:.02em}
+.field input{font:800 20px Nunito,sans-serif;padding:10px 12px;border:3px solid var(--woodD);border-radius:12px;background:#fff;color:var(--ink);min-height:50px;width:100%}
+#rcode{text-transform:uppercase;letter-spacing:.3em;font-family:var(--disp);font-weight:400}
+.err{color:var(--no);font-weight:900;min-height:1.2em;margin:0 0 8px;font-size:15px}
+.tnote{font-size:14px;font-weight:800;color:var(--ink2);margin:8px 0 0}
+.rules{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rules span{display:inline-flex;align-items:center;gap:6px;font:800 15px Nunito,sans-serif;background:rgba(74,40,16,.86);color:#fff;padding:6px 12px;border-radius:999px}
+.rules svg{width:20px;height:20px}
+
+/* game */
+.play{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.pbar{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:linear-gradient(180deg,#9a5f2c,#7a4a22);border-bottom:3px solid #4a2810;color:#fff;font:400 17px var(--disp);letter-spacing:.02em}
+.pbar .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28vw}
+.pbar .qn{white-space:nowrap;background:rgba(0,0,0,.2);padding:3px 9px;border-radius:9px}
+.pbar .sc{margin-left:auto;white-space:nowrap;color:var(--gold);font-size:22px;display:flex;align-items:center;gap:4px}
+.pbar .sc svg{width:26px;height:26px}
+.x{width:40px;height:40px;flex:none;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:12px;color:#fff;font:400 18px var(--disp)}
+.strip{display:flex;gap:10px;align-items:center;padding:5px 12px;background:#5aa82a;color:#fff;font:400 14px var(--disp);letter-spacing:.03em;border-bottom:2px solid #3d7d1a}
+.strip[hidden]{display:none}
+.strip .stx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip .rcd{white-space:nowrap;opacity:.85}
+.stage{flex:1;min-height:0;position:relative;display:flex}
+.farmwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 10px 8px;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.14) 0 12px,transparent 13px) 0 0/60px 60px,radial-gradient(circle at 70% 70%,rgba(0,0,0,.05) 0 8px,transparent 9px) 0 0/48px 48px,linear-gradient(180deg,#93d84e,#79c43c);position:relative}
+.needs{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;background:var(--paper);border:3px solid var(--woodD);border-radius:14px;font:800 14px/1.2 Nunito,sans-serif;overflow:hidden}
+.needs .nl{font:400 15px var(--disp);white-space:nowrap;letter-spacing:.02em}
+.needs .nit{display:flex;gap:8px;flex:1;overflow:hidden}
+.needs .ni{display:inline-flex;align-items:center;gap:2px;font:400 17px var(--disp);white-space:nowrap}
+.needs .ni svg{width:26px;height:26px}
+.needs .x2{font:400 13px var(--disp);background:#ff9f1c;color:#fff;padding:1px 6px;border-radius:7px;white-space:nowrap}
+.needs .nm{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fieldbox{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.fgrid{width:min(100cqw,150cqh);height:min(100cqh,66.66cqw);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:clamp(5px,1.6cqw,12px);padding:clamp(6px,1.8cqw,14px);background:#6aae33;border:6px solid #c98a4b;border-radius:18px;box-shadow:0 0 0 3px #7a4a22,inset 0 0 0 3px #7a4a22,0 8px 0 3px rgba(74,40,16,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+@container (orientation: portrait){.fgrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);width:min(100cqw,66.66cqh);height:min(100cqh,150cqw)}}
+.plot{position:relative;padding:0;border:0;background:transparent;display:block;width:100%;height:100%;border-radius:16px;-webkit-touch-callout:none}
+.plot svg{display:block;width:100%;height:100%;overflow:visible}
+.plot:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 6px var(--ink)}
+.plot.ready .cr{animation:sway 2.4s ease-in-out infinite;transform-origin:50px 90px}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg)}}
+.plot .spk{animation:tw 1.6s ease-in-out infinite;transform-origin:82px 18px}
+@keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.6)}}
+.plot.grow .cr{animation:grow .7s cubic-bezier(.3,1.6,.5,1);transform-origin:50px 85px}
+@keyframes grow{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.plot.pop .cr,.plot.pop .wd{animation:grow .45s cubic-bezier(.3,1.6,.5,1);transform-origin:50px 85px}
+.plot.wig{animation:wig .35s}
+@keyframes wig{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.plot .wd{transform-origin:50px 80px}
+.plot.weedpop .wd{animation:weedin .8s cubic-bezier(.3,1.7,.5,1)}
+@keyframes weedin{0%{transform:scale(0)}100%{transform:scale(1)}}
+.plot .tag{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font:400 clamp(11px,2.6cqw,15px)/1 var(--disp);color:#fff;background:rgba(74,40,16,.78);padding:3px 7px;border-radius:8px;white-space:nowrap;pointer-events:none;letter-spacing:.02em}
+.plot .tag.rd{background:#ff9f1c}
+.plot .tag.wdt{background:#6d8a26}
+.fx{position:absolute;z-index:9;pointer-events:none;font:400 26px/1 var(--disp);color:#ffd84a;white-space:nowrap;display:flex;align-items:center;gap:4px;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink);animation:fxup 1.1s ease-out forwards}
+.fx svg{width:34px;height:34px}
+@keyframes fxup{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-14px) scale(1.15)}75%{opacity:1;transform:translate(-50%,-50px) scale(1)}100%{opacity:0;transform:translate(-50%,-70px)}}
+.fbanner{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:8;font:400 19px/1.2 var(--disp);letter-spacing:.02em;padding:7px 14px;border-radius:14px;border:3px solid #fff;color:#fff;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.fbanner.show{opacity:1}.fbanner.good{background:#2f9e3a}.fbanner.bad{background:#8a6a3a}.fbanner.tip{background:#2e86c1}
+.seeds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.seed{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 4px;background:var(--paper);border:3px solid var(--woodD);border-radius:13px;box-shadow:0 4px 0 var(--woodD);font:400 13px/1 var(--disp);color:var(--ink)}
+.seed svg.si{width:clamp(26px,8vw,38px);height:clamp(26px,8vw,38px)}
+.seed .sv{display:flex;align-items:center;gap:2px;font-size:13px}
+.seed .sv svg{width:13px;height:13px}
+.seed .sg{display:flex;gap:2px}.seed .sg i{width:6px;height:6px;border-radius:50%;background:#ffb52e;border:1px solid #a85c00}
+.seed.sel{background:linear-gradient(180deg,#e6ffbf,#b9ec74);border-color:#2f7516;box-shadow:0 4px 0 #2f7516;transform:translateY(-2px)}
+.seed.lock{background:#e8dcc6;color:#8a7a68;box-shadow:0 4px 0 #a8957c;border-color:#a8957c}
+.seed.lock svg.si{filter:grayscale(1);opacity:.45}
+.seed .lk{position:absolute;top:3px;right:3px;width:17px;height:17px}
+.seed .x2{position:absolute;top:-9px;right:-6px;font:400 12px/1 var(--disp);background:#ff9f1c;color:#fff;border:2px solid #fff;padding:3px 5px;border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.qp{position:absolute;inset:8px;z-index:6;display:flex;flex-direction:column;overflow:auto}
+.qp>.card{margin:auto 0}
+body.ph-farm .qp{display:none}
+.side{display:none}
+.ctrls{display:flex;gap:10px;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#9a5f2c,#7a4a22);border-top:3px solid #4a2810}
+.ctrls .btn{flex:1;min-height:56px;font-size:22px}
+body.ph-question .ctrls,body.ph-feedback .ctrls{display:none}
+.qcard{padding:16px;display:flex;flex-direction:column;gap:12px}
+.qhead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.qlab{flex:none;font:400 15px var(--disp);letter-spacing:.03em;background:#5aa82a;color:#fff;padding:4px 10px;border-radius:9px;white-space:nowrap}
+.qtop{flex:1;font:400 14px var(--disp);color:var(--ink2);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:46%;flex:none}
+.dots i{width:9px;height:9px;border-radius:50%;background:#e6d6b4}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--no)}.dots i.cur{background:var(--gold);box-shadow:0 0 0 2px var(--ink)}
+.qt{margin:0;font:800 clamp(19px,2.2vw,22px)/1.38 Nunito,sans-serif}
+.blank{display:inline-block;width:3.4em;height:1em;border-bottom:3px solid var(--ink);margin:0 .12em;vertical-align:baseline}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:8px 12px;background:#fff;border:3px solid var(--woodD);border-radius:14px;box-shadow:0 4px 0 var(--woodD);font:800 18px/1.25 Nunito,sans-serif}
+.opt b{flex:none;width:32px;height:32px;display:grid;place-items:center;background:var(--wood);color:#fff;border-radius:10px;font:400 18px var(--disp)}
+.opt:hover:not(:disabled){background:#fff3d6}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--woodD)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt.ok{background:#dcf8d2;border-color:#1f7a2c;box-shadow:0 4px 0 #1f7a2c}.opt.ok b{background:#1f7a2c}
+.opt.no{background:#ffe0da;border-color:#b3261a;box-shadow:0 4px 0 #b3261a}.opt.no b{background:#b3261a}
+.opt.dim{opacity:.45}
+.res{padding:10px 12px;font:400 21px/1.15 var(--disp);letter-spacing:.02em;border:3px solid;border-radius:14px}
+.res small{display:block;font:800 15px/1.4 Nunito,sans-serif;margin-top:3px}
+.res.good{background:#dcf8d2;border-color:#1f7a2c;color:#155a20}
+.res.bad{background:#ffe9d2;border-color:#a85c00;color:#7a3e00}
+.full{margin:0;font:800 17px/1.4 Nunito,sans-serif}
+.full mark{background:var(--gold);color:var(--ink);padding:0 4px;border-radius:5px}
+.ex{margin:0;font-size:16px;font-weight:800;color:var(--ink2)}
+.fcard{display:flex;flex-direction:column;gap:12px}
+.fcard p{margin:0;font-weight:800}
+.fcard ul{margin:0;padding-left:20px;font-weight:700;display:flex;flex-direction:column;gap:4px}
+.side .card{padding:14px}
+.mini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.mini li{display:flex;gap:8px;align-items:center;font:800 15px Nunito,sans-serif;padding:3px 8px;border-radius:9px}
+.mini .r{width:22px;text-align:right;opacity:.7;font-family:var(--disp);font-weight:400}.mini .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .s{font-family:var(--disp);font-weight:400}
+.mini li.me{background:#e6ffbf;box-shadow:inset 0 0 0 2px #5aa82a}
+.mini li.emp{opacity:.7}
+.ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.ms b{display:block;font:400 26px/1.1 var(--disp)}.ms span{font:800 12px Nunito,sans-serif;color:var(--ink2)}
+.ords{display:flex;flex-direction:column;gap:8px}
+.ord{background:#fff;border:3px solid #e2c48e;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.ord .oh{display:flex;justify-content:space-between;font:400 14px var(--disp);color:var(--ink2);letter-spacing:.03em}
+.ord .oi{display:flex;flex-wrap:wrap;gap:6px 12px}
+.oitem{display:flex;align-items:center;gap:4px;font:400 17px var(--disp)}
+.oitem svg{width:28px;height:28px}
+.oitem.got{color:var(--ok)}
+.lvchip{font:400 13px/1.5 var(--disp);letter-spacing:.04em;background:#ffb52e;color:#fff;padding:1px 8px;border-radius:8px}
+.shake{animation:shake .38s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.keys{margin:0;padding-left:18px;font:700 14px/1.4 Nunito,sans-serif;display:flex;flex-direction:column;gap:5px}
+@media(min-width:900px){
+ .stage{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr) minmax(230px,280px);grid-template-rows:minmax(0,1fr);gap:16px;padding:14px 18px 14px}
+ .farmwrap{border:4px solid var(--woodD);border-radius:22px;box-shadow:0 6px 0 var(--woodD)}
+ .qp{position:static;display:flex!important;overflow:auto;inset:auto}
+ .qp>.card{margin:0 0 auto}
+ .side{display:flex;flex-direction:column;gap:14px;overflow:auto;padding:0 6px 8px 0}
+ .strip{display:none!important}
+ .ctrls{display:none!important}
+ .fbanner{top:62px}
+ body.v-game .toast{top:10px;bottom:auto;transform:translate(-50%,-20px)}
+ body.v-game .toast.show{transform:translate(-50%,0)}
+}
+
+/* done */
+.done{max-width:760px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 14px 120px;display:flex;flex-direction:column;gap:20px}
+.dcard{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px}
+.stars{display:flex;gap:10px}.stars svg{width:58px;height:58px}.stars svg:not(.on){filter:grayscale(1);opacity:.3}
+.dtitle{margin:0;font:400 clamp(38px,7vw,56px)/1 var(--disp);color:#5aa82a;text-shadow:0 3px 0 #2f7516}
+.big{font:400 clamp(54px,10vw,82px)/1 var(--disp);display:flex;align-items:center;gap:10px;color:#e8a00a}
+.big svg{width:.8em;height:.8em}
+.big small{font:800 16px Nunito,sans-serif;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.stats div{background:#fff;border:3px solid #e2c48e;border-radius:14px;padding:8px}.stats b{display:block;font:400 28px/1.2 var(--disp)}.stats span{font:800 13px Nunito,sans-serif;color:var(--ink2)}
+.drank{font:400 22px var(--disp);margin:4px 0 0;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
+.review h2{margin-bottom:6px}
+.rv{border-top:3px dashed #e2c48e;padding:12px 0}
+.rv:first-of-type{border-top:0}
+.rtop{font:400 13px var(--disp);color:#5aa82a;letter-spacing:.04em}
+.rq{margin:0 0 6px;font:800 18px/1.4 Nunito,sans-serif}
+.ra{margin:2px 0;font-weight:900}.ra.no{color:var(--no)}.ra.ok{color:var(--ok)}
+.re{margin:4px 0 0;font-size:15px;color:var(--ink2);font-weight:800}
+
+/* host */
+.host{max-width:1880px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) clamp(10px,1.4vw,22px) 40px;display:flex;flex-direction:column;gap:14px;min-height:100vh}
+.hhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(180deg,#9a5f2c,#7a4a22);border:3px solid #4a2810;border-radius:20px;padding:8px 14px;box-shadow:0 5px 0 #4a2810}
+.hlogo{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.hlogo .logo{font-size:clamp(30px,3.2vw,46px);text-shadow:3px 0 0 #5c2804,-3px 0 0 #5c2804,0 3px 0 #5c2804,0 -3px 0 #5c2804,2px 2px 0 #5c2804,-2px 2px 0 #5c2804,2px -2px 0 #5c2804,-2px -2px 0 #5c2804,0 6px 0 #3a1802}
+.hlogo .sub{font-size:clamp(15px,1.3vw,19px);margin:0}
+.lvbox{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:16px;padding:5px 12px 5px 6px}
+.lvstar{position:relative;width:52px;height:52px;flex:none}
+.lvstar svg{width:100%;height:100%}
+.lvstar b{position:absolute;inset:0;display:grid;place-items:center;font:400 22px/1 var(--disp);color:#fff;text-shadow:0 2px 0 #8a4a00,1px 0 0 #8a4a00,-1px 0 0 #8a4a00;padding-top:4px}
+.lvtx{display:flex;flex-direction:column;gap:4px;min-width:140px}
+.lvtx span{font:400 15px/1 var(--disp);color:#fff;letter-spacing:.03em}
+.xp{height:14px;background:#4a2810;border-radius:8px;overflow:hidden;border:2px solid #fff3d6}
+.xp i{display:block;height:100%;background:linear-gradient(180deg,#d6ff8a,#6cc72e);transition:width .6s}
+.hcode{font:400 20px var(--disp);color:#fff;background:#5aa82a;border:2px solid #fff;border-radius:12px;padding:4px 12px;letter-spacing:.12em;cursor:pointer}
+.htools{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
+.hcol{display:flex;flex-direction:column;gap:14px}
+@media(min-width:800px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.scenec{grid-column:1/-1}}
+@media(min-width:1180px){.hgrid{grid-template-columns:clamp(240px,18vw,330px) minmax(0,1fr) clamp(236px,16vw,300px)}.scenec{grid-column:2;grid-row:1}.hl{grid-column:1;grid-row:1}.hr{grid-column:3;grid-row:1}}
+.joinc{text-align:center;padding:14px}
+.joinc .lab{font:400 16px var(--disp);color:var(--ink2);letter-spacing:.03em}
+.code{font:400 clamp(42px,3.8vw,68px)/1 var(--disp);letter-spacing:.06em;white-space:nowrap;color:#5aa82a;text-shadow:0 4px 0 #2f7516;margin:4px 0 10px}
+.qr{width:min(190px,100%);margin:0 auto;background:#fff;border:3px solid var(--woodD);border-radius:12px;padding:4px}.qr svg{display:block;width:100%;height:auto}
+.jurl{font:800 12px Nunito,sans-serif;overflow-wrap:anywhere;color:var(--ink2);margin:8px 0 0}
+.how{font-weight:800;margin:8px 0 0;font-size:14px}
+.hide{margin-top:10px}
+.scenec{padding:8px;position:relative;overflow:hidden}
+.scene{position:relative;width:100%;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#86d143}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sbar{display:flex;align-items:center;gap:10px;padding:2px 6px 8px;flex-wrap:wrap}
+.sbar h2{margin:0;font:400 24px var(--disp)}
+.pc{margin-left:auto;font:800 15px Nunito,sans-serif;color:var(--ink2)}
+.cel{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:5;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.cel.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.cel .ct{font:400 clamp(30px,4vw,64px)/1 var(--disp);color:#ffd84a;white-space:nowrap;text-shadow:4px 0 0 #8a3f0a,-4px 0 0 #8a3f0a,0 4px 0 #8a3f0a,0 -4px 0 #8a3f0a,3px 3px 0 #8a3f0a,-3px 3px 0 #8a3f0a,3px -3px 0 #8a3f0a,-3px -3px 0 #8a3f0a,0 8px 0 #5c2804}
+.cel .cs{display:inline-block;margin-top:10px;font:400 clamp(16px,1.8vw,26px)/1.2 var(--disp);color:#fff;background:rgba(74,40,16,.85);padding:6px 16px;border-radius:14px;letter-spacing:.02em}
+.cel.ship{top:22%}
+.cel.ship .ct{font-size:clamp(24px,2.8vw,44px);color:#fff;text-shadow:3px 0 0 #2f7516,-3px 0 0 #2f7516,0 3px 0 #2f7516,0 -3px 0 #2f7516,2px 2px 0 #2f7516,-2px 2px 0 #2f7516,2px -2px 0 #2f7516,-2px -2px 0 #2f7516,0 6px 0 #1d4f0c}
+.conf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;z-index:4;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.ordc .ord{background:#fff}
+.ord.newo{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+.pbarw{height:8px;background:#efe0bf;border-radius:5px;overflow:hidden}.pbarw i{display:block;height:100%;background:linear-gradient(90deg,#ffb52e,#6cc72e);transition:width .5s}
+.barn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bi{display:flex;flex-direction:column;align-items:center;gap:0;background:#fff;border:3px solid #e2c48e;border-radius:12px;padding:4px 2px}
+.bi svg{width:34px;height:34px}
+.bi b{font:400 20px/1 var(--disp)}
+.bi.lock{opacity:.45;filter:grayscale(1)}
+.bi small{font:800 11px Nunito,sans-serif;color:var(--ink2)}
+.tops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.tops li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 8px;background:#fff;border:2px solid #e2c48e;border-radius:10px;font:800 16px Nunito,sans-serif}
+.tops li.off{opacity:.5}
+.tops .r{font:400 18px var(--disp);text-align:center}
+.tops .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tops .n small{display:block;font:700 12px Nunito,sans-serif;color:var(--ink2)}
+.tops .s{font:400 19px var(--disp);display:flex;align-items:center;gap:3px}.tops .s svg{width:18px;height:18px}
+.tops li.t1{background:linear-gradient(90deg,#fff6c8,#ffe48a)}
+.tops li.bump .s{animation:bump .8s}
+@keyframes bump{0%{color:var(--ok);transform:scale(1.35)}100%{transform:none}}
+.tops li.emp{opacity:.65;display:block}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:hidden}
+.fe{font:700 14px/1.35 Nunito,sans-serif;padding:6px 10px;background:#fff;border-left:6px solid #5aa82a;border-radius:8px}
+.fe .ft{opacity:.6;margin-right:8px;font-size:12px}
+.fe.ship{border-color:#2e86c1;background:#eaf6ff}.fe.lvl{border-color:#ffb52e;background:#fff6d6}.fe.done{border-color:#1f7a2c}.fe.join{border-color:#ff7ab0}.fe.weed{border-color:#a08a5a}
+.fe.gift{border-color:#5fc4f2;background:#eefaff}
+.fe.new{animation:slidein .45s ease-out}
+.fe.empty{border-color:#e2c48e;opacity:.75}
+@keyframes slidein{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+/* scene parts */
+.cloud{animation:cdrift linear infinite}
+@keyframes cdrift{from{transform:translateX(-260px)}to{transform:translateX(1460px)}}
+.sunr{transform-origin:1110px 70px;animation:spin 50s linear infinite}
+.blades{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}
+.chick{transform-box:fill-box;transform-origin:50% 100%;animation:peck 1.8s ease-in-out infinite}
+@keyframes peck{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(22deg)}80%{transform:rotate(0)}88%{transform:rotate(22deg)}}
+.duck{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.smoke{animation:smoke 3s ease-out infinite;opacity:0}
+@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:.8}100%{transform:translate(10px,-40px) scale(1.4);opacity:0}}
+.balloon{animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.cow{transform-box:fill-box;transform-origin:50% 100%;animation:graze 5s ease-in-out infinite}
+@keyframes graze{0%,70%,100%{transform:rotate(0)}80%,90%{transform:rotate(4deg)}}
+.truck.go{animation:drive 3.6s ease-in-out}
+@keyframes drive{0%{transform:translateX(0)}42%{transform:translateX(900px)}43%{transform:translateX(-520px)}100%{transform:translateX(0)}}
+.bnew{transform-box:fill-box;transform-origin:50% 100%;animation:bpop .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bpop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.patch.off{opacity:.5}
+.patch.pnew{animation:pfade .6s ease-out}
+@keyframes pfade{from{opacity:0}to{opacity:1}}
+.fp{animation:fpup 1.5s ease-out forwards}
+@keyframes fpup{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}80%{opacity:1;transform:translateY(-34px)}100%{opacity:0;transform:translateY(-44px)}}
+/* gifts between classmates */
+.gsheet{position:fixed;inset:0;z-index:55;background:rgba(40,20,5,.5);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+.gsheet[hidden]{display:none}
+@media(min-width:700px){.gsheet{align-items:center}}
+.gbox{width:min(520px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:12px;padding:16px;overflow:hidden}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ghead h2{margin:0}
+.gclose{width:42px;height:42px;flex:none;border-radius:12px;border:3px solid var(--woodD);background:#fff;font:400 18px var(--disp);color:var(--ink);box-shadow:0 3px 0 var(--woodD)}
+.gcan{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eaf6ff;border:3px solid #9fd3f0;border-radius:14px;padding:8px 10px;font-weight:800;font-size:15px;line-height:1.3}
+.gcan>svg{width:32px;height:32px;flex:none}
+.gcan .gt{flex:1;min-width:160px}
+.gm{display:inline-flex;gap:4px;vertical-align:middle;margin-left:4px}.gm i{width:11px;height:11px;border-radius:50%;background:#cfe6f3;border:2px solid #5aa0c8}.gm i.f{background:#5fc4f2}
+.helpb{flex:none;font:400 15px var(--disp);letter-spacing:.02em;padding:7px 12px;border-radius:12px;border:3px solid #a3231a;background:#fff;color:#a3231a;box-shadow:0 3px 0 #a3231a}
+.helpb[aria-pressed=true]{background:#e8392b;color:#fff}
+.gsub{margin:0;font:400 16px var(--disp);color:var(--ink2);letter-spacing:.02em}
+.gpick{display:flex;flex-wrap:wrap;gap:8px}
+.gchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:3px solid var(--woodD);background:#fff;font:800 15px Nunito,sans-serif;color:var(--ink);box-shadow:0 3px 0 var(--woodD)}
+.gchip[aria-checked=true]{background:linear-gradient(180deg,#d8f7a8,#a6e05c);border-color:#2f7516;box-shadow:0 3px 0 #2f7516}
+.gchip:disabled{opacity:.45;cursor:default}
+.gchip svg{width:20px;height:20px}
+.glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:60px}
+.gfr{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;border:3px solid #e2c48e;background:#fff;font:800 16px Nunito,sans-serif;text-align:left;color:var(--ink)}
+.gfr:hover:not(:disabled){background:#fff3d6}
+.gfr:disabled{opacity:.45;cursor:default}
+.gfr .gn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gfr .hf{font:400 12px var(--disp);letter-spacing:.03em;background:#e8392b;color:#fff;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.gfr .gs{font:400 15px var(--disp);color:#fff;background:#5aa82a;padding:4px 10px;border-radius:10px;white-space:nowrap}
+.gempty{font-weight:800;color:var(--ink2);padding:8px 4px;margin:0}
+.ctrls .gift{flex:0 0 auto;min-width:98px;padding:8px 12px;font-size:21px;gap:4px}
+.gift svg{width:26px;height:26px;flex:none}
+.gift small{font:400 14px var(--disp)}
+.sgift{margin-top:10px}
+.sgift svg{width:22px;height:22px}
+/* class chat */
+.chatc{display:flex;flex-direction:column;gap:8px;padding:12px}
+.chh{display:flex;align-items:center;gap:6px}
+.chh h3{flex:1;margin:0;white-space:nowrap}
+.chb{border:2px solid var(--woodD);background:#fff;border-radius:9px;padding:4px 7px;font:800 13px Nunito,sans-serif;color:var(--ink);white-space:nowrap;min-width:32px}
+.chb.off{background:#ffe0da;border-color:#b3261a;color:#b3261a}
+.chl{list-style:none;margin:0;padding:2px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:110px;max-height:min(40vh,420px)}
+.msg{position:relative;padding:6px 26px 7px 10px;border-radius:12px;background:#fff;border:2px solid #ead6ad;border-left:6px solid var(--mc,#c98a4b);animation:pop .3s both}
+.msg .who{font:800 12.5px/1.3 Nunito,sans-serif;color:var(--ink2)}
+.msg .txt{font:800 16px/1.3 Nunito,sans-serif;overflow-wrap:anywhere;color:var(--ink)}
+.msg.teacher{background:#eaf6ff;border-color:#9fd3f0;border-left-color:#2e86c1}
+.msg.teacher .who{color:#2e6f9e}
+.msg.me{background:#f1ffe0}
+.msg.pending{opacity:.55}
+.msg .del{position:absolute;top:3px;right:3px;border:0;background:transparent;color:#b8a07a;font-size:13px;padding:3px 6px;border-radius:7px;opacity:0}
+.msg:hover .del,.msg .del:focus-visible{opacity:1}.msg .del:hover{background:#ffe0da;color:var(--no)}
+.chempty{color:var(--ink2);font-weight:800;font-size:14px;text-align:center;padding:14px 6px;list-style:none}
+.choff{background:#ffe0da;color:#8a1f14;font-weight:800;font-size:13.5px;padding:6px 10px;border-radius:10px;text-align:center;margin:0}
+.choff[hidden]{display:none}
+.chf{display:flex;gap:6px}
+.chf input{flex:1;min-width:0;font:800 16px Nunito,sans-serif;border:3px solid var(--woodD);border-radius:12px;padding:8px 10px;color:var(--ink);background:#fff}
+.chf .btn{min-height:46px;padding:6px 14px;font-size:20px}
+.cbox{height:min(640px,calc(100dvh - 24px))}
+.cbox .chl{max-height:none;flex:1}
+.ctrls .chatb{flex:0 0 auto;min-width:54px;padding:8px 8px;position:relative;font-size:22px}
+.ctrls #nextb{white-space:nowrap;font-size:clamp(17px,5vw,22px);padding:8px 10px}
+@media(max-width:430px){.ctrls .gift small{display:none}.ctrls .gift{min-width:70px}}
+.sbtns{display:flex;gap:8px;margin-top:10px}
+.sbtns .btn{flex:1;position:relative}
+.badge{position:absolute;top:-9px;right:-9px;background:#e8392b;color:#fff;font:400 13px/1 var(--disp);min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;padding:0 6px;border:2px solid #fff;text-shadow:none}
+.badge[hidden]{display:none}
+.cnew{margin-left:6px;background:#e8392b;color:#fff;border-radius:999px;padding:1px 7px;font-size:13px}
+/* class farm: home, teacher, board extras */
+.cfstat{margin:-6px 0 12px;font:800 14px Nunito,sans-serif;color:#2f7516}
+.fcode{margin:14px 0 6px;padding:8px 12px;background:#fff;border:3px dashed #e2c48e;border-radius:12px;font:800 15px Nunito,sans-serif}
+.fcode b{font:400 20px var(--disp);letter-spacing:.12em;color:#5aa82a}
+.fcode small{display:block;font:700 13px Nunito,sans-serif;color:var(--ink2);margin-top:2px}
+.dcard .fcode{width:100%;text-align:center}
+.lnk{border:0;background:none;padding:4px 0;font:800 14px Nunito,sans-serif;color:#2e6f9e;text-decoration:underline;cursor:pointer}
+.thome .tcol{width:min(640px,100%);display:flex;flex-direction:column;gap:18px;text-align:left}
+.thome .tcol>.btn{align-self:flex-start}
+.tfl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tfl li{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fff;border:3px solid #e2c48e;border-radius:14px}
+.tfn{flex:1;display:flex;flex-direction:column}.tfn b{font:400 20px var(--disp)}.tfn small{font:800 13px Nunito,sans-serif;color:var(--ink2);letter-spacing:.04em}
+.tsel{display:flex;align-items:center;gap:6px;font:400 15px var(--disp);color:#fff;letter-spacing:.03em}
+.tsel select{font:800 15px Nunito,sans-serif;padding:6px 8px;border-radius:10px;border:2px solid #fff3d6;background:#fff;color:var(--ink);max-width:170px}
+.bnote{margin:0;background:#ffe0da;color:#8a1f14;font-weight:800;padding:8px 14px;border-radius:12px}
+.bnote[hidden]{display:none}
+.topc .tops{max-height:min(46vh,520px);overflow-y:auto;padding-right:4px}
+.tops li{position:relative}
+.tops .pdel{position:absolute;top:2px;right:2px;border:0;background:transparent;color:#b8a07a;font-size:12px;padding:2px 5px;border-radius:6px;opacity:0}
+.tops li:hover .pdel,.tops .pdel:focus-visible{opacity:1}.tops .pdel:hover{background:#ffe0da;color:var(--no)}
+.chb.dim{opacity:.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="v-home">
+<div class="bg" id="bg" aria-hidden="true"></div>
+<div id="app"></div>
+<div style="position:fixed;left:6px;bottom:6px;z-index:70;pointer-events:none;background:#2e86c1;color:#fff;font:800 11px Nunito,sans-serif;padding:3px 8px;border-radius:8px;opacity:.9">PREVIEW · class farm simulated in this browser</div>
+<div class="modal" id="modal" hidden><div class="card mbox" role="dialog" aria-modal="true"><p id="mtext"></p><div class="macts"><button class="btn" id="myes" type="button">Yes</button><button class="btn alt" id="mno" type="button">No</button></div></div></div>
+<div class="gsheet" id="gsheet" hidden></div>
+<div class="gsheet" id="csheet" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+const RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const URLQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams()}})();
+const wide=()=>matchMedia('(min-width:900px)').matches;
+
+/* ---------- questions: 5 topics x 20 (o[0] is the correct answer; options are shuffled on screen) ---------- */
+const TOPICS=[
+{id:'tense',name:'Tenses',qs:[
+{q:"By the time we arrived at the cinema, the film ___.",o:["had already started","has already started","already starts","would already start"],e:"Past perfect (had + V3): the film started before we arrived. Both actions are in the past."},
+{q:"I ___ this novel three times, and I still notice something new every time.",o:["have read","had read","am reading","was reading"],e:"Present perfect for experience up to now, especially with how many times."},
+{q:"Ayşe ___ in İstanbul since 2019.",o:["has lived","lives","lived","is living"],e:"since + a point in time → present perfect (has lived). Has been living is also possible."},
+{q:"My grandfather ___ his first car in 1975.",o:["bought","has bought","had bought","has been buying"],e:"A finished time in the past (in 1975) → past simple."},
+{q:"Look at those dark clouds! I think it ___ any minute.",o:["is going to rain","rains","has rained","rained"],e:"be going to + base verb for a prediction based on what you can see now (the dark clouds)."},
+{q:"A: The phone’s ringing. B: Don’t worry, I ___ it.",o:["’ll answer","answer","have answered","answered"],e:"will (’ll) for a decision made at the moment of speaking."},
+{q:"We ___ dinner when the lights suddenly went out.",o:["were having","have had","are having","have"],e:"Past continuous (was / were + V-ing) for a longer action in progress, interrupted by a short past action (went out)."},
+{q:"By the end of this year, the company ___ more than 500 new employees.",o:["will have hired","has hired","had hired","hires"],e:"By + a future time → future perfect (will have + V3): the action will be complete before that time."},
+{q:"I’m exhausted because I ___ for the exam since eight o’clock this morning.",o:["have been studying","studied","had studied","study"],e:"Present perfect continuous (have been + V-ing) for an activity that started in the past and continues up to now."},
+{q:"Hurry up! The train ___ at 9:15, and it’s already 9:05.",o:["leaves","left","has left","had left"],e:"Present simple for timetables and schedules (trains, flights, classes)."},
+{q:"When I got to the station, I realized that I ___ my ticket at home.",o:["had left","have left","leave","am leaving"],e:"Past perfect: leaving the ticket happened before I realized it."},
+{q:"Burak ___ to Japan twice, but he has never been to China.",o:["has been","has gone","had gone","is going"],e:"has been to = visited and came back (experience). has gone to = went there and is still there."},
+{q:"How long ___ English before you came to this university?",o:["had you studied","have you studied","do you study","are you studying"],e:"Past perfect for a period up to a point in the past (before you came)."},
+{q:"This time next week, we ___ on a beach in Antalya.",o:["will be lying","have lain","lay","had lain"],e:"Future continuous (will be + V-ing) for an action in progress at a certain time in the future."},
+{q:"The number of international students at our university ___ steadily over the last ten years.",o:["has increased","is increasing","had increased","will increase"],e:"over the last ten years = from the past up to now → present perfect."},
+{q:"I promise I ___ you as soon as I get home.",o:["will call","call","called","have called"],e:"will for promises. After as soon as, use the present simple (get), not will."},
+{q:"Fatih ___ the report yet, so we can’t send it to the manager.",o:["hasn’t finished","didn’t finish","hadn’t finished","doesn’t finish"],e:"yet in negative sentences → present perfect (hasn’t finished)."},
+{q:"We ___ our cousins in Bursa this weekend; we arranged it a month ago.",o:["are visiting","visit","have visited","visited"],e:"Present continuous for fixed future arrangements (plans with a time and place)."},
+{q:"Before smartphones became popular, people ___ paper maps when they travelled.",o:["used to use","are used to using","have used","use"],e:"used to + base verb for past habits that are no longer true."},
+{q:"When I ___ my degree, I will look for a job abroad.",o:["finish","will finish","would finish","finished"],e:"In future time clauses (when, before, after, as soon as), use the present simple, not will."}
+]},
+{id:'passive',name:'Passive Voice',qs:[
+{q:"Millions of smartphones ___ in China every year.",o:["are produced","produce","are producing","have produced"],e:"Present simple passive (am / is / are + V3): the phones don’t produce; they are produced."},
+{q:"Romeo and Juliet ___ by William Shakespeare.",o:["was written","wrote","has written","is writing"],e:"Past simple passive (was / were + V3). The doer (Shakespeare) comes after by."},
+{q:"Our classroom ___ this week, so we are having lessons in the library.",o:["is being painted","is painting","has painted","paints"],e:"Present continuous passive (am / is / are being + V3) for something happening around now."},
+{q:"The exam results ___ on the university website. You can check them now.",o:["have just been published","have just published","are just publishing","just published"],e:"Present perfect passive (have / has been + V3) for a recent action with a result now."},
+{q:"A new metro line ___ in our city next year.",o:["will be built","will build","is building","has been built"],e:"Future passive: will be + V3."},
+{q:"Mobile phones must ___ off during the exam.",o:["be switched","switch","switched","be switching"],e:"Modal passive: modal (must) + be + V3."},
+{q:"When we arrived at the restaurant, our table ___ by another family.",o:["had been taken","has been taken","was taking","had taken"],e:"Past perfect passive (had been + V3): it happened before we arrived."},
+{q:"English ___ as an official language in more than fifty countries.",o:["is spoken","speaks","is speaking","has spoken"],e:"Present simple passive for general facts: is + V3."},
+{q:"The thief ___ by the police while he was trying to leave the building.",o:["was caught","caught","has caught","was catching"],e:"Past simple passive (was + V3). by introduces the doer (the police)."},
+{q:"This problem ___ solved easily if we work together.",o:["can be","can","can being","has"],e:"Modal passive: can + be + V3."},
+{q:"Which sentence is passive?",o:["The letters were delivered early this morning.","The postman delivered the letters early this morning.","The letters arrived early this morning.","The postman has delivered the letters."],e:"Passive = be + V3, and the subject (the letters) receives the action."},
+{q:"Hundreds of trees ___ down last year to make room for the new shopping centre.",o:["were cut","cut","have been cut","are cut"],e:"Past simple passive (were + V3) with a finished past time (last year)."},
+{q:"Active: ‘Someone has stolen my bike.’ Passive: ‘My bike ___.’",o:["has been stolen","has stolen","was being stolen","is stealing"],e:"Keep the tense: has stolen → has been stolen. We leave out the doer (someone)."},
+{q:"The meeting ___ until next Monday because the manager is ill.",o:["has been postponed","has postponed","is postponing","postponed"],e:"Present perfect passive (has been + V3): a recent decision with a result now."},
+{q:"Students ___ to use dictionaries in the final exam.",o:["are not allowed","do not allow","are not allowing","have not allowed"],e:"be allowed to = have permission to. Passive: are not allowed to + base verb."},
+{q:"When I went back to the garage, my car ___ by a mechanic.",o:["was being repaired","was repairing","has been repaired","is repaired"],e:"Past continuous passive (was / were being + V3) for an action in progress at a past moment."},
+{q:"The winners of the competition ___ next Friday.",o:["are going to be announced","are going to announce","will announce","have announced"],e:"Future passive with going to: am / is / are going to be + V3."},
+{q:"It ___ that the new law will reduce air pollution.",o:["is believed","believes","is believing","has believed"],e:"Impersonal passive: It is believed / said / thought that + clause."},
+{q:"Old paintings should ___ from direct sunlight.",o:["be protected","protect","been protected","protected"],e:"Modal passive: should + be + V3."},
+{q:"Active: ‘They will deliver the furniture tomorrow.’ Choose the passive.",o:["The furniture will be delivered tomorrow.","The furniture will delivered tomorrow.","The furniture is delivered tomorrow.","The furniture will be deliver tomorrow."],e:"will + base verb → will be + V3."}
+]},
+{id:'rel',name:'Relative Clauses',qs:[
+{q:"The woman ___ lives next door is a doctor.",o:["who","which","whose","where"],e:"who for people when it is the subject of the relative clause."},
+{q:"The book ___ I borrowed from the library is really interesting.",o:["that","who","whose","where"],e:"that / which for things. Because it is the object here, it can also be left out."},
+{q:"That’s the man ___ car was stolen last night.",o:["whose","who","which","who’s"],e:"whose for possession: the man’s car → the man whose car. who’s = who is."},
+{q:"İstanbul, ___ is the largest city in Turkey, lies on two continents.",o:["which","that","where","who"],e:"Non-defining clause (with commas) for a thing → which. that is not used after a comma."},
+{q:"This is the café ___ we first met.",o:["where","which","when","whose"],e:"where for places (= in which / at which)."},
+{q:"I’ll never forget the day ___ I graduated from high school.",o:["when","where","which","whose"],e:"when for times (= on which)."},
+{q:"My brother, ___ works in Germany, is visiting us next week.",o:["who","that","which","whose"],e:"Non-defining clause about a person → who. that cannot follow a comma."},
+{q:"Students ___ names are on the list should go to Room 204.",o:["whose","who","who’s","which"],e:"whose + noun for possession: the students’ names → students whose names."},
+{q:"Which sentence is correct?",o:["The film we watched last night was too long.","The film we watched it last night was too long.","The film who we watched last night was too long.","The film, that we watched last night, was too long."],e:"When the relative pronoun is the object, it can be left out. Don’t repeat the object (it)."},
+{q:"He failed his driving test three times, ___ surprised everyone.",o:["which","that","what","who"],e:"which can refer to the whole previous clause (= and this fact surprised everyone)."},
+{q:"The hotel ___ we stayed was very close to the beach.",o:["at which","which","that","whose"],e:"preposition + which = where: the hotel at which we stayed = the hotel where we stayed."},
+{q:"The officer to ___ I spoke on the phone was very helpful.",o:["whom","who","which","that"],e:"After a preposition, use whom for people (to whom). who and that can’t follow a preposition."},
+{q:"Do you know the reason ___ she left the company?",o:["why","which","where","whose"],e:"the reason why + clause."},
+{q:"The scientist ___ discovery changed modern medicine won the Nobel Prize.",o:["whose","who","which","whom"],e:"whose + noun: the scientist’s discovery → the scientist whose discovery."},
+{q:"My phone, ___ I bought only two months ago, has stopped working.",o:["which","that","what","who"],e:"Non-defining clause → which (not that). In non-defining clauses the pronoun can’t be left out."},
+{q:"Everything ___ he told us turned out to be true.",o:["that","what","who","whose"],e:"After everything / something / nothing / all, use that (or leave it out), not what."},
+{q:"Which sentence is correct?",o:["Ankara, which is the capital of Turkey, is in Central Anatolia.","Ankara, that is the capital of Turkey, is in Central Anatolia.","Ankara, where is the capital of Turkey, is in Central Anatolia.","Ankara, who is the capital of Turkey, is in Central Anatolia."],e:"Ankara is a unique place, so the clause is non-defining: commas + which."},
+{q:"1923 is the year ___ the Republic of Turkey was founded.",o:["in which","which","where","whose"],e:"in which = when: the year in which = the year when."},
+{q:"I want a laptop ___ battery lasts all day.",o:["whose","which","that","who"],e:"whose can be used for things too: a laptop’s battery → a laptop whose battery."},
+{q:"The people ___ we met on holiday invited us to their wedding.",o:["who","which","whose","where"],e:"who (or that / whom) for people. Because it is the object here, it can also be left out."}
+]},
+{id:'noun',name:'Noun Clauses',qs:[
+{q:"I don’t know where ___.",o:["she lives","does she live","lives she","she living"],e:"A noun clause uses statement word order: where she lives (not where does she live)."},
+{q:"Can you tell me what time ___?",o:["the museum opens","does the museum open","opens the museum","the museum open"],e:"Indirect question: question word + subject + verb, with no do / does."},
+{q:"I’m not sure ___ he will come to the party or not.",o:["whether","that","what","which"],e:"whether (or not) introduces a yes/no idea in a noun clause."},
+{q:"___ she said at the meeting surprised everyone.",o:["What","That","Which","Whether"],e:"What = the thing that. What she said is the subject of the sentence."},
+{q:"___ the Earth goes around the Sun is a well-known fact.",o:["That","What","Whether","If"],e:"A that-clause can be the subject. At the start of a sentence, that can’t be left out."},
+{q:"The teacher asked us ___ our homework.",o:["if we had finished","had we finished","if had we finished","that had we finished"],e:"Reported yes/no question: asked + if / whether + subject + verb. The tense moves back."},
+{q:"Nobody knows why ___ the job so suddenly.",o:["he quit","did he quit","quit he","has he quit"],e:"why + subject + verb: no question word order inside a noun clause."},
+{q:"The problem is ___ we don’t have enough time.",o:["that","what","which","whose"],e:"be + that-clause: The problem / truth / reason is that + clause."},
+{q:"I wonder ___ the new library will be open on Sundays.",o:["if","that","what","which"],e:"wonder + if / whether for a yes/no question."},
+{q:"It is clear ___ the city needs more public transport.",o:["that","what","whether","which"],e:"It is + adjective + that-clause."},
+{q:"Do you know who ___?",o:["broke the window","did break the window","the window broke","broken the window"],e:"When who is the subject, the word order stays the same: who broke the window."},
+{q:"She couldn’t decide ___ to study medicine or law.",o:["whether","if","that","what"],e:"Before a to-infinitive, use whether, not if: whether to study…"},
+{q:"The fact ___ he apologized shows that he regrets it.",o:["that","what","which","whether"],e:"the fact that + clause."},
+{q:"I can’t remember ___ I put my keys.",o:["where","what","that","which"],e:"where + subject + verb (where I put my keys)."},
+{q:"___ we win the match depends on how hard we train.",o:["Whether","If","That","What"],e:"At the start of a sentence (as the subject), use whether, not if."},
+{q:"He asked me ___.",o:["what I was doing","what was I doing","what did I do","that what I was doing"],e:"Reported wh-question: statement word order and no question mark."},
+{q:"What surprised me most was ___ friendly the people were.",o:["how","what","that","which"],e:"how + adjective + subject + verb (how friendly the people were)."},
+{q:"Which sentence is correct?",o:["I’d like to know why the flight was cancelled.","I’d like to know why was the flight cancelled.","I’d like to know why was cancelled the flight.","I’d like to know why did the flight cancel."],e:"Inside a noun clause, use statement word order: why the flight was cancelled."},
+{q:"It is still not known ___ caused the fire.",o:["what","that","whether","where"],e:"what is the subject of the noun clause here (what caused the fire)."},
+{q:"My parents were happy ___ I had passed all my exams.",o:["that","what","whether","which"],e:"adjective + that-clause: happy / sure / surprised that + clause."}
+]},
+{id:'cond',name:'Conditionals',qs:[
+{q:"If you ___ water to 100°C, it boils.",o:["heat","will heat","would heat","had heated"],e:"Zero conditional (a scientific fact): If + present simple, present simple."},
+{q:"If I see Mert tomorrow, I ___ him the news.",o:["will tell","would tell","told","would have told"],e:"First conditional: If + present simple, will + base verb."},
+{q:"Hurry up! We will miss the bus ___ we leave right now.",o:["unless","if","as soon as","when"],e:"unless = if … not: we’ll miss the bus if we don’t leave now."},
+{q:"If I ___ you, I would apologize to her.",o:["were","am","will be","have been"],e:"Second conditional for advice: If I were you, I would…"},
+{q:"If Selin had studied harder, she ___ her exams last June.",o:["would have passed","will pass","passes","had passed"],e:"Third conditional (unreal past): If + past perfect, would have + V3."},
+{q:"What would you do if you ___ a wallet in the street?",o:["found","find","will find","would find"],e:"Second conditional (an imaginary situation): If + past simple, would + base verb."},
+{q:"If it ___ tomorrow, the picnic will be cancelled.",o:["rains","will rain","rained","would rain"],e:"First conditional: present simple in the if-clause, never will."},
+{q:"I would buy a house by the sea if I ___ enough money.",o:["had","have","will have","would have"],e:"Second conditional: would + base verb, if + past simple (had)."},
+{q:"If the driver ___ more careful, the accident wouldn’t have happened.",o:["had been","has been","is","would have been"],e:"Third conditional: If + past perfect (had been), wouldn’t have + V3."},
+{q:"___ you need any help, just give me a call.",o:["If","Unless","Although","Because"],e:"If + present simple, then an imperative (just give me a call)."},
+{q:"You can’t enter the building ___ you show your student ID.",o:["unless","if","because","so"],e:"unless = except if: you can enter only if you show your ID."},
+{q:"If people ___ less plastic, the oceans would be much cleaner.",o:["used","use","will use","would use"],e:"Second conditional: If + past simple, would + base verb."},
+{q:"Which sentence is correct?",o:["If I had known about the party, I would have come.","If I would have known about the party, I would have come.","If I have known about the party, I would have come.","If I had known about the party, I will come."],e:"Third conditional: If + past perfect, would have + V3. Never use would in the if-clause."},
+{q:"If Can doesn’t hurry, he ___ late for class.",o:["will be","would be","would have been","had been"],e:"First conditional: If + present simple (doesn’t hurry), will + base verb."},
+{q:"If my phone hadn’t died, I ___ you back last night.",o:["would have called","would call","will call","call"],e:"Third conditional: if + past perfect, would have + V3."},
+{q:"If you mix red and white, you ___ pink.",o:["get","got","would have got","had got"],e:"Zero conditional (always true): If + present simple, present simple."},
+{q:"I’d travel around the world ___ I didn’t have to work.",o:["if","unless","because of","in case of"],e:"Second conditional: would + base verb, if + past simple. because of / in case of take a noun, not a clause."},
+{q:"If we don’t protect the forests, many animals ___ their homes.",o:["will lose","would have lost","lost","had lost"],e:"First conditional (a real possibility): If + present simple, will + base verb."},
+{q:"The concert would have been better if the sound system ___ properly.",o:["had worked","works","has worked","would work"],e:"Third conditional: would have + V3, if + past perfect (had worked)."},
+{q:"‘If I had more free time, I would learn to play the guitar.’ What does this mean?",o:["I don’t have much free time.","I have a lot of free time.","I learned to play the guitar.","I will definitely have more free time soon."],e:"Second conditional = an unreal present: in reality, I don’t have much free time."}
+]}
+];
+const PACKS=[{id:'mix',name:'Mixed Review',n:25}].concat(TOPICS.map(t=>({id:t.id,name:t.name,n:t.qs.length})));
+
+/* ---------- crops ---------- */
+const CROPS=[
+ {id:'wheat',name:'Wheat',pl:'wheat',grow:1,coins:3,lv:1,u:[2,4]},
+ {id:'corn',name:'Corn',pl:'corn',grow:2,coins:7,lv:1,u:[1,3]},
+ {id:'carrot',name:'Carrot',pl:'carrots',grow:2,coins:8,lv:2,u:[1,3]},
+ {id:'tomato',name:'Tomato',pl:'tomatoes',grow:3,coins:12,lv:3,u:[1,2]},
+ {id:'straw',name:'Strawberry',pl:'strawberries',grow:3,coins:14,lv:4,u:[1,2]},
+ {id:'pumpkin',name:'Pumpkin',pl:'pumpkins',grow:4,coins:20,lv:5,u:[1,2]}
+];
+const NC=CROPS.length,NPLOT=6,RIGHT=10,SHIPBONUS=20,HELPBONUS=5,CANSTEP=3,MAXCANS=2;
+const CHEERS=[['👏','Great job!'],['🙏','Thank you!'],['🚀','Let’s go!'],['⭐','You’re a star!'],['🌻','Nice farm!']];
+const BUILDINGS=[{id:'coop',lv:2,name:'Chicken coop'},{id:'windmill',lv:3,name:'Windmill'},{id:'cows',lv:4,name:'Cow pasture'},{id:'pond',lv:5,name:'Duck pond'},{id:'bakery',lv:6,name:'Bakery'},{id:'trees',lv:7,name:'Apple orchard'},{id:'balloon',lv:8,name:'Hot-air balloon'}];
+
+/* ---------- art: one SVG sprite, used everywhere with <use> ---------- */
+const stalk=(x,y,h,lean,ripe)=>{const tx=x+lean,ty=y-h,col=ripe?'#d9a21e':'#5fae2e';
+ let s=`<path d="M${x} ${y}Q${x+lean*.3} ${y-h*.5} ${tx} ${ty}" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ if(ripe)s+=`<path d="M${tx} ${ty-17}c5 4 6 12 0 18c-6-6-5-14 0-18z" fill="#f6c838" stroke="#b9800f" stroke-width="1.6"/><path d="M${tx-3} ${ty-10}l3 2l3-2M${tx-3} ${ty-5}l3 2l3-2" stroke="#b9800f" stroke-width="1.3" fill="none"/><path d="M${tx} ${ty-17}l-2-6M${tx} ${ty-17}l2-6" stroke="#d9a21e" stroke-width="1.2"/>`;
+ else s+=`<path d="M${tx} ${ty-8}c3 2 3 6 0 9c-3-3-3-7 0-9z" fill="#8fd14f" stroke="#3f8a1f" stroke-width="1.2"/>`;
+ return s};
+const wheat=ripe=>{const B=[[26,56,-3],[44,54,2],[62,56,-2],[78,54,3]],F=[[20,88,2],[38,86,-2],[56,88,3],[74,86,-3]];const hb=ripe?32:18,hf=ripe?34:20;return B.map(([x,y,l])=>stalk(x,y,hb,l,ripe)).join('')+F.map(([x,y,l])=>stalk(x,y,hf,l,ripe)).join('')};
+const cornPlant=(x,y,h,ripe)=>{let s=`<path d="M${x} ${y}V${y-h}" stroke="#3f8f22" stroke-width="5" stroke-linecap="round"/><path d="M${x} ${y-h*.3}q-13-3-17-15M${x} ${y-h*.52}q13-3 17-15M${x} ${y-h*.74}q-11-2-14-12" stroke="#5fb431" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+ if(ripe){const cy=y-h*.5;s+=`<path d="M${x} ${y-h}l-4-7M${x} ${y-h}v-8M${x} ${y-h}l4-7" stroke="#e2b84a" stroke-width="2.4" stroke-linecap="round"/><g transform="rotate(-18 ${x+5} ${cy})"><ellipse cx="${x+6}" cy="${cy}" rx="5.2" ry="10" fill="#ffd23f" stroke="#c9911a" stroke-width="1.5"/><path d="M${x+3} ${cy-5}h6M${x+3} ${cy-1}h6M${x+3} ${cy+3}h6" stroke="#e0a81e" stroke-width="1.1"/><path d="M${x+2} ${cy+10}q-3-9 2-17M${x+10} ${cy+10}q3-9-2-17" stroke="#7fd04a" stroke-width="3" fill="none" stroke-linecap="round"/></g>`}
+ return s};
+const corn=ripe=>ripe?cornPlant(28,90,64,1)+cornPlant(52,88,72,1)+cornPlant(76,90,64,1):cornPlant(28,88,30,0)+cornPlant(52,86,36,0)+cornPlant(76,88,30,0);
+const carrotP=(x,y,ripe,k)=>{let s='';
+ if(ripe)s+=`<path d="M${x-8} ${y-2}q8 9 16 0q-1-5-8-5q-7 0-8 5z" fill="#ff8c1a" stroke="#c75f0a" stroke-width="1.6"/><path d="M${x-3} ${y+1}h4M${x+1} ${y+4}h3" stroke="#c75f0a" stroke-width="1.2"/>`;
+ s+=`<path d="M${x} ${y-4}q-9 ${-8*k} -8 ${-17*k}M${x} ${y-4}q0 ${-11*k} -1 ${-20*k}M${x} ${y-4}q8 ${-8*k} 9 ${-17*k}" stroke="#3f9a24" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="${x-8}" cy="${y-4-17*k}" r="${3.6*k}" fill="#6fc23a"/><circle cx="${x-1}" cy="${y-4-20*k}" r="${3.6*k}" fill="#6fc23a"/><circle cx="${x+9}" cy="${y-4-17*k}" r="${3.6*k}" fill="#6fc23a"/>`;
+ return s};
+const carrot=ripe=>[46,80].map(y=>[26,50,74].map(x=>carrotP(x,y,ripe,ripe?1:.6)).join('')).join('');
+const bush=(x,y,ripe)=>{let s=`<circle cx="${x}" cy="${y}" r="15" fill="#2f7d1f"/><circle cx="${x-7}" cy="${y-6}" r="9" fill="#4fa82e"/><circle cx="${x+7}" cy="${y-5}" r="8" fill="#4fa82e"/><circle cx="${x}" cy="${y+3}" r="9" fill="#3f9426"/>`;
+ if(ripe)s+=[[x-6,y+4],[x+7,y+3],[x+1,y-8]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="6" fill="#e8392b" stroke="#a3231a" stroke-width="1.5"/><circle cx="${a-2}" cy="${b-2}" r="1.8" fill="#fff" opacity=".75"/><path d="M${a-2} ${b-6}l2 2l2-2" stroke="#2f7d1f" stroke-width="1.6" fill="none"/>`).join('');
+ else s+=[[x-6,y+2],[x+6,y-3],[x,y+8]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.8" fill="#ffd84a" stroke="#c99212" stroke-width="1"/>`).join('');
+ return ripe?s:`<g transform="translate(${x} ${y}) scale(.78) translate(${-x} ${-y})">${s}</g>`};
+const tomato=ripe=>[[30,38],[70,38],[30,74],[70,74]].map(([x,y])=>bush(x,y,ripe)).join('');
+const strawP=(x,y,ripe)=>{let s=`<circle cx="${x-6}" cy="${y-4}" r="6" fill="#3f9a2a"/><circle cx="${x+6}" cy="${y-4}" r="6" fill="#3f9a2a"/><circle cx="${x}" cy="${y-9}" r="6" fill="#57b33a"/>`;
+ if(ripe)s+=`<path d="M${x-6} ${y}q6-4 12 0q0 9-6 13q-6-4-6-13z" fill="#e8283a" stroke="#a3121f" stroke-width="1.5"/><path d="M${x-4} ${y-1}l4 3l4-3" stroke="#3f9a2a" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="${x-2}" cy="${y+5}" r=".9" fill="#ffe27a"/><circle cx="${x+2}" cy="${y+7}" r=".9" fill="#ffe27a"/><circle cx="${x+1}" cy="${y+3}" r=".9" fill="#ffe27a"/>`;
+ else s+=`<circle cx="${x}" cy="${y+3}" r="4" fill="#fff" stroke="#d8d0c0" stroke-width="1"/><circle cx="${x}" cy="${y+3}" r="1.6" fill="#ffd23f"/>`;
+ return s};
+const straw=ripe=>[40,76].map(y=>[26,50,74].map(x=>strawP(x,y,ripe)).join('')).join('');
+const pk=(x,y,rx,ry,c,d)=>`<ellipse cx="${x-rx*.45}" cy="${y}" rx="${rx*.6}" ry="${ry}" fill="${d}" stroke="#9a4a06" stroke-width="1.5"/><ellipse cx="${x+rx*.45}" cy="${y}" rx="${rx*.6}" ry="${ry}" fill="${d}" stroke="#9a4a06" stroke-width="1.5"/><ellipse cx="${x}" cy="${y}" rx="${rx*.55}" ry="${ry}" fill="${c}" stroke="#9a4a06" stroke-width="1.5"/><path d="M${x} ${y-ry+1}q2-6 6-7" stroke="#6b5a1e" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const lf=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3f9426"/><circle cx="${x+r*.3}" cy="${y-r*.3}" r="${r*.55}" fill="#6fc23a"/>`;
+const vines=`<path d="M10 82q15-14 30-4t30-4t22-14M12 42q16 10 34 0t36 6" stroke="#3f8f22" stroke-width="3" fill="none"/>`+lf(20,76,9)+lf(62,80,8)+lf(84,58,9)+lf(28,36,8)+lf(70,30,8);
+const pumpkin=ripe=>vines+(ripe?pk(42,66,24,15,'#ff8c1a','#e06d10')+pk(72,40,15,10,'#ff8c1a','#e06d10'):pk(44,64,11,8,'#b4dc5a','#8cbc36'));
+const CART=[wheat,corn,carrot,tomato,straw,pumpkin];
+const ICONS=[
+ /* wheat */ [[24,26],[37,18],[50,14],[63,18],[76,26]].map(([x,y])=>`<path d="M50 88L${x} ${y+16}" stroke="#d9a21e" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${y-2}c6 5 7 14 0 20c-7-6-6-15 0-20z" fill="#f6c838" stroke="#a87410" stroke-width="2"/>`).join('')+`<rect x="37" y="60" width="26" height="9" rx="3" fill="#d9452b" stroke="#7a1f14" stroke-width="2"/>`,
+ /* corn */ `<g transform="rotate(25 50 50)"><path d="M50 94c-18-8-22-34-14-52c4 14 8 24 14 30z" fill="#7fd04a" stroke="#3f8a1f" stroke-width="2.5"/><ellipse cx="50" cy="46" rx="14" ry="32" fill="#ffd23f" stroke="#b9800f" stroke-width="2.5"/><path d="M38 30h24M37 40h26M37 50h26M38 60h24M40 70h20M50 16v62" stroke="#e0a81e" stroke-width="2"/><path d="M50 94c18-8 22-34 14-52c-4 14-8 24-14 30z" fill="#5fb431" stroke="#3f8a1f" stroke-width="2.5"/></g>`,
+ /* carrot */ `<g transform="rotate(-35 50 55)"><path d="M38 34c8-4 16-4 24 0c-2 22-6 40-12 56c-6-16-10-34-12-56z" fill="#ff8c1a" stroke="#b85a08" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 46h7M47 58h7M44 70h5" stroke="#b85a08" stroke-width="2" stroke-linecap="round"/><path d="M50 33c-6-10-14-14-20-14c4 6 10 10 16 14M50 33c0-12 2-20 6-26c2 8 0 18-3 26M51 33c6-8 14-12 22-12c-4 6-12 10-18 13" fill="#57b33a" stroke="#2f7d1f" stroke-width="2.2" stroke-linejoin="round"/></g>`,
+ /* tomato */ `<circle cx="50" cy="57" r="33" fill="#e8392b" stroke="#a3231a" stroke-width="3"/><ellipse cx="37" cy="45" rx="8" ry="5" fill="#fff" opacity=".6" transform="rotate(-30 37 45)"/><path d="M50 27l5 6l9-2l-5 7l7 5h-10l-6 7l-6-7h-10l7-5l-5-7l9 2z" fill="#4fa82e" stroke="#2f7d1f" stroke-width="2" stroke-linejoin="round"/><path d="M50 27v-11" stroke="#2f7d1f" stroke-width="4" stroke-linecap="round"/>`,
+ /* strawberry */ `<path d="M22 40c10-12 46-12 56 0c0 26-14 44-28 52c-14-8-28-26-28-52z" fill="#e8283a" stroke="#a3121f" stroke-width="3" stroke-linejoin="round"/>`+[[34,52],[50,50],[66,52],[42,64],[58,64],[50,78],[30,44],[70,44]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="#ffe27a"/>`).join('')+`<path d="M28 38l10-14l6 10l6-14l6 14l6-10l10 14c-12 6-32 6-44 0z" fill="#4fa82e" stroke="#2f7d1f" stroke-width="2.5" stroke-linejoin="round"/>`,
+ /* pumpkin */ `<ellipse cx="34" cy="62" rx="20" ry="27" fill="#e06d10" stroke="#9a4a06" stroke-width="2.5"/><ellipse cx="66" cy="62" rx="20" ry="27" fill="#e06d10" stroke="#9a4a06" stroke-width="2.5"/><ellipse cx="50" cy="62" rx="18" ry="28" fill="#ff8c1a" stroke="#9a4a06" stroke-width="2.5"/><path d="M50 35c0-8 2-14 8-18" stroke="#6b5a1e" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M56 24c8-8 20-6 24 0c-8 6-18 6-24 0z" fill="#57b33a" stroke="#2f7d1f" stroke-width="2"/>`
+];
+let seedArt='',sproutArt='';
+for(const y of [30,52,74])for(const x of [30,50,70])seedArt+=`<ellipse cx="${x}" cy="${y+2}" rx="7" ry="3.5" fill="#7a4421"/><circle cx="${x-2}" cy="${y}" r="1.7" fill="#f6e3b0"/><circle cx="${x+2.5}" cy="${y+1}" r="1.5" fill="#f6e3b0"/>`;
+for(const y of [42,74])for(const x of [28,50,72])sproutArt+=`<path d="M${x} ${y}v-9" stroke="#3f8f22" stroke-width="3" stroke-linecap="round"/><ellipse cx="${x-5}" cy="${y-10}" rx="5.5" ry="3" fill="#7fd04a" stroke="#3f8f22" stroke-width="1" transform="rotate(-25 ${x-5} ${y-10})"/><ellipse cx="${x+5}" cy="${y-11}" rx="5.5" ry="3" fill="#7fd04a" stroke="#3f8f22" stroke-width="1" transform="rotate(25 ${x+5} ${y-11})"/>`;
+const SYM={
+ soil:`<rect x="5" y="5" width="90" height="90" rx="16" fill="#a86a3a" stroke="#6e3f1c" stroke-width="5"/><path d="M18 30h64M18 52h64M18 74h64" stroke="#7a4421" stroke-width="8" stroke-linecap="round"/><path d="M18 24h64M18 46h64M18 68h64" stroke="#c88a52" stroke-width="3" stroke-linecap="round" opacity=".8"/>`,
+ seed:seedArt,sprout:sproutArt,
+ weed:`<path d="M50 84C44 70 34 64 26 62c8-1 14 2 18 6c-2-10 0-20 6-28c0 10 2 18 4 24c4-8 10-14 18-16c-6 6-10 14-12 22c6-4 12-4 18-2c-8 2-14 8-18 16z" fill="#7a9a2c" stroke="#3f5212" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="37" r="5" fill="#c77de0" stroke="#7a3a9a" stroke-width="1.5"/><circle cx="50" cy="37" r="1.8" fill="#ffe27a"/>`,
+ spk:`<path d="M82 6l3 9l9 3l-9 3l-3 9l-3-9l-9-3l9-3z" fill="#fff" stroke="#ffd84a" stroke-width="1.5"/>`,
+ coin:`<circle cx="50" cy="50" r="44" fill="#ffc21a" stroke="#a86a00" stroke-width="7"/><circle cx="50" cy="50" r="30" fill="#ffd84a" stroke="#e09a00" stroke-width="4"/><path d="M50 31l6 12l13 2l-9.5 9.5l2.5 13.5l-12-6.5l-12 6.5l2.5-13.5l-9.5-9.5l13-2z" fill="#ffb000" stroke="#c07a00" stroke-width="2"/>`,
+ drop:`<path d="M50 6C38 30 20 46 20 64a30 30 0 0 0 60 0C80 46 62 30 50 6z" fill="#5fc4f2" stroke="#2e86c1" stroke-width="6" stroke-linejoin="round"/><ellipse cx="39" cy="62" rx="7" ry="11" fill="#fff" opacity=".65"/>`,
+ lock:`<rect x="22" y="44" width="56" height="44" rx="8" fill="#8a7a68" stroke="#4a3a2a" stroke-width="5"/><path d="M34 46V34a16 16 0 0 1 32 0v12" fill="none" stroke="#4a3a2a" stroke-width="8"/><circle cx="50" cy="64" r="6" fill="#4a3a2a"/>`,
+ star:`<path d="M50 5l13 28l30 4l-22 21l6 30l-27-15l-27 15l6-30l-22-21l30-4z" fill="#ffc632" stroke="#a85c00" stroke-width="5" stroke-linejoin="round"/><path d="M50 18l8 17l18 3" fill="none" stroke="#fff3b0" stroke-width="5" stroke-linecap="round" opacity=".8"/>`,
+ note:`<path d="M38 74V24l42-10v50" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/><ellipse cx="28" cy="76" rx="13" ry="10" fill="currentColor"/><ellipse cx="70" cy="66" rx="13" ry="10" fill="currentColor"/>`,
+ spkr:`<path d="M14 38h16l22-18v60l-22-18h-16z" fill="currentColor"/><path d="M64 34q10 16 0 32M74 24q18 26 0 52" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>`
+};
+CART.forEach((f,i)=>{SYM['c'+i+'g']=f(false);SYM['c'+i+'r']=f(true);SYM['i'+i]=ICONS[i]});
+document.body.insertAdjacentHTML('afterbegin',`<svg class="spr" aria-hidden="true" focusable="false"><defs>${Object.entries(SYM).map(([k,v])=>`<symbol id="s-${k}" viewBox="0 0 100 100">${v}</symbol>`).join('')}</defs></svg>`);
+const U=(k,x=0,y=0,w=100,h=100,cls='')=>`<use href="#s-${k}" x="${x}" y="${y}" width="${w}" height="${h}"${cls?` class="${cls}"`:''}/>`;
+const icon=(i,cls)=>`<svg class="${cls||'ic'}" viewBox="0 0 100 100" aria-hidden="true">${U('i'+i)}</svg>`;
+const COIN=`<svg viewBox="0 0 100 100" aria-hidden="true">${U('coin')}</svg>`;
+const coinTxt=n=>`<span class="coin">${COIN}${n}</span>`;
+/* growth stage: 0 seeds · 1 sprout · 2 growing · 3 ready */
+const stageOf=p=>{if(p.c<0)return -1;const G=CROPS[p.c].grow;if(p.g>=G)return 3;if(p.g===0)return 0;return p.g/G<=.34?1:2};
+const cropUse=p=>{const st=stageOf(p);if(st<0)return '';return st===0?U('seed',0,0,100,100,'cr'):st===1?U('sprout',0,0,100,100,'cr'):U('c'+p.c+(st===3?'r':'g'),0,0,100,100,'cr')};
+const plotInner=p=>U('soil')+cropUse(p)+(p.w?U('weed',0,0,100,100,'wd'):'')+(stageOf(p)===3&&!p.w?U('spk',0,0,100,100,'spk'):'');
+
+/* background */
+const cloudSVG=cls=>`<svg class="${cls}" viewBox="0 0 200 90"><path d="M30 80c-22 0-26-26-8-32c-2-20 22-30 36-18c6-22 44-26 54-4c18-12 44 0 40 20c22 0 28 32 4 34z" fill="#fff" stroke="#a9dcf5" stroke-width="5"/></svg>`;
+$('#bg').innerHTML=cloudSVG('bcl bc1')+cloudSVG('bcl bc2')+cloudSVG('bcl bc3')+cloudSVG('bcl bc4')
+ +`<svg class="bsun" viewBox="0 0 100 100"><g class="rays">${[...Array(12)].map((_,i)=>`<rect x="47" y="2" width="6" height="16" rx="3" fill="#ffd84a" transform="rotate(${i*30} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="26" fill="#ffd84a" stroke="#ffb52e" stroke-width="5"/></svg>`
+ +`<svg class="bhill" viewBox="0 0 1200 180" preserveAspectRatio="none"><path d="M0 90Q160 20 340 70T700 60T1200 50V180H0z" fill="#a6e05c"/><path d="M0 130Q220 70 460 110T900 100T1200 110V180H0z" fill="#7ccf3a"/><path d="M0 150h1200v30H0z" fill="#6ab832"/></svg>`;
+
+/* ---------- board scene (teacher screen) ---------- */
+const sceneClouds=[[60,40,1.1,95,-10],[420,90,.8,120,-60],[760,30,1,105,-35],[1000,110,.7,140,-90]].map(([x,y,s,d,dl])=>`<g class="cloud" style="animation-duration:${d}s;animation-delay:${dl}s"><path transform="translate(${x-400} ${y}) scale(${s})" d="M30 80c-22 0-26-26-8-32c-2-20 22-30 36-18c6-22 44-26 54-4c18-12 44 0 40 20c22 0 28 32 4 34z" fill="#fff" stroke="#bfe6f8" stroke-width="5"/></g>`).join('');
+const fence=(()=>{let s=`<path d="M14 300H1186M14 314H1186" stroke="#8a5428" stroke-width="6"/>`;for(let x=20;x<=1180;x+=38)s+=`<rect x="${x-4}" y="290" width="9" height="32" rx="2" fill="#c98a4b" stroke="#7a4a22" stroke-width="2.5"/>`;return s})();
+const SCENE_BASE=`<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc4f2"/><stop offset="1" stop-color="#d4f1ff"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#skyg)"/>
+<g><g class="sunr">${[...Array(12)].map((_,i)=>`<rect x="1106" y="12" width="8" height="18" rx="4" fill="#ffd84a" transform="rotate(${i*30} 1110 70)"/>`).join('')}</g><circle cx="1110" cy="70" r="34" fill="#ffd84a" stroke="#ffb52e" stroke-width="6"/></g>
+${sceneClouds}
+<path d="M0 205Q150 120 320 185T640 165T960 150T1200 175V800H0z" fill="#a6e05c"/>
+<path d="M0 250Q200 200 420 236T860 228T1200 238V800H0z" fill="#86d143"/>
+<rect x="14" y="306" width="1172" height="486" rx="24" fill="#7cc23c" stroke="#5aa82a" stroke-width="4"/>`;
+const chick=(x,y,d)=>`<g transform="translate(${x} ${y})"><g class="chick" style="animation-delay:${d}s"><path d="M-11 -12l-7-7l2 9z" fill="#fff" stroke="#7a6a5a" stroke-width="1.5"/><ellipse cx="0" cy="-10" rx="11" ry="9" fill="#fff" stroke="#7a6a5a" stroke-width="2"/><circle cx="9" cy="-19" r="6" fill="#fff" stroke="#7a6a5a" stroke-width="2"/><path d="M6 -24q2-5 4 0q2-5 4 0" fill="#e8392b"/><path d="M15 -19l5 2l-5 2z" fill="#ffb52e"/><circle cx="10" cy="-20" r="1.3" fill="#222"/><path d="M-2 -1v4M3 -1v4" stroke="#ffb52e" stroke-width="2"/></g></g>`;
+const cow=(x,y,f,d)=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><g class="cow" style="animation-delay:${d}s"><path d="M-26 -30q-8 4-6 14" stroke="#3a2a20" stroke-width="2" fill="none"/><path d="M-18 -10v10M-8 -10v10M6 -10v10M14 -10v10" stroke="#3a2a20" stroke-width="4"/><rect x="-26" y="-36" width="48" height="27" rx="12" fill="#fff" stroke="#3a2a20" stroke-width="2.5"/><ellipse cx="-12" cy="-27" rx="7" ry="5" fill="#3a2a20"/><ellipse cx="8" cy="-18" rx="6" ry="4" fill="#3a2a20"/><path d="M21 -43l-3-6M33 -43l3-6" stroke="#e8d8a8" stroke-width="3" stroke-linecap="round"/><rect x="18" y="-44" width="18" height="20" rx="7" fill="#fff" stroke="#3a2a20" stroke-width="2.5"/><rect x="21" y="-30" width="17" height="9" rx="4" fill="#ffb3b3" stroke="#3a2a20" stroke-width="2"/><circle cx="30" cy="-37" r="1.6" fill="#222"/></g></g>`;
+const duck=(x,y,d,f)=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><g class="duck" style="animation-delay:${d}s"><ellipse cx="0" cy="0" rx="11" ry="7" fill="#ffd23f" stroke="#b9800f" stroke-width="2"/><circle cx="8" cy="-8" r="5.5" fill="#ffd23f" stroke="#b9800f" stroke-width="2"/><path d="M13 -8l6 1l-6 3z" fill="#ff8c1a"/><circle cx="9" cy="-9" r="1.2" fill="#222"/></g></g>`;
+const apple=(x,y,d)=>`<g transform="translate(${x} ${y})"><rect x="-6" y="-40" width="12" height="40" rx="3" fill="#8a5428" stroke="#4a2810" stroke-width="2.5"/><circle cx="0" cy="-58" r="30" fill="#3f9426" stroke="#2a6312" stroke-width="3"/><circle cx="-12" cy="-66" r="16" fill="#57b33a"/><circle cx="12" cy="-52" r="14" fill="#4fa82e"/>${[[-14,-50],[10,-68],[16,-46],[-4,-74],[-18,-62]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="4.5" fill="#e8392b" stroke="#a3231a" stroke-width="1.2"/>`).join('')}</g>`;
+const lsign=(x,y,lv)=>`<g transform="translate(${x} ${y})"><rect x="-3" y="-30" width="6" height="30" fill="#8a5428"/><rect x="-26" y="-48" width="52" height="24" rx="5" fill="#f2c27e" stroke="#7a4a22" stroke-width="3"/><text x="0" y="-30.5" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="15" fill="#4a2810">LV ${lv}</text></g>`;
+const B_ART={
+ house:`<g transform="translate(15 162)"><rect x="14" y="54" width="122" height="74" fill="#fff1d0" stroke="#7a4a22" stroke-width="4"/><rect x="104" y="14" width="16" height="30" fill="#b05a3a" stroke="#7a1f14" stroke-width="3"/><path d="M0 60L75 4L150 60Z" fill="#d9452b" stroke="#7a1f14" stroke-width="4" stroke-linejoin="round"/><path d="M24 46h102M44 31h62" stroke="#b8341f" stroke-width="3"/><rect x="62" y="84" width="28" height="44" rx="4" fill="#9a5f2c" stroke="#5c3010" stroke-width="3"/><circle cx="84" cy="108" r="2.5" fill="#ffd23f"/><rect x="22" y="72" width="30" height="26" rx="3" fill="#8ad8ff" stroke="#7a4a22" stroke-width="3"/><path d="M37 72v26M22 85h30" stroke="#7a4a22" stroke-width="2"/><rect x="99" y="72" width="30" height="26" rx="3" fill="#8ad8ff" stroke="#7a4a22" stroke-width="3"/><path d="M114 72v26M99 85h30" stroke="#7a4a22" stroke-width="2"/><rect x="20" y="98" width="38" height="8" rx="3" fill="#8a5428"/><circle cx="26" cy="96" r="4" fill="#ff7ab0"/><circle cx="36" cy="95" r="4" fill="#ffd23f"/><circle cx="46" cy="96" r="4" fill="#ff7ab0"/></g>`,
+ barn:`<g transform="translate(172 127)"><path d="M10 70V165H170V70Z" fill="#c9352a" stroke="#6e1a12" stroke-width="4"/><path d="M0 74L22 30L90 4L158 30L180 74Z" fill="#9e2a20" stroke="#6e1a12" stroke-width="4" stroke-linejoin="round"/><path d="M12 72L31 35L90 11L149 35L168 72" fill="none" stroke="#fff" stroke-width="5"/><rect x="74" y="38" width="32" height="24" fill="#fff" stroke="#6e1a12" stroke-width="3"/><rect x="78" y="42" width="24" height="16" fill="#e8c06a"/><rect x="46" y="72" width="88" height="19" rx="4" fill="#fff7e2" stroke="#6e1a12" stroke-width="2"/><text x="90" y="86.5" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="13" fill="#6e1a12" textLength="76" lengthAdjust="spacingAndGlyphs">CLASS BARN</text><rect x="54" y="96" width="72" height="69" fill="#a52a1e" stroke="#fff" stroke-width="5"/><path d="M57 99L123 162M123 99L57 162" stroke="#fff" stroke-width="5"/><rect x="134" y="140" width="34" height="24" rx="4" fill="#f2cf6a" stroke="#a87410" stroke-width="3"/><path d="M140 146h22M140 152h22M140 158h22" stroke="#d9a21e" stroke-width="2"/></g>`,
+ truck:`<g id="truck" class="truck"><g transform="translate(362 228)"><rect x="4" y="22" width="62" height="26" rx="4" fill="#f2a23a" stroke="#8a4a00" stroke-width="3"/><rect x="10" y="8" width="22" height="16" fill="#c98a4b" stroke="#7a4a22" stroke-width="2.5"/><rect x="36" y="10" width="22" height="14" fill="#c98a4b" stroke="#7a4a22" stroke-width="2.5"/><path d="M66 48V16h30l16 16h8v16Z" fill="#e8392b" stroke="#7a1f14" stroke-width="3" stroke-linejoin="round"/><path d="M72 20h20l11 12h-31z" fill="#8ad8ff" stroke="#7a1f14" stroke-width="2"/><circle cx="24" cy="50" r="10" fill="#3a2a20" stroke="#1a100a" stroke-width="3"/><circle cx="24" cy="50" r="4" fill="#ccc"/><circle cx="96" cy="50" r="10" fill="#3a2a20" stroke="#1a100a" stroke-width="3"/><circle cx="96" cy="50" r="4" fill="#ccc"/></g></g>`,
+ coop:`<g><g transform="translate(500 204)"><rect x="6" y="34" width="78" height="50" fill="#d9a066" stroke="#7a4a22" stroke-width="3.5"/><path d="M6 50h78M6 66h78" stroke="#b97a3e" stroke-width="2"/><path d="M0 38L45 6L90 38Z" fill="#8a5428" stroke="#4a2810" stroke-width="3.5" stroke-linejoin="round"/><path d="M34 84V64a11 11 0 0 1 22 0V84z" fill="#4a2810"/><path d="M40 84L28 92h34z" fill="#b97a3e"/></g>${chick(604,288,0)}${chick(632,282,-.7)}${chick(578,296,-1.3)}</g>`,
+ windmill:`<g transform="translate(955 0)"><path d="M-22 246L-14 112H14L22 246Z" fill="#f2e2c4" stroke="#7a4a22" stroke-width="4"/><path d="M-7 246v-20a7 7 0 0 1 14 0v20z" fill="#8a5428"/><circle cx="0" cy="160" r="6" fill="#8ad8ff" stroke="#7a4a22" stroke-width="2"/><path d="M-20 114Q0 84 20 114Z" fill="#d9452b" stroke="#7a1f14" stroke-width="4"/><g transform="translate(0 104)"><g class="blades">${[0,90,180,270].map(r=>`<g transform="rotate(${r})"><path d="M-3 -8L-9 -72H9L3 -8Z" fill="#fff7e2" stroke="#7a4a22" stroke-width="3"/><path d="M-6 -30h12M-7 -50h14" stroke="#c98a4b" stroke-width="2"/></g>`).join('')}</g></g><circle cx="0" cy="104" r="7" fill="#7a4a22"/></g>`,
+ cows:`<g><path d="M648 258H815M648 274H815" stroke="#8a5428" stroke-width="5"/>${[650,678,706,734,762,790,814].map(x=>`<rect x="${x-3}" y="250" width="7" height="34" rx="2" fill="#c98a4b" stroke="#7a4a22" stroke-width="2"/>`).join('')}${cow(690,292,1,0)}${cow(775,290,-1,-2)}</g>`,
+ pond:`<g><ellipse cx="915" cy="262" rx="88" ry="28" fill="#4fb8e8" stroke="#2e86c1" stroke-width="4"/><ellipse cx="900" cy="256" rx="58" ry="12" fill="#86d6f7" opacity=".7"/><ellipse cx="868" cy="272" rx="9" ry="5" fill="#4fa82e"/><ellipse cx="960" cy="250" rx="8" ry="4" fill="#4fa82e"/><path d="M830 262q-4-20 2-30M838 266q0-18 6-26M996 262q4-20-2-30" stroke="#3f8f22" stroke-width="3" fill="none"/><ellipse cx="831" cy="232" rx="2.5" ry="6" fill="#8a5428"/><ellipse cx="994" cy="232" rx="2.5" ry="6" fill="#8a5428"/>${duck(900,262,0,1)}${duck(940,268,-1.2,-1)}</g>`,
+ bakery:`<g transform="translate(1030 160)"><circle class="smoke" cx="113" cy="-4" r="8" fill="#fff"/><circle class="smoke" cx="113" cy="-4" r="8" fill="#fff" style="animation-delay:-1.5s"/><rect x="104" y="0" width="18" height="34" fill="#a0522d" stroke="#4a2810" stroke-width="3"/><rect x="12" y="56" width="126" height="76" fill="#f6d7a7" stroke="#7a4a22" stroke-width="4"/><path d="M0 60L30 18H120L150 60Z" fill="#8a5428" stroke="#4a2810" stroke-width="4" stroke-linejoin="round"/><rect x="44" y="28" width="62" height="20" rx="5" fill="#fff7e2" stroke="#4a2810" stroke-width="2"/><text x="75" y="43" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="14" fill="#4a2810">BAKERY</text><rect x="20" y="64" width="110" height="14" fill="#e8392b"/><path d="M34 64v14M62 64v14M90 64v14M118 64v14" stroke="#fff" stroke-width="8"/><rect x="62" y="92" width="26" height="40" rx="3" fill="#9a5f2c" stroke="#5c3010" stroke-width="3"/><rect x="22" y="90" width="30" height="24" rx="3" fill="#8ad8ff" stroke="#7a4a22" stroke-width="3"/><ellipse cx="37" cy="106" rx="10" ry="5" fill="#d9902a"/><rect x="98" y="90" width="30" height="24" rx="3" fill="#8ad8ff" stroke="#7a4a22" stroke-width="3"/><ellipse cx="113" cy="106" rx="10" ry="5" fill="#d9902a"/></g>`,
+ trees:`<g>${apple(588,246,0)}${apple(676,238,0)}${apple(770,242,0)}</g>`,
+ balloon:`<g class="balloon"><g transform="translate(470 30)"><path d="M0 0c-34 0-50 28-42 54c6 18 24 30 32 40h20c8-10 26-22 32-40c8-26-8-54-42-54z" fill="#ff5a5a" stroke="#8a1f1f" stroke-width="3"/><path d="M0 0c-14 10-18 40-10 94M0 0c14 10 18 40 10 94" fill="#ffd23f" stroke="#8a1f1f" stroke-width="2.5"/><path d="M-10 94l2 14M10 94l-2 14" stroke="#5c3010" stroke-width="2"/><rect x="-10" y="106" width="20" height="14" rx="3" fill="#c98a4b" stroke="#5c3010" stroke-width="2.5"/></g></g>`
+};
+const LOCKSIGN={coop:[560,292],windmill:[955,246],cows:[730,292],pond:[915,292],bakery:[1105,292],trees:[680,252]};
+function buildingsSVG(lv,fresh){let s=B_ART.house+B_ART.barn;
+ const back=['windmill','trees','balloon'],front=['coop','cows','pond','bakery'];
+ const one=id=>{const b=BUILDINGS.find(x=>x.id===id);if(lv>=b.lv){const a=B_ART[id];return fresh===b.lv?`<g class="bnew">${a}</g>`:a}return LOCKSIGN[id]?lsign(LOCKSIGN[id][0],LOCKSIGN[id][1],b.lv):''};
+ return back.map(one).join('')+s+front.map(one).join('')+B_ART.truck+fence}
+
+/* ---------- packs and codes ---------- */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const QQ=ref=>TOPICS[ref[0]].qs[ref[1]];
+const CODEA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rndCode=n=>{let c='';for(let j=0;j<n;j++)c+=CODEA[Math.floor(Math.random()*CODEA.length)];return c};
+/* a round's questions; in the class farm, questions a student has not seen yet come first */
+function packRefs(pk,seen){const fresh=(ti,n)=>{const all=[...TOPICS[ti].qs.keys()],sn=new Set((seen&&seen[ti])||[]);const a=shuffle(all.filter(i=>!sn.has(i))),b=shuffle(all.filter(i=>sn.has(i)));return a.concat(b).slice(0,n).map(i=>[ti,i])};
+ if(pk===0){let r=[];TOPICS.forEach((t,ti)=>{r=r.concat(fresh(ti,5))});return shuffle(r)}return shuffle(fresh(pk-1,TOPICS[pk-1].qs.length))}
+
+/* ---------- farm levels and orders ----------
+   solo: a quick ladder for one sitting. class: a slower ladder for a whole term (level L → L+1 takes 5×L orders). */
+const LVT=[0,1,3,5,8,11,14,18];
+const levelSolo=d=>{let l=0;while(l<LVT.length&&d>=LVT[l])l++;return l<LVT.length?l:LVT.length+Math.floor((d-LVT[LVT.length-1])/4)};
+const startSolo=l=>l<=LVT.length?LVT[l-1]:LVT[LVT.length-1]+(l-LVT.length)*4;
+const levelClass=d=>{let l=1;while(5*l*(l+1)/2<=d)l++;return l};
+const lvStartClass=l=>5*(l-1)*l/2;
+const levelOf=(F)=>F.mode==='class'?levelClass(F.del):levelSolo(F.del);
+const lvStartF=(F,l)=>F.mode==="class"?lvStartClass(l):startSolo(l);
+const hashStr=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function makeOrder(key,seq,lv,m){if(seq===0)return {id:0,m:1,it:[[0,2]]};
+ const r=rng(hashStr(key+':'+seq)),un=CROPS.map((c,i)=>i).filter(i=>CROPS[i].lv<=lv);
+ const k=un.length<=2?(r()<.45?1:2):(r()<.2?1:r()<.7?2:3),pool=un.slice(),pick=[];
+ while(pick.length<k&&pool.length){const idx=(pick.length===0&&un.length>2&&r()<.5)?pool.length-1:Math.floor(r()*pool.length);pick.push(pool.splice(idx,1)[0])}
+ pick.sort((a,b)=>a-b);
+ return {id:seq,m:Math.max(1,m|0),it:pick.map(c=>{const u=CROPS[c].u;return [c,u[0]+Math.floor(r()*(u[1]-u[0]+1))]})}}
+const newFarm=(key,mode)=>({mode,key,seq:3,orders:[makeOrder(key,0,1,1),makeOrder(key,1,1,1),makeOrder(key,2,1,1)],tot:Array(NC).fill(0),used:Array(NC).fill(0),del:0});
+/* Firebase can hand arrays back as objects: always rebuild them */
+const arr=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]):[]);
+const nArr=(v,n,max)=>{const a=arr(v);return Array.from({length:n},(_,i)=>Math.max(0,Math.min(max,Math.round(Number(a[i])||0))))};
+function normFarm(F){if(!F||typeof F!=='object')return null;const o=arr(F.orders).slice(0,3).map(x=>({id:Math.max(0,Number(x&&x.id)||0),m:Math.max(1,Number(x&&x.m)||1),it:arr(x&&x.it).map(y=>arr(y)).filter(y=>CROPS[y[0]]).map(y=>[Number(y[0]),Math.max(1,Number(y[1])||1)])}));
+ if(o.length!==3||o.some(x=>!x.it.length))return null;
+ return {mode:F.mode==='solo'?'solo':'class',key:String(F.key||''),seq:Math.max(3,Number(F.seq)||3),del:Math.max(0,Number(F.del)||0),tot:nArr(F.tot,NC,1e9),used:nArr(F.used,NC,1e9),orders:o}}
+const needOf=o=>o.it.map(([c,u])=>[c,u*(o.m||1)]);
+const stockOf=F=>F.tot.map((t,i)=>Math.max(0,t-F.used[i]));
+function deliverAll(F,mNew){const ev=[];
+ for(let guard=0;guard<12;guard++){const st=stockOf(F);let hit=-1,need=null;
+  for(let s=0;s<3;s++){const nd=needOf(F.orders[s]);if(nd.every(([c,n])=>st[c]>=n)){hit=s;need=nd;break}}
+  if(hit<0)break;
+  const before=levelOf(F),o=F.orders[hit];need.forEach(([c,n])=>{F.used[c]+=n});F.del++;const lv=levelOf(F);
+  F.orders[hit]=makeOrder(F.key,F.seq++,lv,mNew);ev.push({o,need,slot:hit,lv:lv>before?lv:0,del:F.del})}
+ return ev}
+function farmInfo(F,pk){const lv=levelOf(F),st=stockOf(F);
+ return {lv,del:F.del,a:lvStartF(F,lv),b:lvStartF(F,lv+1),ord:F.orders.map(o=>needOf(o).map(([c,n])=>[c,n,Math.min(n,st[c])])),oid:F.orders.map(o=>o.id),st,pk}}
+const unlocksAt=lv=>[...CROPS.filter(c=>c.lv===lv).map(c=>c.name+' seeds'),...BUILDINGS.filter(b=>b.lv===lv).map(b=>b.name)];
+const needTxt=need=>need.map(([c,n])=>n+' '+(n>1?CROPS[c].pl:CROPS[c].name.toLowerCase())).join(' · ');
+
+/* ---------- state ---------- */
+const KEY='grammar-farm-v2'+(URLQ.get('slot')?'-'+String(URLQ.get('slot')).replace(/[^a-z0-9]/gi,'').slice(0,8):'');
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||typeof S!=='object')S={};
+if(typeof S.sfx!=='boolean')S.sfx=true;
+if(typeof S.music!=='boolean')S.music=null;
+if(typeof S.pk!=='number'||!PACKS[S.pk])S.pk=0;
+if(!S.seen||typeof S.seen!=='object')S.seen={};
+if(S.cf&&!(S.cf.code&&S.cf.fid))S.cf=null;
+const blankPlots=()=>Array.from({length:NPLOT},()=>({c:-1,g:0,w:0}));
+const validG=G=>G&&(G.mode==='solo'||G.mode==='class')&&Array.isArray(G.refs)&&G.refs.length>0&&G.refs.every(r=>Array.isArray(r)&&TOPICS[r[0]]&&TOPICS[r[0]].qs[r[1]])&&Array.isArray(G.opt)&&G.opt.length===G.refs.length&&Array.isArray(G.plots)&&G.plots.length===NPLOT&&G.plots.every(p=>p&&typeof p.c==='number')&&Array.isArray(G.h)&&G.h.length===NC&&Array.isArray(G.ans)&&typeof G.i==='number'&&(G.mode==='class'||!!normFarm(G.F));
+if(!validG(S.G))S.G=null;
+if(S.G&&S.G.mode==='solo')S.G.F=normFarm(S.G.F);
+if(S.G&&S.G.mode==='class'&&!S.cf)S.G=null;
+if(S.G&&S.G.phase==='feedback'&&!S.G.last)S.G.phase='farm';
+if(S.G&&S.G.phase==='question'&&S.G.ans.length>S.G.i)S.G.i=S.G.ans.length;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const newSolo=pk=>{const refs=packRefs(pk);return {mode:'solo',pk,refs,opt:refs.map(()=>shuffle([0,1,2,3])),i:0,phase:'farm',coins:0,correct:0,ans:[],plots:blankPlots(),h:Array(NC).fill(0),tool:0,last:null,anim:null,F:newFarm('solo-'+rndCode(6),'solo')}};
+const NQ=()=>S.G?S.G.refs.length:0;
+const isClass=()=>!!(S.G&&S.G.mode==='class');
+let joinErr='';
+const musicOn=()=>S.music===null?S.view==='host':S.music;
+const ordinal=n=>{const s=n%100;return n+((s>10&&s<14)?'th':(['th','st','nd','rd'][n%10]||'th'))};
+let tt;const toast=(m,cls)=>{const el=$('#toast');el.textContent=m;el.className='toast show'+(cls?' '+cls:'');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2800)};
+/* the class farm as this phone sees it (filled by the Firebase listeners) */
+let MET=null,LIVE=null,FARM=null,PLAYERS={},CHATV=[],CONN=false;
+function info(){const G=S.G;if(G&&G.mode==='solo')return farmInfo(G.F,G.pk);if(FARM)return farmInfo(FARM,MET?MET.pk:0);return null}
+const curLv=()=>{const f=info();return f?f.lv:1};
+const unlocked=c=>CROPS[c].lv<=curLv();
+function neededMap(){const f=info(),m=new Map();if(!f)return m;const tn=Array(NC).fill(0);f.ord.forEach(o=>o.forEach(([c,n])=>{tn[c]+=n}));tn.forEach((n,c)=>{const miss=n-(f.st[c]||0);if(n>0&&miss>0)m.set(c,miss)});return m}
+const totalH=h=>arr(h).reduce((a,b)=>a+(Number(b)||0),0);
+
+/* ---------- audio: original country loop + sound effects (Web Audio, no files) ---------- */
+const AU={ctx:null};
+function audioInit(){
+ if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return true}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{AU.ctx=new C()}catch(e){return false}
+ const c=AU.ctx;AU.master=c.createGain();AU.master.gain.value=.9;AU.master.connect(c.destination);
+ AU.mus=c.createGain();AU.mus.gain.value=.16;AU.mus.connect(AU.master);
+ AU.fx=c.createGain();AU.fx.gain.value=.32;AU.fx.connect(AU.master);
+ const nb=c.createBuffer(1,Math.floor(c.sampleRate*.4),c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=nb;
+ if(c.state==='suspended')c.resume().catch(()=>{});
+ return true}
+function tone(dest,type,f,t,dur,vol,f2){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.03)}
+function pluck(dest,f,t,dur,vol){const c=AU.ctx,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),lp=c.createBiquadFilter();
+ o.type='triangle';o2.type='square';o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.16;
+ lp.type='lowpass';lp.frequency.setValueAtTime(4200,t);lp.frequency.exponentialRampToValueAtTime(800,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);o2.connect(g2);g2.connect(g);g.connect(lp);lp.connect(dest);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}
+function hiss(dest,t,dur,vol,hp){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.02)}
+const FQ=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);return 440*Math.pow(2,(({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2})[m[1]]+(m[2]?1:0)+(m[3]-4)*12)/12)};
+/* "Sunny Furrows": an original bluegrass-style tune in G (own composition); lengths are in eighth notes */
+const MA=[['D5',2],['B4',1],['D5',1],['G5',2],['D5',2], ['E5',2],['C5',1],['E5',1],['G5',2],['E5',2], ['D5',1],['E5',1],['D5',1],['B4',1],['G4',2],['B4',2], ['A4',2],['B4',1],['C5',1],['D5',2],['F#5',2],
+ ['G5',2],['D5',1],['B4',1],['G5',2],['D5',2], ['E5',1],['F#5',1],['G5',1],['E5',1],['C5',2],['E5',2], ['D5',1],['C5',1],['B4',1],['A4',1],['F#4',2],['A4',2], ['G4',4],[0,2],['D4',2]];
+const MB=[['B4',2],['G4',1],['B4',1],['E5',2],['B4',2], ['C5',2],['E5',1],['G5',1],['E5',2],['C5',2], ['B4',1],['C5',1],['D5',1],['B4',1],['G4',2],['D5',2], ['A4',2],['D5',1],['F#5',1],['A5',2],['F#5',2],
+ ['G5',2],['E5',1],['B4',1],['E5',2],['G5',2], ['E5',1],['D5',1],['C5',1],['E5',1],['G5',2],['E5',2], ['D5',1],['E5',1],['F#5',1],['D5',1],['A5',2],['F#5',2], ['G5',4],['D5',2],['B4',2]];
+const MEL=[...MA,...MB],LEN=MEL.reduce((a,m)=>a+m[1],0);
+const LEAD=new Array(LEN).fill(null);{let s=0;MEL.forEach(([n,l])=>{if(n)LEAD[s]=[FQ(n),l];s+=l})}
+const CHD={G:['G2','D3',['G3','B3','D4']],C:['C3','G2',['C4','E4','G4']],D:['D3','A2',['D4','F#4','A4']],Em:['E2','B2',['E3','G3','B3']]};
+const BARS=['G','C','G','D','G','C','D','G','Em','C','G','D','Em','C','D','G'].map(k=>({r:FQ(CHD[k][0]),f:FQ(CHD[k][1]),ch:CHD[k][2].map(FQ)}));
+const STEP=60/124/2;
+let musT=null,musNext=0,musStep=0;
+function musicTick(){const c=AU.ctx;if(!c)return;if(musNext<c.currentTime-.5)musNext=c.currentTime+.05;
+ while(musNext<c.currentTime+.2){const s=musStep,t=musNext,B=BARS[s>>3],L=LEAD[s],k=s%8;
+  if(L)pluck(AU.mus,L[0],t,Math.min(.5,L[1]*STEP*1.1),.5);
+  if(k===0)tone(AU.mus,'triangle',B.r,t,STEP*1.6,.7);
+  if(k===4)tone(AU.mus,'triangle',B.f,t,STEP*1.6,.6);
+  if(k===2||k===6)B.ch.forEach(f=>pluck(AU.mus,f,t,STEP*.8,.12));
+  hiss(AU.mus,t,.03,k%2?.12:.06,7000);
+  musNext+=STEP;musStep=(musStep+1)%LEN}}
+function startMusic(){if(musT||!AU.ctx)return;musNext=AU.ctx.currentTime+.08;musStep=0;musT=setInterval(musicTick,40);musicTick()}
+function stopMusic(){clearInterval(musT);musT=null}
+function syncMusic(){if(musicOn()&&AU.ctx&&document.visibilityState==='visible')startMusic();else stopMusic()}
+function sfx(n){if(!S.sfx||!audioInit())return;const t=AU.ctx.currentTime+.01,F=AU.fx;
+ switch(n){
+ case 'click':tone(F,'square',900,t,.04,.1);break;
+ case 'plant':tone(F,'sine',520,t,.09,.4,820);hiss(F,t,.05,.12,1500);break;
+ case 'harvest':hiss(F,t,.14,.22,2500);tone(F,'square',1319,t+.05,.07,.14);tone(F,'square',1760,t+.11,.12,.14);break;
+ case 'pluck':tone(F,'triangle',320,t,.14,.45,140);hiss(F,t,.06,.18,900);break;
+ case 'nope':tone(F,'triangle',260,t,.1,.25,220);break;
+ case 'grow':[523,659,784,1047].forEach((f,i)=>tone(F,'sine',f,t+i*.06,.14,.28));break;
+ case 'ok':[659,784,1047].forEach((f,i)=>pluck(F,f,t+i*.07,.25,.45));break;
+ case 'bad':tone(F,'triangle',330,t,.36,.4,110);tone(F,'square',165,t+.05,.28,.08,80);break;
+ case 'ship':tone(F,'square',392,t,.12,.16);tone(F,'square',392,t+.16,.18,.16);[523,659,784,1047].forEach((f,i)=>pluck(F,f,t+.4+i*.08,.3,.4));break;
+ case 'level':[523,659,784,1047,0,784,1047,1319].forEach((f,i)=>{if(f)pluck(F,f,t+i*.11,.3,.45)});[523,659,784].forEach(f=>tone(F,'triangle',f,t+.95,.8,.18));break;
+ case 'join':tone(F,'triangle',660,t,.08,.28);tone(F,'triangle',990,t+.08,.12,.28);break;
+ case 'coin':tone(F,'square',1319,t,.06,.12);tone(F,'square',1760,t+.06,.12,.12);break;
+ case 'win':[392,523,659,784,1047].forEach((f,i)=>pluck(F,f,t+i*.1,.35,.45));[523,659,784].forEach(f=>tone(F,'triangle',f,t+.6,.9,.18));break;
+ }}
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(audioInit())syncMusic()},{capture:true,passive:true}));
+
+/* ---------- playing: answers, growth, weeds, harvest ---------- */
+function answer(k){const G=S.G;if(!G||G.phase!=='question'||G.i>=NQ())return;const pick=G.opt[G.i][k];if(pick===undefined)return;const ok=pick===0;
+ G.ans.push({i:G.i,pick,ok});G.last={ok,k,grown:0,weed:-1};
+ if(G.mode==='class'){const r=G.refs[G.i];const s=S.seen[r[0]]=Array.isArray(S.seen[r[0]])?S.seen[r[0]]:[];if(!s.includes(r[1]))s.push(r[1])}
+ if(ok){G.correct++;G.coins+=RIGHT;const grown=[];G.plots.forEach((p,j)=>{if(p.c>=0&&!p.w&&p.g<CROPS[p.c].grow){p.g++;grown.push(j)}});G.last.grown=grown.length;G.last.empty=G.plots.every(p=>p.c<0);G.anim={grow:grown};sfx('ok');
+  if(G.mode==='class'){G.can=(G.can||0)+1;if(G.can>=CANSTEP){G.can=0;if((G.cans||0)<MAXCANS){G.cans=(G.cans||0)+1;G.last.can=1}}}}
+ else{const free=G.plots.map((p,j)=>j).filter(j=>!G.plots[j].w),growing=free.filter(j=>G.plots[j].c>=0&&G.plots[j].g<CROPS[G.plots[j].c].grow),pool=growing.length?growing:free;
+  if(pool.length){const j=pool[Math.floor(Math.random()*pool.length)];G.plots[j].w=1;G.last.weed=j;G.anim={weed:j}}sfx('bad')}
+ G.phase='feedback';save();renderGame();syncMe()}
+function cont(){const G=S.G;if(!G||G.phase!=='feedback')return;sfx('click');G.i++;G.phase=(wide()&&G.i<NQ())?'question':'farm';save();renderGame()}
+function nextQ(){const G=S.G;if(!G||G.phase!=='farm')return;if(G.i>=NQ()){finish();return}sfx('click');G.phase='question';save();renderGame()}
+function finish(){const G=S.G;if(!G||G.phase==='done')return;let n=0;
+ G.plots.forEach((p,j)=>{if(p.w)p.w=0;if(p.c>=0&&p.g>=CROPS[p.c].grow){harvestPlot(j,true);n++}});
+ G.autoH=n;G.phase='done';S.view='done';sfx('win');
+ if(G.mode==='class'){G.base.rounds=(G.base.rounds||0)+1;syncMe(true);feedPush({k:'done',name:S.cf.name,c:G.correct,n:NQ()})}
+ render()}
+function harvestPlot(j,quiet){const G=S.G,p=G.plots[j],c=p.c;if(c<0)return 0;const need=neededMap().has(c),v=CROPS[c].coins*(need?2:1);
+ G.h[c]++;G.coins+=v;p.c=-1;p.g=0;
+ if(G.mode==='class'){queueHarvest(c)}
+ else{G.F.tot[c]++;const ev=deliverAll(G.F,1);ev.forEach(e=>{G.coins+=SHIPBONUS;if(!quiet){toast(`Order shipped! +${SHIPBONUS} coins`);sfx('ship')}if(e.lv&&!quiet){setTimeout(()=>{toast(`Farm level ${e.lv}! ${unlocksAt(e.lv).join(' · ')}`,'lv');sfx('level')},900)}})}
+ return v}
+/* one tap / one swipe step on a plot; a swipe keeps doing the first kind of action */
+function kindOf(p){return p.w?'weed':p.c<0?'plant':p.g>=CROPS[p.c].grow?'harvest':'grow'}
+function plotAct(j,mode){const G=S.G;if(!G||G.phase==='done')return null;const p=G.plots[j];if(!p)return null;const kind=kindOf(p);
+ if(mode&&kind!==mode)return null;
+ if(kind==='weed'){p.w=0;sfx('pluck');updPlot(j,'pop');fxAt(j,'Pulled!')}
+ else if(kind==='harvest'){const c=p.c,v=harvestPlot(j);sfx('harvest');updPlot(j,'');fxAt(j,`${icon(c,'')}+${v}`)}
+ else if(kind==='plant'){if(!unlocked(G.tool))G.tool=0;p.c=G.tool;p.g=0;sfx('plant');updPlot(j,'pop')}
+ else{if(!mode){const left=CROPS[p.c].grow-p.g;sfx('nope');updPlot(j,'wig');toast(`${CROPS[p.c].name}: ${left} more right answer${left>1?'s':''} to grow`)}return 'grow'}
+ farmChanged();return kind}
+
+/* ---------- class farm backend: Firebase Realtime Database ----------
+   Every student writes only their own field and summary; harvests go into the shared farm through a transaction,
+   which also ships the orders. The teacher's board reads and moderates, so the farm keeps running when the board is closed.
+   ?mock=1 swaps Firebase for an in-browser copy (for testing only). */
+const FBCFG=null;
+const FBV='13.4.0';
+const MOCK=true; /* PREVIEW: the class farm is simulated inside this browser */
+const fbReady=()=>MOCK||!!FBCFG;
+let FB=null,fbP=null;
+function fbErr(e){const m=String(e&&(e.code||e.message)||e);try{console.warn('firebase:',m)}catch(x){}if(/permission|PERMISSION/.test(m))toast('The class farm refused that change.');return m}
+function fbInit(){if(FB)return Promise.resolve(FB);if(fbP)return fbP;
+ if(MOCK){FB=mockFB();return Promise.resolve(FB)}
+ if(!FBCFG)return Promise.reject(new Error('not-configured'));
+ const B=`https://www.gstatic.com/firebasejs/${FBV}/`;
+ fbP=Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-database.js')]).then(([A,Au,D])=>{
+  const app=A.initializeApp(FBCFG),auth=Au.getAuth(app),db=D.getDatabase(app),R=p=>D.ref(db,p);
+  FB={on:(p,cb)=>D.onValue(R(p),s=>cb(s.val()),fbErr),
+   onLast:(p,n,cb)=>D.onValue(D.query(R(p),D.orderByKey(),D.limitToLast(n)),s=>cb(s.val()),fbErr),
+   get:p=>D.get(R(p)).then(s=>s.val()),set:(p,v)=>D.set(R(p),v),update:(p,v)=>D.update(R(p),v),remove:p=>D.remove(R(p)),
+   tx:(p,fn)=>D.runTransaction(R(p),fn).then(r=>({ok:r.committed,val:r.snapshot.val()})),
+   key:()=>D.push(R('_k')).key,ts:()=>D.serverTimestamp(),onDisc:p=>D.onDisconnect(R(p)),
+   connected:cb=>D.onValue(R('.info/connected'),s=>cb(!!s.val())),
+   user:()=>auth.currentUser,onUser:cb=>Au.onAuthStateChanged(auth,cb),
+   signIn:()=>Au.signInWithPopup(auth,new Au.GoogleAuthProvider()),signOut:()=>Au.signOut(auth)};
+  return FB}).catch(e=>{fbP=null;throw e});
+ return fbP}
+/* test double: same calls, data kept in localStorage and shared between tabs */
+function mockFB(){const K='gf-mockdb',KU='gf-mockuser',L=[],UC=[],disc=[];let root={};
+ const load=()=>{try{root=JSON.parse(localStorage.getItem(K))||{}}catch(e){root={}}};load();
+ const bc='BroadcastChannel' in window?new BroadcastChannel('gf-mock'):null;
+ const sp=p=>String(p).split('/').filter(Boolean),cl=v=>v==null?null:JSON.parse(JSON.stringify(v));
+ const at=p=>{let n=root;for(const k of sp(p)){if(n==null||typeof n!=='object')return null;n=n[k]}return n===undefined?null:cl(n)};
+ const fix=v=>{if(v&&typeof v==='object'){if(v['.sv']==='timestamp')return Date.now();for(const k in v){v[k]=fix(v[k]);if(v[k]===null)delete v[k]}if(!Array.isArray(v)&&!Object.keys(v).length)return null}return v};
+ const put=(p,v)=>{const ks=sp(p);v=fix(cl(v));if(!ks.length){root=v||{};return}let n=root;for(let i=0;i<ks.length-1;i++){if(n[ks[i]]==null||typeof n[ks[i]]!=='object')n[ks[i]]={};n=n[ks[i]]}if(v==null)delete n[ks[ks.length-1]];else n[ks[ks.length-1]]=v};
+ const rel=(a,b)=>{a=sp(a).join('/');b=sp(b).join('/');return !a||!b||a===b||a.startsWith(b+'/')||b.startsWith(a+'/')};
+ const fire=l=>{let v=at(l.p);if(l.n&&v&&typeof v==='object'){const o={};Object.keys(v).sort().slice(-l.n).forEach(k=>{o[k]=v[k]});v=o}l.cb(v)};
+ const notify=ps=>L.slice().forEach(l=>{if(ps.some(p=>rel(p,l.p)))setTimeout(()=>{if(L.includes(l))fire(l)},0)});
+ const commit=ps=>{try{localStorage.setItem(K,JSON.stringify(root))}catch(e){}notify(ps);if(bc)bc.postMessage(ps)};
+ if(bc)bc.onmessage=e=>{load();notify(e.data)};
+ window.addEventListener('pagehide',()=>disc.forEach(f=>f()));
+ let user=null;try{user=JSON.parse(localStorage.getItem(KU))}catch(e){}
+ const sub=(p,n,cb)=>{const l={p,n,cb};L.push(l);setTimeout(()=>{if(L.includes(l))fire(l)},0);return()=>{const i=L.indexOf(l);if(i>=0)L.splice(i,1)}};
+ return {on:(p,cb)=>sub(p,0,cb),onLast:(p,n,cb)=>sub(p,n,cb),get:p=>{load();return Promise.resolve(at(p))},
+  set:(p,v)=>{load();put(p,v);commit([p]);return Promise.resolve()},
+  update:(p,o)=>{load();const ps=[];for(const k in o){put(p+'/'+k,o[k]);ps.push(p+'/'+k)}commit(ps);return Promise.resolve()},
+  remove:p=>{load();put(p,null);commit([p]);return Promise.resolve()},
+  tx:(p,fn)=>{load();const cur=at(p),nv=fn(cl(cur));if(nv===undefined)return Promise.resolve({ok:false,val:cur});put(p,nv);commit([p]);return Promise.resolve({ok:true,val:at(p)})},
+  key:()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),ts:()=>({'.sv':'timestamp'}),
+  onDisc:p=>({set:v=>{disc.push(()=>{load();put(p,v);commit([p])});return Promise.resolve()},update:o=>{disc.push(()=>{load();for(const k in o)put(p+'/'+k,o[k]);commit([p])});return Promise.resolve()},cancel:()=>Promise.resolve()}),
+  connected:cb=>{setTimeout(()=>cb(true),0);return()=>{}},
+  user:()=>user,onUser:cb=>{UC.push(cb);setTimeout(()=>cb(user),0);return()=>{}},
+  signIn:()=>{user={uid:'mock-teacher',email:'teacher@example.com'};localStorage.setItem(KU,JSON.stringify(user));UC.forEach(f=>f(user));return Promise.resolve()},
+  signOut:()=>{user=null;localStorage.removeItem(KU);UC.forEach(f=>f(null));return Promise.resolve()}}}
+
+/* ---------- shared helpers ---------- */
+const num=(v,max)=>Math.max(0,Math.min(max,Math.round(Number(v)||0)));
+const normPlots=v=>{const a=arr(v);return Array.from({length:NPLOT},(_,k)=>{const x=arr(a[k]);const c=Math.round(Number(x[0]));const cc=Number.isInteger(c)&&c>=0&&c<NC?c:-1;return {c:cc,g:cc<0?0:num(x[1],CROPS[cc].grow),w:Number(x[2])?1:0}})};
+const normPlayer=(fid,v)=>({fid,sid:fid,name:clean(v&&v.name)||'Farmer',score:num(v&&v.score,1e8),correct:num(v&&v.correct,1e6),answered:num(v&&v.answered,1e6),rounds:num(v&&v.rounds,1e5),h:nArr(v&&v.h,NC,1e7),hp:num(v&&v.hp,1e5),help:!!(v&&v.help),on:!!(v&&v.on),last:Number(v&&v.last)||0,since:Number(v&&v.since)||0,cans:num(v&&v.cans,MAXCANS),can:num(v&&v.can,CANSTEP)});
+const normPlayers=v=>{const o={};if(v&&typeof v==='object')Object.keys(v).forEach(k=>{if(/^[A-Za-z0-9]{3,24}$/.test(k)&&v[k])o[k]=normPlayer(k,v[k])});return o};
+const ranked=L=>L.slice().sort((a,b)=>b.score-a.score||b.correct-a.correct||a.name.localeCompare(b.name));
+const cheerTxt=v=>{const c=CHEERS[v]||CHEERS[0];return c[0]+' '+c[1]};
+const ago=t=>{if(!t)return 'never';const s=(Date.now()-t)/1000;if(s<90)return 'now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'};
+const liveOn=()=>CONN;
+const farmURL=code=>/^https?:/.test(location.protocol)?location.origin+location.pathname+'?farm='+code:'';
+function qrSvg(t){try{if(!t||typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
+const URLFARM=String(URLQ.get('farm')||URLQ.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+
+/* ---------- student side ---------- */
+const FP=()=>'farms/'+S.cf.code;
+let unsubs=[],classOn=false,syncT=null,HQ=Array(NC).fill(0),hqT=null,txBusy=false,seenMe=false,lastCheer=0,chatInit=false,cUnread=0,lastChatAt=0;
+const SEENG=new Set(Array.isArray(S.gseen)?S.gseen:[]),CSEEN=new Set();
+const mNow=()=>Math.max(1,Math.round(Object.keys(PLAYERS).length*.4));
+function stopClass(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];classOn=false;MET=LIVE=FARM=null;PLAYERS={};CHATV=[];CONN=false;seenMe=false;chatInit=false;cUnread=0;CSEEN.clear()}
+async function startClass(){if(!S.cf||classOn)return;classOn=true;
+ try{await fbInit()}catch(e){classOn=false;liveUpdate();return}
+ if(!S.cf){classOn=false;return}
+ const base=FP(),me=S.cf.fid;
+ unsubs.push(FB.connected(c=>{CONN=c;if(c&&S.cf){FB.update(base+'/players/'+me,{on:true,last:FB.ts()}).catch(()=>{});FB.onDisc(base+'/players/'+me).update({on:false,last:FB.ts()}).catch(()=>{})}liveUpdate()}));
+ unsubs.push(FB.on(base+'/meta',v=>{const prev=MET;
+  if(!v){if(prev||seenMe){toast('This class farm was closed by your teacher.');leaveFarm(true)}return}
+  MET={name:String(v.name||'Class farm').slice(0,40),pk:PACKS[v.pk]?Number(v.pk):0,chatOff:!!v.chatOff,chatAfter:!!v.chatAfter,giftsOff:!!v.giftsOff};
+  if(prev&&prev.giftsOff!==MET.giftsOff)toast(MET.giftsOff?'Your teacher turned gifts off.':'Your teacher turned gifts on.');
+  if(prev&&prev.pk!==MET.pk)toast(`New topic for your next round: ${PACKS[MET.pk].name}`);
+  if(S.cf&&S.cf.fname!==MET.name){S.cf.fname=MET.name;save()}
+  farmChanged(true);renderGift();renderChatS();if(S.view==='home'||S.view==='done')refreshHome()}));
+ unsubs.push(FB.on(base+'/live',v=>{LIVE=v&&typeof v==='object'?{on:!!v.on}:null;renderChatS()}));
+ unsubs.push(FB.on(base+'/farm',v=>{const F=normFarm(v);if(!F)return;const prev=FARM;FARM=F;
+  if(prev){const l0=levelOf(prev),l1=levelOf(F);if(l1>l0){toast(`Farm level ${l1}! ${unlocksAt(l1).join(' · ')}`,'lv');sfx('level')}else if(F.del>prev.del&&S.view==='game'){toast('Class order shipped!');sfx('ship')}}
+  farmChanged(true);if(S.view==='done')refreshHome()}));
+ unsubs.push(FB.on(base+'/players',v=>{PLAYERS=normPlayers(v);
+  if(PLAYERS[me]){if(!seenMe)reconcile(PLAYERS[me]);seenMe=true}else if(seenMe&&v!==undefined){toast('Your teacher removed your field.');leaveFarm(true);return}
+  liveUpdate();renderGift();if(S.view==='home')refreshHome()}));
+ unsubs.push(FB.onLast(base+'/chat',40,v=>onChatData(v)));
+ unsubs.push(FB.on(base+'/gifts/'+me,v=>onGiftsData(v)))}
+/* a round kept on this device may be older than the field online (played on another device meanwhile): take the newer one */
+function reconcile(P){const G=S.G;if(!G||G.mode!=='class'||G.phase==='done'||P.score<=G.coins)return;const d=P.score-G.coins;G.coins=P.score;G.coins0=(G.coins0||0)+d;G.h=P.h.slice();G.h0=P.h.slice();G.cans=P.cans;G.can=P.can;G.hp=P.hp;G.hp0=P.hp;G.base={correct:P.correct-G.correct,answered:P.answered-G.ans.length,rounds:P.rounds};
+ FB.get(FP()+'/plots/'+S.cf.fid).then(v=>{if(S.G===G){G.plots=normPlots(v);save();if(S.view==='game'&&$('#fgrid'))renderGame()}}).catch(()=>{});save()}
+function syncMe(now){if(!isClass()||!S.cf)return;clearTimeout(syncT);syncT=setTimeout(doSync,now?0:400)}
+function doSync(){const G=S.G;if(!G||G.mode!=='class'||!FB||!S.cf)return;const b=G.base||{},base=FP(),me=S.cf.fid;
+ FB.update(base+'/players/'+me,{name:S.cf.name,score:G.coins,correct:(b.correct||0)+G.correct,answered:(b.answered||0)+G.ans.length,rounds:b.rounds||0,h:G.h,hp:G.hp||0,help:!!G.help&&G.phase!=='done',cans:G.cans||0,can:G.can||0,on:true,last:FB.ts()}).catch(fbErr);
+ FB.set(base+'/plots/'+me,G.plots.map(p=>[p.c,p.g,p.w])).catch(fbErr)}
+function queueHarvest(c){HQ[c]++;clearTimeout(hqT);hqT=setTimeout(flushHarvest,700)}
+async function flushHarvest(){if(!FB||!S.cf)return;if(txBusy){clearTimeout(hqT);hqT=setTimeout(flushHarvest,500);return}
+ const send=HQ.slice();if(!send.some(x=>x))return;HQ=Array(NC).fill(0);txBusy=true;let ev=[];const mNew=mNow();
+ try{const r=await FB.tx(FP()+'/farm',cur=>{if(cur===null)return null;const F=normFarm(cur);if(!F)return;send.forEach((n,c)=>{F.tot[c]+=n});ev=deliverAll(F,mNew);return F});
+  if(!r.ok)throw new Error('transaction aborted');
+  ev.forEach(e=>{feedPush({k:'ship',txt:needTxt(e.need),del:e.del});if(e.lv)feedPush({k:'lvl',lv:e.lv})})}
+ catch(e){send.forEach((n,c)=>{HQ[c]+=n});clearTimeout(hqT);hqT=setTimeout(flushHarvest,3000);fbErr(e)}
+ txBusy=false}
+function feedPush(o){if(!FB||!S.cf)return;FB.set(FP()+'/feed/'+FB.key(),Object.assign({t:FB.ts()},o)).catch(()=>{})}
+async function joinFarm(code,name,fcode){await fbInit();const meta=await FB.get('farms/'+code+'/meta');if(!meta)throw new Error('nofarm');
+ if(fcode){const p=await FB.get('farms/'+code+'/players/'+fcode);if(!p)throw new Error('nofield');S.cf={code,fid:fcode,name:clean(p.name)||'Farmer',fname:String(meta.name||'')}}
+ else{let fid='';for(let k=0;k<6;k++){fid=rndCode(6);if(!(await FB.get('farms/'+code+'/players/'+fid)))break}
+  await FB.update('farms/'+code,{['players/'+fid]:{name,score:0,correct:0,answered:0,rounds:0,h:Array(NC).fill(0),hp:0,help:false,cans:0,can:0,on:true,since:FB.ts(),last:FB.ts()},['plots/'+fid]:blankPlots().map(p=>[p.c,p.g,p.w]),['feed/'+FB.key()]:{k:'join',name,t:FB.ts()}});
+  S.cf={code,fid,name,fname:String(meta.name||''),fresh:1}}
+ S.G=null;save()}
+async function startClassRound(){if(!S.cf)return;try{await fbInit()}catch(e){toast('The class farm can’t load here. Check your internet.');return}
+ startClass();const base=FP(),me=S.cf.fid;let rec,pl,meta;
+ try{[rec,pl,meta]=await Promise.all([FB.get(base+'/players/'+me),FB.get(base+'/plots/'+me),FB.get(base+'/meta')])}catch(e){toast('Can’t reach the class farm right now. Try again.');return}
+ if(!meta){toast('This class farm no longer exists.');leaveFarm(true);return}
+ if(!rec){toast('Your field was removed. Join the farm again.');leaveFarm(true);return}
+ const pk=PACKS[meta.pk]?Number(meta.pk):0,refs=packRefs(pk,S.seen),P=normPlayer(me,rec);
+ S.G={mode:'class',pk,refs,opt:refs.map(()=>shuffle([0,1,2,3])),i:0,phase:'farm',coins:P.score,coins0:P.score,correct:0,ans:[],plots:normPlots(pl),h:P.h.slice(),h0:P.h.slice(),tool:0,last:null,anim:null,cans:P.cans,can:P.can,hp:P.hp,hp0:P.hp,help:false,base:{correct:P.correct,answered:P.answered,rounds:P.rounds}};
+ S.view='game';save();render();syncMe(true)}
+function leaveFarm(forced){if(S.cf&&FB&&!forced)FB.update(FP()+'/players/'+S.cf.fid,{on:false,last:FB.ts()}).catch(()=>{});stopClass();closeGift();closeChat();S.cf=null;if(S.G&&S.G.mode==='class')S.G=null;S.view='home';save();render()}
+/* gifts: water a classmate's field, send a cheer, ask for help */
+const giftsOn=()=>!!(MET&&!MET.giftsOff);
+function sendGift(to,k,v){const G=S.G;if(!G||G.mode!=='class'||G.phase==='done'||!FB)return;
+ if(!giftsOn()){toast('Your teacher has turned gifts off.');return}
+ const T=PLAYERS[to];if(!T||to===S.cf.fid)return;
+ if(k==='water'){if(!(G.cans>0)){const l=CANSTEP-(G.can||0);toast(`Your watering can is empty: ${l} more right answer${l>1?'s':''}.`);sfx('nope');return}G.cans--}
+ else{const now=Date.now();if(now-lastCheer<5000){toast('Wait a few seconds before the next cheer.');sfx('nope');return}lastCheer=now}
+ const vv=k==='cheer'?num(v,CHEERS.length-1):0,me=S.cf.fid,t=FB.ts();
+ sfx(k==='water'?'plant':'click');
+ FB.update(FP(),{['gifts/'+to+'/'+FB.key()]:{from:me,fname:S.cf.name,k,v:vv,t},['feed/'+FB.key()]:{k:'gift',from:me,fname:S.cf.name,to,tname:T.name,gk:k,v:vv,t}}).then(()=>{
+  if(k==='water'){G.hp=(G.hp||0)+1;G.coins+=HELPBONUS;toast(`You watered ${T.name}’s field! +${HELPBONUS} coins`)}else toast(`Sent to ${T.name}: ${cheerTxt(vv)}`);save();syncMe();farmChanged();renderGift()
+ }).catch(e=>{if(k==='water')G.cans=Math.min(MAXCANS,(G.cans||0)+1);fbErr(e);toast('The gift didn’t get through.');farmChanged();renderGift()});
+ save();farmChanged();renderGift()}
+function onGiftsData(v){if(!v||typeof v!=='object'||!S.cf)return;Object.keys(v).sort().forEach(id=>{const g=v[id];const path=FP()+'/gifts/'+S.cf.fid+'/'+id;
+ if(SEENG.has(id)){FB.remove(path).catch(()=>{});return}SEENG.add(id);S.gseen=[...SEENG].slice(-80);save();applyGift(g||{});FB.remove(path).catch(()=>{})})}
+function applyGift(g){const who=clean(g.fname)||'A classmate',G=S.G;
+ if(g.k==='cheer'){toast(`${who}: ${cheerTxt(g.v)}`);sfx('join');return}
+ if(g.k!=='water')return;
+ const grow=plots=>{const grown=[];plots.forEach((p,j)=>{p.w=0;if(p.c>=0&&p.g<CROPS[p.c].grow){p.g++;grown.push(j)}});return grown};
+ if(G&&G.mode==='class'&&G.phase!=='done'){const grown=grow(G.plots);G.help=false;
+  if($('#fgrid')){G.plots.forEach((p,j)=>updPlot(j,grown.includes(j)?'grow':''));if(wide()||G.phase==='farm')fban(`${who} watered your field!`,'good')}
+  toast(`💧 ${who} watered your field!${grown.length?` ${grown.length} crop${grown.length>1?'s':''} grew.`:''}`);sfx('grow');save();farmChanged();syncMe()}
+ else{const base=FP(),me=S.cf.fid;FB.get(base+'/plots/'+me).then(pv=>{const pl=normPlots(pv),n=grow(pl).length;FB.set(base+'/plots/'+me,pl.map(p=>[p.c,p.g,p.w])).catch(()=>{});FB.update(base+'/players/'+me,{help:false}).catch(()=>{});toast(`💧 ${who} watered your field!${n?` ${n} crop${n>1?'s':''} grew.`:''}`);sfx('grow')}).catch(()=>{})}}
+function setHelp(on){const G=S.G;if(!G||G.mode!=='class')return;G.help=on;save();syncMe(true);if(on)feedPush({k:'help',name:S.cf.name})}
+/* class chat */
+const cleanMsg=t=>String(t||'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,120);
+const chatAllowed=()=>!!(MET&&!MET.chatOff&&(MET.chatAfter||(LIVE&&LIVE.on)));
+const chatWhy=()=>!MET?'Connecting to the class farm…':MET.chatOff?'Your teacher has closed the chat.':'The chat opens when your teacher’s board is open.';
+function onChatData(v){const L=v&&typeof v==='object'?Object.keys(v).sort().map(id=>({id,fid:String(v[id]&&v[id].fid||''),name:clean(v[id]&&v[id].name)||'?',text:cleanMsg(v[id]&&v[id].text)})).filter(m=>m.text):[];
+ CHATV=L;const open=!$('#csheet').hidden;let fresh=0;
+ L.forEach(m=>{if(CSEEN.has(m.id))return;CSEEN.add(m.id);if(!chatInit||(S.cf&&m.fid===S.cf.fid))return;fresh++;if(m.fid==='teacher'&&!open)toast(`Teacher: ${m.text}`)});
+ chatInit=true;if(fresh&&!open){cUnread+=fresh;sfx('join')}renderChatS();updChatBadge()}
+function sendChat(text){const t=cleanMsg(text);if(!t||!S.cf||!FB)return false;
+ if(!chatAllowed()){toast(chatWhy());return false}
+ const now=Date.now();if(now-lastChatAt<3000){toast('Wait a moment before your next message.');return false}lastChatAt=now;
+ FB.set(FP()+'/chat/'+FB.key(),{fid:S.cf.fid,name:S.cf.name,text:t,t:FB.ts()}).catch(e=>{fbErr(e);toast('Your message wasn’t sent.')});
+ renderChatS(true);return true}
+
+/* ---------- teacher: sign-in, farm list, board ---------- */
+let TUSER=undefined,TFARMS=null,authOn=false,BRD=null,PLOTS={};
+let PL=new Map(),FEED=[],feedSeq=0,feedShown=0,blipAt=0,lastCoins=new Map(),BCHAT=[];
+async function teacherAuth(){if(authOn)return;authOn=true;try{await fbInit()}catch(e){authOn=false;render();return}
+ FB.onUser(u=>{TUSER=u||null;TFARMS=null;if(u)loadTFarms();if(S.view==='teacher'||S.view==='host')render()})}
+async function loadTFarms(){if(!TUSER)return;try{const v=await FB.get('teachers/'+TUSER.uid+'/farms');TFARMS=Object.keys(v||{}).map(code=>({code,name:String(v[code].name||code),t:Number(v[code].t)||0})).sort((a,b)=>b.t-a.t)}catch(e){fbErr(e);TFARMS=[]}if(S.view==='teacher')render()}
+async function createFarm(name,pk){if(!TUSER)throw new Error('signin');
+ for(let k=0;k<8;k++){const code=rndCode(4);if(await FB.get('farms/'+code+'/meta'))continue;
+  try{await FB.set('farms/'+code+'/meta',{owner:TUSER.uid,name,pk,chatOff:false,chatAfter:false,giftsOff:false,created:FB.ts()})}catch(e){continue}
+  await FB.set('farms/'+code+'/farm',newFarm(code,'class'));await FB.set('teachers/'+TUSER.uid+'/farms/'+code,{name,t:FB.ts()});return code}
+ throw new Error('nocode')}
+function bpath(){return 'farms/'+BRD.code}
+function stopBoard(){if(!BRD)return;BRD.unsubs.forEach(f=>{try{f()}catch(e){}});if(FB&&BRD.mine)FB.set(bpath()+'/live',{on:false,t:FB.ts()}).catch(()=>{});BRD=null;MET=FARM=null;PL=new Map();PLOTS={};BCHAT=[];FEED=[];if(S.cf)startClass()}
+function startBoard(code){stopBoard();if(!TUSER)return;if(classOn)stopClass();BRD={code,unsubs:[],seen:new Set(),init:false,mine:false};const base='farms/'+code;PL=new Map();PLOTS={};FEED=[];lastCoins=new Map();
+ BRD.unsubs.push(FB.connected(c=>{CONN=c;if(c&&BRD&&BRD.mine){FB.set(base+'/live',{on:true,t:FB.ts()}).catch(fbErr);FB.onDisc(base+'/live').set({on:false,t:FB.ts()}).catch(()=>{})}if(S.view==='host')hostRender(false)}));
+ BRD.unsubs.push(FB.on(base+'/meta',v=>{if(!BRD)return;if(!v){MET=null;toast('This class farm doesn’t exist any more.');S.view='teacher';S.board=null;stopBoard();render();return}
+  const was=BRD.mine;BRD.mine=v.owner===TUSER.uid;MET={name:String(v.name||'Class farm'),pk:PACKS[v.pk]?Number(v.pk):0,chatOff:!!v.chatOff,chatAfter:!!v.chatAfter,giftsOff:!!v.giftsOff};
+  if(BRD.mine&&!was&&CONN){FB.set(base+'/live',{on:true,t:FB.ts()}).catch(fbErr);FB.onDisc(base+'/live').set({on:false,t:FB.ts()}).catch(()=>{})}
+  boardMeta()}));
+ BRD.unsubs.push(FB.on(base+'/farm',v=>{const F=normFarm(v);if(F){FARM=F;if(S.view==='host')hostRender(false)}}));
+ BRD.unsubs.push(FB.on(base+'/players',v=>onBoardPlayers(normPlayers(v))));
+ BRD.unsubs.push(FB.on(base+'/plots',v=>{PLOTS={};if(v&&typeof v==='object')Object.keys(v).forEach(k=>{PLOTS[k]=normPlots(v[k])});PL.forEach((p,k)=>{p.p=PLOTS[k]||normPlots(null);p.sig=sigOf(p)});if(S.view==='host')hostField(false)}));
+ BRD.unsubs.push(FB.onLast(base+'/chat',80,v=>{BCHAT=v&&typeof v==='object'?Object.keys(v).sort().map(id=>({id,sid:String(v[id].fid||''),name:clean(v[id].name)||'?',text:cleanMsg(v[id].text)})).filter(m=>m.text):[];renderHostChat(true)}));
+ BRD.unsubs.push(FB.onLast(base+'/feed',40,v=>onBoardFeed(v)))}
+function onBoardPlayers(P){if(!BRD)return;const fresh=PL.size===0&&!BRD.pinit;BRD.pinit=true;const next=new Map(),order=Object.values(P).sort((a,b)=>(a.since||0)-(b.since||0)||a.name.localeCompare(b.name));
+ order.forEach(n=>{const prev=PL.get(n.fid);n.p=PLOTS[n.fid]||normPlots(null);n.done=false;n.n=n.answered;n.sig=sigOf(n);
+  if(prev&&!fresh){const got=CROPS.map((c,i)=>[i,n.h[i]-prev.h[i]]).filter(x=>x[1]>0);if(got.length){addFeed(`${n.name} harvested ${got.map(([i,k])=>k+' '+(k>1?CROPS[i].pl:CROPS[i].name.toLowerCase())).join(', ')}`,'harv');setTimeout(()=>fieldPop(n.fid,got[0][0],got.reduce((a,x)=>a+x[1],0)),300)}}
+  next.set(n.fid,n)});
+ const layout=next.size!==PL.size||[...next.keys()].some((k,i)=>[...PL.keys()][i]!==k);PL=next;if(S.view==='host'){hostRender(layout);renderFeed()}}
+function feedTxt(e){const n=s=>clean(s)||'Someone';switch(e.k){case 'join':return [`${n(e.name)} claimed a field`,'join'];case 'ship':return [`Order shipped: ${String(e.txt||'').slice(0,80)}`,'ship'];case 'lvl':return [`Farm level ${num(e.lv,999)}!${unlocksAt(num(e.lv,999)).length?' New: '+unlocksAt(num(e.lv,999)).join(', '):''}`,'lvl'];
+ case 'gift':return [e.gk==='water'?`💧 ${n(e.fname)} watered ${n(e.tname)}’s field`:`${n(e.fname)} → ${n(e.tname)}: ${cheerTxt(e.v)}`,'gift'];case 'help':return [`🙋 ${n(e.name)} is asking for help`,'gift'];case 'done':return [`${n(e.name)} finished a round · ${num(e.c,99)}/${num(e.n,99)} correct`,'done'];default:return null}}
+function onBoardFeed(v){if(!BRD)return;const keys=v&&typeof v==='object'?Object.keys(v).sort():[];const first=!BRD.init;BRD.init=true;
+ keys.forEach(id=>{if(BRD.seen.has(id))return;BRD.seen.add(id);const e=v[id]||{},ft=feedTxt(e);if(!ft)return;
+  FEED.push({id:++feedSeq,txt:ft[0],kind:ft[1],t:Number(e.t)||Date.now()});
+  if(first||S.view!=='host')return;
+  if(e.k==='ship')celebrate({k:'ship',t:'ORDER SHIPPED!',s:String(e.txt||'')});
+  else if(e.k==='lvl'){const lv=num(e.lv,999),u=unlocksAt(lv);celebrate({k:'lvl',t:`FARM LEVEL ${lv}!`,s:u.length?'New: '+u.join(' · '):'Keep the orders coming!'})}
+  else if(e.k==='gift'){sfx(e.gk==='water'?'plant':'join');giftFly(String(e.from||''),String(e.to||''),{k:e.gk,v:num(e.v,CHEERS.length-1)})}
+  else if(e.k==='join')sfx('join')});
+ FEED.sort((a,b)=>b.t-a.t);FEED=FEED.slice(0,40);if(S.view==='host')renderFeed()}
+function addFeed(txt,kind){FEED.unshift({id:++feedSeq,txt,kind,t:Date.now()});FEED=FEED.slice(0,40);
+ if(S.view==='host'&&kind==='harv'){const now=Date.now();if(now-blipAt>450){blipAt=now;sfx('coin')}}}
+function boardSet(o){if(!BRD||!BRD.mine){toast('Only the teacher who made this farm can change it.');return}FB.update(bpath()+'/meta',o).catch(fbErr)}
+function hostInfo(){return FARM?farmInfo(FARM,MET?MET.pk:0):null}
+function resultsText(){const L=ranked([...PL.values()]);return ['Rank\tName\tFarmer code\tCoins\tCorrect\tAnswered\tAccuracy %\tRounds\tCrops harvested\tFields watered\tLast played',...L.map((p,i)=>[i+1,p.name,p.fid,p.score,p.correct,p.answered,p.answered?Math.round(p.correct/p.answered*100):'',p.rounds,totalH(p.h),p.hp,p.last?new Date(p.last).toLocaleString():''].join('\t'))].join('\n')}
+
+/* ---------- views ---------- */
+const togglesHTML=()=>`<button class="tgl${musicOn()?' on':''}" data-act="music" aria-pressed="${musicOn()}" aria-label="Music"><svg viewBox="0 0 100 100">${U('note')}</svg></button><button class="tgl${S.sfx?' on':''}" data-act="sfx" aria-pressed="${S.sfx}" aria-label="Sound effects"><svg viewBox="0 0 100 100">${U('spkr')}</svg></button>`;
+function syncToggles(){document.querySelectorAll('[data-act=music]').forEach(b=>{b.classList.toggle('on',musicOn());b.setAttribute('aria-pressed',String(musicOn()))});document.querySelectorAll('[data-act=sfx]').forEach(b=>{b.classList.toggle('on',S.sfx);b.setAttribute('aria-pressed',String(S.sfx))})}
+let jmode='new',joining=false;
+function myRank(){if(!S.cf)return null;const L=ranked(Object.values(PLAYERS)),i=L.findIndex(p=>p.fid===S.cf.fid);return i<0?null:{i:i+1,n:L.length}}
+function cfStat(){if(!S.cf)return '';if(!MET||!FARM)return CONN?'Loading the class farm…':'Connecting to the class farm…';const r=myRank();return `Farm level ${levelOf(FARM)} · Topic: ${PACKS[MET.pk].name}${r?` · You are ${ordinal(r.i)} of ${r.n}`:''}`}
+function refreshHome(){const s=$('#cfstat');if(s)s.textContent=cfStat();const d=$('#drank');if(d)d.textContent=doneRank()}
+const topicChips=()=>`<div class="tlist" role="radiogroup" aria-label="Topic">${PACKS.map((p,i)=>`<button class="tchip" type="button" role="radio" aria-checked="${S.pk===i}" data-act="pk" data-v="${i}">${esc(p.name)}<small>${i===0?'5 from each topic · ':''}${p.n} questions</small></button>`).join('')}</div>`;
+function homeHTML(){const G=S.G,solo=G&&G.mode==='solo'&&G.phase!=='done',cg=G&&G.mode==='class'&&G.phase!=='done';
+ const classCard=S.cf?`<section class="card cfcard"><h2>My class farm</h2><p class="cd"><b>${esc(S.cf.fname||'Class farm')}</b> · ${esc(S.cf.name)}</p><p class="cfstat" id="cfstat">${esc(cfStat())}</p><div class="stackb">${cg?`<button class="btn wide" data-act="resume">Continue · Q ${Math.min(G.i+1,G.refs.length)}/${G.refs.length}</button>`:`<button class="btn wide" data-act="cround">Play a round ▶</button>`}</div><p class="fcode">Your farmer code: <b>${esc(S.cf.fid)}</b><small>Use it with the farm code <b>${esc(S.cf.code)}</b> to play on another phone or computer.</small></p><button class="lnk" data-act="cleave">Leave this farm on this device</button></section>`
+ :`<section class="card"><h2>Join the class farm</h2><p class="cd">${jmode==='new'?'Type the farm code from your teacher and your name. You only do this once: your field is saved.':'Type the farm code and your farmer code to continue your field on this device.'}</p><form id="joinf" autocomplete="off"><label class="field">Farm code<input id="rcode" maxlength="4" placeholder="ABCD" value="${esc(URLFARM)}" autocapitalize="characters" spellcheck="false" required></label>${jmode==='new'?`<label class="field">Your name<input id="rname" maxlength="16" placeholder="e.g. Elif" value="${esc(S.lastName||'')}" required></label>`:`<label class="field">Farmer code<input id="rfid" maxlength="6" placeholder="K7Q2AB" autocapitalize="characters" spellcheck="false" required></label>`}<p class="err" id="jerr">${esc(joinErr)}</p><button class="btn wide" type="submit"${joining?' disabled':''}>${joining?'Joining…':'Join ▶'}</button></form><button class="lnk" data-act="jmode">${jmode==='new'?'I already have a field (farmer code)':'I’m new: make my field'}</button></section>`;
+ return `<main class="home"><div class="title"><h1 class="logo">GRAMMAR <span class="g2">FARM</span></h1><div class="sub out">Grow the class farm with grammar</div></div>
+ <p class="lede">Right answers make your crops grow. Harvest them to fill the class orders, level up the farm and unlock new seeds and buildings.</p>
+ <div class="menu">${classCard}
+ <section class="card"><h2>Play solo</h2><p class="cd">Your own little farm, just on this device. Topic:</p>${topicChips()}<div class="stackb" style="margin-top:14px">${solo?`<button class="btn wide" data-act="resume">Continue · Q ${Math.min(G.i+1,G.refs.length)}/${G.refs.length}</button><button class="btn alt wide" data-act="solo">New solo farm</button>`:`<button class="btn wide" data-act="solo">Play solo ▶</button>`}</div></section>
+ <section class="card"><h2>Teacher</h2><p class="cd">Make a class farm, put it on the board and moderate it. The farm stays open when you close the board, so students can play from home too.</p><button class="btn gold wide" data-act="teacher">My class farms</button></section>
+ </div>
+ <div class="rules"><span>${COIN} Right answer: +${RIGHT} and your crops grow</span><span><svg viewBox="0 0 100 100">${U('weed')}</svg> Wrong answer: a weed pops up</span><span>${COIN} ×2 coins for crops the orders need</span></div></main>`}
+function teacherHTML(){let body;
+ if(!fbReady())body=`<section class="card"><h2>The class farm isn’t connected yet</h2><p class="cd">The online class farm needs a Firebase database. Until it is connected, students can still play solo.</p></section>`;
+ else if(!authOn||TUSER===undefined)body=`<section class="card"><p class="cd">Loading…</p></section>`;
+ else if(!TUSER)body=`<section class="card"><h2>Sign in</h2><p class="cd">Sign in with your Google account to make and moderate class farms. Students don’t need an account.</p><button class="btn gold wide" data-act="tsignin">Sign in with Google</button></section>`;
+ else body=`<section class="card"><h2>My class farms</h2>${TFARMS===null?'<p class="cd">Loading…</p>':TFARMS.length?`<ul class="tfl">${TFARMS.map(f=>`<li><span class="tfn"><b>${esc(f.name)}</b><small>Farm code ${esc(f.code)}</small></span><button class="btn sm" data-act="topen" data-v="${esc(f.code)}">Open the board ▶</button></li>`).join('')}</ul>`:'<p class="cd">No class farms yet. Make your first one below.</p>'}<p class="tnote">Signed in as ${esc(TUSER.email||'teacher')} · <button class="lnk" data-act="tsignout">Sign out</button></p></section>
+ <section class="card"><h2>New class farm</h2><form id="tnew" autocomplete="off"><label class="field">Class name<input id="tname" maxlength="40" placeholder="e.g. Prep C-12" required></label><p class="cd" style="margin:6px 0 8px">First topic (you can change it on the board any time):</p>${topicChips()}<p class="err" id="terr"></p><button class="btn gold wide" type="submit">Create the class farm</button></form></section>`;
+ return `<main class="home thome"><div class="title"><h1 class="logo">GRAMMAR <span class="g2">FARM</span></h1><div class="sub out">Teacher</div></div><div class="tcol">${body}<button class="btn alt" data-act="home">◀ Back</button></div></main>`}
+const gameShell=()=>`<div class="play"><header class="pbar" id="pbar"></header><div class="strip" id="strip" hidden></div><div class="stage"><section class="qp" id="qp" aria-live="polite"></section><div class="farmwrap" id="fw"><div class="needs" id="needs"></div><div class="fieldbox"><div class="fgrid" id="fgrid" role="group" aria-label="My field">${S.G.plots.map((p,j)=>`<button class="plot" type="button" data-p="${j}"></button>`).join('')}</div></div><div class="seeds" id="seeds" role="radiogroup" aria-label="Seeds"></div><div class="fbanner" id="fban"></div></div><aside class="side" id="side"></aside></div><nav class="ctrls">${isClass()?`<button class="btn alt chatb" type="button" data-act="copen" aria-label="Class chat">💬<span class="badge cbadge" hidden></span></button><button class="btn gold gift" type="button" data-act="gopen" id="giftb" aria-label="Send something to a classmate"></button>`:''}<button class="btn" type="button" data-act="next" id="nextb">Next question ▶</button></nav></div>`;
+const barHTML=()=>{const G=S.G,N=NQ();return `<span class="who">${esc(isClass()?S.cf.name:'Solo farm')}</span><span class="qn">Q ${Math.min(G.i+1,N)}/${N}</span><span class="sc" id="coins">${COIN}<b>${G.coins}</b></span>${togglesHTML()}<button class="x" data-act="quit" aria-label="Back to the menu">✕</button>`};
+function stripHTML(){if(!isClass())return '';const on=liveOn(),r=myRank();
+ const t=!on?'Connecting to the class farm… your field is saved on this phone meanwhile.':(FARM?`Farm level ${levelOf(FARM)}`:'Class farm')+(r?` · #${r.i} of ${r.n}`:'');
+ return `<span class="live${on?' on':''}">${on?'LIVE':'OFFLINE'}</span><span class="stx">${esc(t)}</span><span class="rcd">${esc(S.cf.fname||S.cf.code)}</span>`}
+function needsHTML(){const pl=isClass(),f=info();
+ if(!f)return `<span class="nl">Class farm</span><span class="nm">Connecting… you can plant already.</span>`;
+ const m=neededMap();if(!m.size)return `<span class="nl">${pl?'Class orders':'Orders'}</span><span class="nm">Shipping now. Plant anything!</span>`;
+ return `<span class="nl">${pl?'Class needs':'Orders need'}</span><span class="nit">${[...m.entries()].map(([c,n])=>`<span class="ni" title="${esc(CROPS[c].name)}">${icon(c,'')}${n}</span>`).join('')}</span><span class="x2">×2 coins</span>`}
+function seedsHTML(){const G=S.G,m=neededMap();return CROPS.map((c,i)=>{const ok=unlocked(i),sel=ok&&G.tool===i;return `<button class="seed${sel?' sel':''}${ok?'':' lock'}" type="button" role="radio" aria-checked="${sel}" data-act="seed" data-v="${i}" aria-label="${esc(c.name)}: ${ok?`grows in ${c.grow} right answer${c.grow>1?'s':''}, ${c.coins} coins`:`unlocks at farm level ${c.lv}`}">${ok&&m.has(i)?'<span class="x2">×2</span>':''}${icon(i,'si')}${ok?`<span class="sv">${COIN}${c.coins}</span><span class="sg">${'<i></i>'.repeat(c.grow)}</span>`:`<svg class="lk" viewBox="0 0 100 100">${U('lock')}</svg><span class="sv">Lv ${c.lv}</span>`}</button>`}).join('')}
+function plotLabel(p,j){const n=`Plot ${j+1}: `;if(p.w)return n+'a weed. Tap to pull it.';if(p.c<0)return n+'empty. Tap to plant the selected seed.';const c=CROPS[p.c],l=c.grow-p.g;if(l<=0)return n+c.name+', ready. Tap to harvest.';return n+`${c.name}, growing: ${l} more right answer${l>1?'s':''}.`}
+function plotTag(p){if(p.w)return '<span class="tag wdt">Pull!</span>';if(p.c<0)return '';const l=CROPS[p.c].grow-p.g;return l<=0?'<span class="tag rd">Ready!</span>':`<span class="tag">${l} to go</span>`}
+function updPlot(j,cls){const b=document.querySelector(`.plot[data-p="${j}"]`);if(!b||!S.G)return;const p=S.G.plots[j];b.className='plot'+(stageOf(p)===3&&!p.w?' ready':'')+(cls?' '+cls:'');b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${plotInner(p)}</svg>${plotTag(p)}`;b.setAttribute('aria-label',plotLabel(p,j));if(cls){clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove(cls),900)}}
+function fxAt(j,html){const fw=$('#fw'),b=document.querySelector(`.plot[data-p="${j}"]`);if(!fw||!b)return;const r=b.getBoundingClientRect(),q=fw.getBoundingClientRect();const d=document.createElement('div');d.className='fx';d.innerHTML=html;d.style.left=(r.left-q.left+r.width/2)+'px';d.style.top=(r.top-q.top+r.height*.3)+'px';fw.appendChild(d);setTimeout(()=>d.remove(),1150)}
+function fban(t,k){const b=$('#fban');if(!b)return;b.textContent=t;b.className='fbanner show '+k;clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2300)}
+const DROP=`<svg viewBox="0 0 100 100" aria-hidden="true">${U('drop')}</svg>`;
+const giftBtnHTML=()=>`${DROP}<span>${S.G.cans||0}</span><small>Send</small>`;
+function farmChanged(fromInfo){if(!fromInfo)syncMe();if(S.view!=='game'||!S.G||!$('#fgrid'))return;const gb=$('#giftb');if(gb)gb.innerHTML=giftBtnHTML();const c=$('#coins');if(c)c.innerHTML=`${COIN}<b>${S.G.coins}</b>`;$('#needs').innerHTML=needsHTML();$('#seeds').innerHTML=seedsHTML();$('#side').innerHTML=sideHTML();const st=$('#strip');if(st&&isClass())st.innerHTML=stripHTML();save()}
+function qpHTML(){const G=S.G,N=NQ(),ph=G.phase;
+ if(ph==='farm'){const first=G.ans.length===0,end=G.i>=N;
+  return `<div class="card fcard"><h2>${first?(isClass()?'Your field is ready':'Plant your first seeds'):end?'Last harvest!':'Farm time'}</h2>${first?`<p>Pick a seed under the field, then tap or swipe across the empty plots to plant.${isClass()?` This round: <b>${esc(PACKS[G.pk].name)}</b>, ${N} questions.`:''}</p><ul><li>Right answer: +${RIGHT} coins and every crop grows one step.</li><li>Wrong answer: a weed pops up. Pull it so the plot can grow again.</li><li>Tap or swipe ready crops to harvest them. Crops the orders need pay ×2.</li></ul>`:end?`<p>All ${N} questions answered. Harvest your ready crops, then see your results.</p>`:`<p>Harvest ready crops and plant new seeds, then answer the next question.</p>`}<button class="btn wide" data-act="next">${first?'Start questions ▶':end?'See results ▶':'Next question ▶'}</button></div>`}
+ const ref=G.refs[G.i],q=QQ(ref),ord=G.opt[G.i],L=G.last;
+ const dots=G.refs.map((x,j)=>{const a=G.ans[j];return `<i class="${a?(a.ok?'ok':'no'):j===G.i?'cur':''}"></i>`}).join('');
+ const opts=ord.map((oi,k)=>{let c='';if(ph!=='question'){c=oi===0?' ok':L&&L.k===k?' no':' dim'}return `<button class="opt${c}" type="button" data-act="ans" data-v="${k}"${ph!=='question'?' disabled':''}><b>${'ABCD'[k]}</b><span>${esc(q.o[oi])}</span></button>`}).join('');
+ let tail='';
+ if(ph==='feedback'&&L){let sm=L.ok?(L.empty?'Plant seeds so your next right answer makes them grow.':L.grown?`${L.grown} crop${L.grown>1?'s':''} grew.`:'Nothing was growing this time.'):(L.weed>=0?'A weed popped up in your field.':'No rain today.');if(L.can)sm+=' Your watering can is full: water a classmate’s field!';
+  tail=`<div class="res ${L.ok?'good':'bad'}">${L.ok?`Correct! +${RIGHT} coins`:'Not quite'}<small>${sm}</small></div>`
+  +(q.q.includes('___')?`<p class="full">${esc(q.q).replace('___','<mark>'+esc(q.o[0])+'</mark>')}</p>`:`<p class="full">Answer: <mark>${esc(q.o[0])}</mark></p>`)
+  +`<p class="ex">${esc(q.e)}</p>`
+  +`<button class="btn wide" data-act="cont">${wide()?(G.i+1>=N?'Last harvest ▶':'Next question ▶'):'To my farm ▶'}</button>`}
+ return `<div class="card qcard${ph==='feedback'&&L&&!L.ok?' shake':''}"><div class="qhead"><span class="qlab">Question ${G.i+1}</span><span class="qtop">${esc(TOPICS[ref[0]].name)}</span><span class="dots" aria-hidden="true">${dots}</span></div><p class="qt">${esc(q.q).replace('___','<span class="blank"></span>')}</p><div class="opts">${opts}</div>${tail}</div>`}
+function ordersHTML(f,host){if(!f)return '<p class="cd">Connecting to the class farm…</p>';
+ return `<div class="ords">${f.ord.map((o,s)=>{const need=o.reduce((a,x)=>a+x[1],0),have=o.reduce((a,x)=>a+x[2],0),id=f.oid?f.oid[s]:s;return `<div class="ord${host&&newOrders.has(id)?' newo':''}"><div class="oh"><span>Order ${id+1}</span><span>${have>=need?'Shipping…':`${have}/${need}`}</span></div><div class="oi">${o.map(([c,n,h])=>`<span class="oitem${h>=n?' got':''}" title="${esc(CROPS[c].name)}">${icon(c,'')}${h}/${n}</span>`).join('')}</div><div class="pbarw"><i style="width:${Math.round(have/Math.max(1,need)*100)}%"></i></div></div>`}).join('')}</div>`}
+function miniHTML(){const L=ranked(Object.values(PLAYERS));if(!L.length)return `<li class="emp">${liveOn()?'Loading…':'Connecting…'}</li>`;const me=L.findIndex(p=>p.fid===S.cf.fid),idx=L.slice(0,8).map((p,i)=>i);if(me>=8)idx.push(me);
+ return idx.map(i=>{const p=L[i];return `<li class="${p.fid===S.cf.fid?'me':''}"><span class="r">${i+1}</span><span class="n">${esc(p.name)}</span><span class="s">${coinTxt(p.score)}</span></li>`}).join('')}
+function sideHTML(){const G=S.G,pl=isClass(),f=info();
+ const ord=`<div class="card"><h3>${pl?'Class orders':'Orders'}<span class="lvchip">Farm Lv ${f?f.lv:1}</span></h3>${ordersHTML(f,false)}</div>`;
+ const stats=`<div class="card"><h3>${pl?'This round':'My farm'}</h3><div class="ms"><div><b>${G.correct}</b><span>correct</span></div><div><b>${totalH(G.h)-(pl?totalH(G.h0):0)}</b><span>crops</span></div><div><b>${G.coins-(pl?G.coins0||0:0)}</b><span>coins</span></div></div></div>`;
+ if(pl)return ord+`<div class="card"><h3>Top farmers <span class="live${liveOn()?' on':''}" id="slive">${liveOn()?'LIVE':'OFFLINE'}</span></h3><ol class="mini" id="mini">${miniHTML()}</ol><div class="sbtns"><button class="btn alt sm" data-act="copen">💬 Chat<span class="badge cbadge"${cUnread?'':' hidden'}>${cUnread||''}</span></button><button class="btn gold sm" data-act="gopen">${DROP} Send · ${G.cans||0}</button></div></div>`+stats;
+ return ord+stats+`<div class="card"><h3>How to play</h3><ul class="keys"><li>1–4 or A–D: answer · Enter: go on</li><li>Tap or swipe across plots to plant or harvest</li><li>Pull weeds so the plot can grow</li><li>Every shipped order: +${SHIPBONUS} coins and farm points</li></ul></div>`}
+function runAnim(){const G=S.G;if(!G||!G.anim)return;if(!(wide()||G.phase==='farm'))return;const a=G.anim;G.anim=null;
+ if(a.grow){a.grow.forEach((j,k)=>setTimeout(()=>updPlot(j,'grow'),k*90));if(a.grow.length){setTimeout(()=>sfx('grow'),150);fban(`${a.grow.length} crop${a.grow.length>1?'s':''} grew!`,'good')}else if(G.plots.every(p=>p.c<0))fban('Plant seeds so they can grow!','tip')}
+ if(typeof a.weed==='number'&&a.weed>=0){updPlot(a.weed,'weedpop');fban('A weed popped up! Tap it to pull it.','bad')}
+ save()}
+function renderGame(){const G=S.G;if(!G||!$('#fgrid'))return;document.body.className='v-game ph-'+G.phase;
+ $('#pbar').innerHTML=barHTML();const st=$('#strip');st.hidden=!isClass();st.innerHTML=stripHTML();
+ $('#qp').innerHTML=qpHTML();$('#side').innerHTML=sideHTML();$('#needs').innerHTML=needsHTML();$('#seeds').innerHTML=seedsHTML();
+ G.plots.forEach((p,j)=>updPlot(j,''));
+ const gb=$('#giftb');if(gb)gb.innerHTML=giftBtnHTML();updChatBadge();
+ const nb=$('#nextb');if(nb)nb.textContent=G.ans.length===0?'Start questions ▶':G.i>=NQ()?'See results ▶':'Next question ▶';
+ if(G.phase==='farm'&&G.ans.length===0&&G.plots.every(p=>p.c<0))setTimeout(()=>fban('Pick a seed, then tap the plots to plant','tip'),300);
+ runAnim()}
+function doneRank(){if(!isClass())return '';const r=myRank();return r?`You are ${ordinal(r.i)} of ${r.n} farmers`:(liveOn()?'Saving…':'Your coins are saved and will reach the class farm when you are back online.')}
+function doneHTML(){const G=S.G,N=NQ(),acc=G.correct/N,stars=acc>=.9?3:acc>=.7?2:1,miss=G.ans.filter(a=>!a.ok),pl=G.mode==='class';
+ const gain=G.coins-(pl?G.coins0||0:0);
+ return `<main class="done"><div class="card dcard"><div class="stars">${[0,1,2].map(i=>`<svg viewBox="0 0 100 100" class="${i<stars?'on':''}">${U('star')}</svg>`).join('')}</div><h1 class="dtitle">${G.correct===N?'Perfect harvest!':'Harvest complete!'}</h1><div class="big">${COIN}${pl?'+':''}${gain}<small>${pl?`coins this round · ${G.coins} in total`:'coins'}</small></div>
+ <div class="stats"><div><b>${G.correct}/${N}</b><span>correct</span></div><div><b>${totalH(G.h)-(pl?totalH(G.h0):0)}</b><span>crops harvested</span></div>${pl?`<div><b>${(G.hp||0)-(G.hp0||0)}</b><span>fields watered</span></div>`:`<div><b>${curLv()}</b><span>farm level</span></div>`}</div>
+ ${pl?`<p class="drank" id="drank">${esc(doneRank())}</p><p class="fcode">Your farmer code: <b>${esc(S.cf.fid)}</b><small>Farm code ${esc(S.cf.code)}. Keep both to play on another device.</small></p>`:''}
+ <div class="acts">${pl?`<button class="btn" data-act="cround">Play another round ▶</button><button class="btn alt" data-act="home">Menu</button>`:`<button class="btn" data-act="solo">Play again</button><button class="btn alt" data-act="home">Menu</button>`}</div></div>
+ <section class="card review">${miss.length?`<h2>Check these again</h2>${miss.map(a=>{const ref=G.refs[a.i],q=QQ(ref);return `<div class="rv"><div class="rtop">${esc(TOPICS[ref[0]].name)}</div><p class="rq">${esc(q.q).replace('___','<span class="blank"></span>')}</p><p class="ra no">✗ ${esc(q.o[a.pick])}</p><p class="ra ok">✓ ${esc(q.o[0])}</p><p class="re">${esc(q.e)}</p></div>`}).join('')}`:`<h2>No mistakes. Brilliant!</h2>`}</section></main>`}
+
+/* ---------- teacher board ---------- */
+let POS=new Map(),PSIG=new Map(),lastLv=0,lastN=-1,newOrders=new Set(),lastOids=null;
+const sigOf=s=>JSON.stringify([s.name,s.score,s.correct,s.answered,s.h,s.p,s.done,s.help,s.on]);
+function hostHTML(){const code=S.board||'',u=farmURL(code),qr=qrSvg(u),hj=!!S.hideJoin;
+ return `<main class="host"><header class="hhead"><div class="hlogo"><span class="logo">GRAMMAR <span class="g2">FARM</span></span><span class="sub out" id="bname">${esc(MET?MET.name:'')}</span></div><div class="lvbox"><div class="lvstar"><svg viewBox="0 0 100 100">${U('star')}</svg><b id="lvn">1</b></div><div class="lvtx"><span id="lvt">Farm level 1</span><div class="xp"><i id="xpb" style="width:0%"></i></div><span id="lvs" style="font-size:13px;opacity:.92"></span></div></div><label class="tsel">Topic<select id="tsel" aria-label="Topic for the next rounds">${PACKS.map((p,i)=>`<option value="${i}"${MET&&MET.pk===i?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="hcode" data-act="hidecode" title="Show or hide the join card">Farm ${esc(code)}</button><div class="htools">${togglesHTML()}<button class="btn sm alt" data-act="gifts" id="giftsb">${MET&&MET.giftsOff?'Gifts: off':'Gifts: on'}</button><button class="btn sm alt" data-act="copyres" title="Copy everyone’s results for a spreadsheet">📋 Results</button><button class="btn sm alt" data-act="bclose" title="Close the board. The farm stays open for students.">Close</button></div></header>
+ <p class="bnote" id="bnote" hidden>You are viewing a farm that belongs to another teacher, so you can’t change it.</p>
+ <div class="hgrid"><div class="hcol hl">${hj?'':`<section class="card joinc"><div class="lab">Farm code</div><div class="code">${esc(code)}</div>${qr?`<div class="qr">${qr}</div>`:''}${u?`<p class="jurl">${esc(u)}</p>`:''}<p class="how">Students open the link (or the class activities page), choose Join and type the code once. Their field is saved, so they can keep playing from home.</p><button class="btn sm alt hide" data-act="hidecode">Hide the code</button></section>`}${S.chatHidden?`<button class="btn alt sm wide" data-act="cshow">💬 Show the class chat<span class="cnew" id="cnew" hidden></span></button>`:`<section class="card chatc" id="chatc"><div class="chh"><h3>💬 Chat</h3><button class="chb" data-act="clock" id="clock"></button><button class="chb" data-act="cafter" id="cafter"></button><button class="chb" data-act="cclear" title="Delete all messages" aria-label="Delete all messages">🗑</button><button class="chb" data-act="chide" title="Hide the chat" aria-label="Hide the chat">◀</button></div><p class="choff" id="choff" hidden></p><ol class="chl" id="chl" aria-live="polite"></ol><form class="chf" id="chf" autocomplete="off"><input id="chin" maxlength="120" placeholder="Write to the class…" aria-label="Message to the class"><button class="btn sm" type="submit" aria-label="Send">➤</button></form></section>`}<section class="card topc"><h3>Farmers <span class="live" id="live">OFFLINE</span></h3><ol class="tops" id="tops"></ol></section></div>
+ <section class="card scenec"><div class="sbar"><h2>Class farm</h2><span class="pc" id="pc"></span></div><div class="scene" id="scene"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" id="scn" role="img" aria-label="The class farm: every student's field">${SCENE_BASE}<g id="blds"></g><g id="patches"></g><g id="fxl"></g></svg><div class="cel" id="cel"><div class="ct"></div><div class="cs"></div></div></div></section>
+ <div class="hcol hr"><section class="card ordc"><h3>Orders <span class="pc" id="mx"></span></h3><div id="ords"></div></section><section class="card barnc"><h3>Class barn</h3><div class="barn" id="barn"></div></section><section class="card feedc"><h3>Farm news</h3><ol class="feed" id="feed"></ol></section></div></div></main>`}
+function boardMeta(){if(S.view!=='host'||!$('#scn'))return;const n=$('#bname');if(n)n.textContent=MET?MET.name:'';const ts=$('#tsel');if(ts&&MET){ts.value=String(MET.pk);ts.disabled=!(BRD&&BRD.mine)}
+ const gb=$('#giftsb');if(gb&&MET){gb.textContent=MET.giftsOff?'Gifts: off':'Gifts: on';gb.setAttribute('aria-pressed',String(!MET.giftsOff))}
+ const bn=$('#bnote');if(bn)bn.hidden=!(BRD&&MET&&!BRD.mine);renderHostChat()}
+function hostWait(){return !CONN?'Connecting to the class farm…':'No farmers yet. Students join with the farm code.'}
+function hostRender(layout){if(!$('#scn'))return;const f=hostInfo();
+ if(f){if(f.lv!==lastLv){$('#blds').innerHTML=buildingsSVG(f.lv,lastLv&&f.lv>lastLv?f.lv:0);lastLv=f.lv}
+  $('#lvn').textContent=f.lv;$('#lvt').textContent=`Farm level ${f.lv}`;$('#xpb').style.width=Math.round((f.del-f.a)/Math.max(1,f.b-f.a)*100)+'%';const left=f.b-f.del;$('#lvs').textContent=`${left} more order${left>1?'s':''} to level ${f.lv+1}`;
+  newOrders=lastOids?new Set(f.oid.filter(x=>!lastOids.includes(x))):new Set();lastOids=f.oid.slice();
+  $('#ords').innerHTML=ordersHTML(f,true);
+  $('#barn').innerHTML=CROPS.map((c,i)=>{const ok=c.lv<=f.lv;return `<div class="bi${ok?'':' lock'}">${icon(i,'')}<b>${ok?f.st[i]:'—'}</b><small>${ok?esc(c.name):'Lv '+c.lv}</small></div>`}).join('')}
+ else if(!lastLv){$('#blds').innerHTML=buildingsSVG(1,0)}
+ $('#mx').textContent=PL.size?`for ${PL.size} farmer${PL.size===1?'':'s'}`:'';
+ const L=ranked([...PL.values()]),mine=!!(BRD&&BRD.mine);
+ $('#tops').innerHTML=L.length?L.slice(0,80).map((p,i)=>`<li class="${i===0&&p.score>0?'t1':''}${p.on?'':' off'}${lastCoins.has(p.fid)&&lastCoins.get(p.fid)!==p.score?' bump':''}"><span class="r">${i+1}</span><span class="n">${esc(p.name)}<small>✓ ${p.correct}/${p.answered} · ${p.rounds} round${p.rounds===1?'':'s'} · ${p.on?'online':esc(ago(p.last))}</small></span><span class="s">${COIN}${p.score}</span>${mine?`<button class="pdel" data-act="pdel" data-v="${esc(p.fid)}" title="Remove ${esc(p.name)}’s field" aria-label="Remove ${esc(p.name)}’s field">✕</button>`:''}</li>`).join(''):`<li class="emp">${esc(hostWait())}</li>`;
+ lastCoins=new Map(L.map(p=>[p.fid,p.score]));
+ const n=L.length,on=L.filter(p=>p.on).length,c=liveOn();$('#pc').textContent=n?`${n} field${n===1?'':'s'} · ${on} online now`:'';
+ const lv=$('#live');if(lv){lv.className='live'+(c?' on':'');lv.textContent=c?'LIVE':'OFFLINE'}
+ hostField(layout||n!==lastN);renderFeed()}
+const FX0=24,FY0=322,FW=1152,FH=462;
+function layoutField(n){let best=null;for(let c=1;c<=n;c++){const r=Math.ceil(n/c),s=Math.min(FW/(c*110),FH/(r*100),2.1);if(!best||s>best.s+1e-6)best={cols:c,rows:r,s}}const gw=best.cols*110*best.s,gh=best.rows*100*best.s;best.x0=FX0+(FW-gw)/2+5*best.s;best.y0=FY0+(FH-gh)/2+6*best.s;return best}
+function patchSVG(p){const hl=p.help,nm=(hl?'HELP! ':'')+p.name,fs=Math.min(13,Math.max(7,80/(nm.length*.56))),w=20+String(p.score).length*6.6;
+ return `<rect x="0" y="0" width="100" height="70" rx="10" fill="#c98a4b" stroke="#7a4a22" stroke-width="3"/><rect x="4" y="4" width="92" height="62" rx="7" fill="#5f9e2c"/>${p.p.map((x,k)=>`<g transform="translate(${(6+(k%3)*29.4).toFixed(1)} ${6+Math.floor(k/3)*30}) scale(.28)">${plotInner(x)}</g>`).join('')}${hl?'<rect x="2" y="70" width="96" height="23" rx="8" fill="#ffd84a"/>':''}<rect x="6" y="72" width="88" height="19" rx="6" fill="${hl?'#e8392b':'#fff7e2'}" stroke="${hl?'#8a1f14':'#7a4a22'}" stroke-width="2.5"/><text x="50" y="86" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="${fs.toFixed(1)}" fill="${hl?'#fff':'#4a2810'}">${esc(nm)}</text><g transform="translate(${(100-w+5).toFixed(1)} -8)"><rect x="0" y="0" width="${w.toFixed(1)}" height="16" rx="8" fill="#4a2810" stroke="#fff3d6" stroke-width="1.5"/>${U('coin',2,1.5,13,13)}<text x="${(16+(w-18)/2).toFixed(1)}" y="12" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="11" fill="#ffd84a">${p.score}</text></g>${p.on?'<circle cx="8" cy="8" r="5" fill="#5be36b" stroke="#1f7a2c" stroke-width="2"/>':''}`}
+function hostField(full){const g=$('#patches');if(!g)return;const L=[...PL.values()],n=L.length;
+ if(full){POS=new Map();PSIG=new Map();lastN=n;
+  if(!n){g.innerHTML=`<g transform="translate(600 560)"><rect x="-7" y="0" width="14" height="80" fill="#8a5428"/><rect x="-250" y="-84" width="500" height="100" rx="18" fill="#f2c27e" stroke="#7a4a22" stroke-width="5"/><text x="0" y="-42" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="32" fill="#4a2810">Scan the code to claim</text><text x="0" y="-4" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="32" fill="#4a2810">your field!</text></g>`;return}
+  const lay=layoutField(n);
+  g.innerHTML=L.map((p,i)=>{const x=lay.x0+(i%lay.cols)*110*lay.s,y=lay.y0+Math.floor(i/lay.cols)*100*lay.s;POS.set(p.fid,{x,y,s:lay.s});PSIG.set(p.fid,p.sig);return `<g class="patch${p.on?'':' off'}" id="pt-${p.fid}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${lay.s.toFixed(3)})">${patchSVG(p)}</g>`}).join('');return}
+ L.forEach(p=>{if(PSIG.get(p.fid)===p.sig)return;PSIG.set(p.fid,p.sig);const el=document.getElementById('pt-'+p.fid);if(!el)return;el.innerHTML=patchSVG(p);el.classList.toggle('off',!p.on)})}
+function fieldPop(sid,c,n){const P=POS.get(sid),l=$('#fxl');if(!P||!l)return;if(l.childElementCount>30)l.firstElementChild.remove();const x=P.x+50*P.s,y=P.y-2*P.s;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);g.innerHTML=`<g class="fp">${U('i'+c,-34,-32,32,32)}<text x="2" y="-7" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="26" fill="#ffd84a" stroke="#4a2810" stroke-width="5" paint-order="stroke">+${n}</text></g>`;l.appendChild(g);setTimeout(()=>g.remove(),1600)}
+const SVGNS='http://www.w3.org/2000/svg';
+function giftFly(fs,ts,g){const A=POS.get(fs),B=POS.get(ts),l=$('#fxl');if(!B||!l)return;const x2=B.x+50*B.s,y2=B.y+32*B.s;
+ const bub=()=>{const b=document.createElementNS(SVGNS,'g');b.setAttribute('transform',`translate(${x2.toFixed(1)} ${(B.y-6*B.s).toFixed(1)})`);
+  const t=g.k==='water'?'💧 Watered!':cheerTxt(g.v),w=Math.max(90,t.length*11+24);
+  b.innerHTML=`<g class="fp" style="animation-duration:2.6s"><path d="M-7 -6l7 9l7-9z" fill="#fff" stroke="#2e86c1" stroke-width="3" stroke-linejoin="round"/><rect x="${-w/2}" y="-36" width="${w}" height="32" rx="16" fill="#fff" stroke="#2e86c1" stroke-width="3"/><text x="0" y="-14" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="17" fill="#2a5a7a">${esc(t)}</text></g>`;
+  l.appendChild(b);setTimeout(()=>b.remove(),2700)};
+ if(!A||RMO){bub();return}const x1=A.x+50*A.s,y1=A.y+32*A.s,mx=(x1+x2)/2,my=Math.min(y1,y2)-90;
+ const f=document.createElementNS(SVGNS,'g');f.innerHTML=g.k==='water'?U('drop',-20,-24,40,40):`<text x="0" y="12" font-size="36" text-anchor="middle">${(CHEERS[g.v]||CHEERS[0])[0]}</text>`;l.appendChild(f);
+ if(typeof f.animate!=='function'){f.remove();bub();return}
+ const an=f.animate([{transform:`translate(${x1}px,${y1}px) scale(.6)`},{transform:`translate(${mx}px,${my}px) scale(1.25)`},{transform:`translate(${x2}px,${y2}px) scale(1)`}],{duration:1300,easing:'ease-in-out'});
+ an.onfinish=()=>{f.remove();bub()}}
+/* the send sheet on the phone */
+function renderGift(){const sh=$('#gsheet');if(!sh||sh.hidden)return;const G=S.G;if(!G||!isClass()){sh.hidden=true;return}
+ const cans=G.cans||0,prog=G.can||0,on=giftsOn();if(S.gpick===undefined||S.gpick==='w'&&!cans)S.gpick=cans?'w':0;const pk=S.gpick;
+ const L=Object.values(PLAYERS).filter(p=>p.fid!==S.cf.fid).sort((a,b)=>(b.help-a.help)||(b.on-a.on)||a.name.localeCompare(b.name));
+ sh.innerHTML=`<div class="card gbox" role="dialog" aria-modal="true" aria-labelledby="gtitle"><div class="ghead"><h2 id="gtitle">Send to a classmate</h2><button class="gclose" data-act="gclose" aria-label="Close">✕</button></div>
+ ${on?'':'<p class="gempty">Your teacher has turned gifts off for now.</p>'}
+ <div class="gcan">${DROP}<span class="gt">Watering can: <b>${cans}</b> ready <span class="gm" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<prog?'f':''}"></i>`).join('')}</span><br><small>${cans>=MAXCANS?'Your can is full. Water a classmate’s field!':`Every ${CANSTEP} right answers fill one can.`} Watering grows all their crops one step and pulls their weeds. You get +${HELPBONUS} coins.</small></span><button class="helpb" data-act="ghelp" aria-pressed="${!!G.help}">${G.help?'🙋 Asking for help':'🙋 Ask for help'}</button></div>
+ <p class="gsub">1. Choose</p><div class="gpick" role="radiogroup" aria-label="What to send"><button class="gchip" role="radio" data-act="gpick" data-v="w" aria-checked="${pk==='w'}"${cans?'':' disabled'}>${DROP} Water (${cans})</button>${CHEERS.map((c,i)=>`<button class="gchip" role="radio" data-act="gpick" data-v="${i}" aria-checked="${pk===i}">${c[0]} ${esc(c[1])}</button>`).join('')}</div>
+ <p class="gsub">2. Tap a classmate${L.some(p=>!p.on)?' <small>(offline classmates get it next time they play)</small>':''}</p><ol class="glist">${L.length?L.map(p=>`<li><button class="gfr" data-act="gsend" data-v="${esc(p.fid)}"${on?'':' disabled'}><span class="gn">${esc(p.name)}${p.on?'':' · offline'}</span>${p.help?'<span class="hf">NEEDS HELP</span>':'<span></span>'}<span class="gs">${pk==='w'?'💧 Water':esc(CHEERS[pk][0])+' Send'}</span></button></li>`).join(''):`<li class="gempty">${liveOn()?'No classmates on the farm yet.':'Connecting to the class farm…'}</li>`}</ol></div>`}
+function openGift(){if(!isClass())return;const sh=$('#gsheet');sh.hidden=false;renderGift();const f=sh.querySelector('.gclose');if(f)f.focus()}
+function closeGift(){const sh=$('#gsheet');if(sh)sh.hidden=true}
+/* chat: board panel and phone sheet */
+let hostChatSeen=0;
+const NAMECOL=['#e8392b','#ff9f1c','#5aa82a','#2e86c1','#9b59b6','#d35400','#16a085','#c2185b'];
+const nameCol=n=>NAMECOL[hashStr(n)%NAMECOL.length];
+function msgHTML(m,o){o=o||{};const T=m.sid==='teacher'||m.fid==='teacher';return `<li class="msg${T?' teacher':''}${o.me?' me':''}" style="--mc:${T?'#2e86c1':nameCol(m.name)}"><div class="who">${T?'🧑‍🏫 Teacher':esc(m.name)}${o.me&&!T?' (you)':''}</div><div class="txt">${esc(m.text)}</div>${o.host?`<button class="del" data-act="cdel" data-v="${esc(m.id)}" aria-label="Delete this message">✕</button>`:''}</li>`}
+function renderHostChat(added){const l=$('#chl'),cn=$('#cnew'),L=BCHAT;
+ if(cn){const n=L.length-hostChatSeen;cn.hidden=n<=0;cn.textContent=n>0?n:''}
+ if(!l)return;hostChatSeen=L.length;const near=l.scrollHeight-l.scrollTop-l.clientHeight<60;const mine=!!(BRD&&BRD.mine);
+ l.innerHTML=L.length?L.slice(-80).map(m=>msgHTML(m,{host:mine})).join(''):'<li class="chempty">Messages from students appear here. You can write to the class too.</li>';
+ if(added===false||near||added)l.scrollTop=l.scrollHeight;
+ const off=!!(MET&&MET.chatOff),aft=!!(MET&&MET.chatAfter);
+ const lk=$('#clock');if(lk){lk.textContent=off?'🔒':'🔓';lk.setAttribute('aria-label',off?'Chat closed: open it':'Chat open: close it');lk.className='chb'+(off?' off':'');lk.title=off?'Students cannot write. Click to open the chat.':'Students can write while this board is open. Click to close the chat.'}
+ const af=$('#cafter');if(af){af.textContent=aft?'🌙 on':'🌙 off';af.className='chb'+(aft?'':' dim');af.title=aft?'Students can also chat when this board is closed. Click to turn that off.':'Students can chat only while this board is open. Click to let them chat after class too.';af.setAttribute('aria-label',af.title)}
+ const ch=$('#choff');if(ch){ch.hidden=!off;ch.textContent='Chat is closed for students'}}
+function updChatBadge(){document.querySelectorAll('.cbadge').forEach(b=>{b.hidden=!cUnread;b.textContent=cUnread||''})}
+function renderChatS(scroll){const sh=$('#csheet');if(!sh||sh.hidden)return;if(!S.cf){sh.hidden=true;return}
+ if(!$('#cl'))sh.innerHTML=`<div class="card gbox cbox" role="dialog" aria-modal="true" aria-labelledby="ctitle"><div class="ghead"><h2 id="ctitle">💬 Class chat</h2><button class="gclose" data-act="cclose" aria-label="Close">✕</button></div><p class="choff" id="coff" hidden></p><ol class="chl" id="cl" aria-live="polite"></ol><form class="chf" id="cform" autocomplete="off"><input id="cin" maxlength="120" placeholder="Write to the class…" aria-label="Message to the class" enterkeyhint="send"><button class="btn sm" type="submit" aria-label="Send">➤</button></form></div>`;
+ const l=$('#cl'),near=l.scrollHeight-l.scrollTop-l.clientHeight<60;
+ l.innerHTML=CHATV.length?CHATV.map(m=>msgHTML(m,{me:m.fid===S.cf.fid})).join(''):`<li class="chempty">${liveOn()?'No messages yet. Say hello to your class!':'Connecting to the class farm…'}</li>`;
+ if(scroll||near)l.scrollTop=l.scrollHeight;
+ const ok=chatAllowed(),co=$('#coff');co.hidden=ok;co.textContent=chatWhy();const inp=$('#cin');if(inp)inp.disabled=!ok}
+function openChat(){if(!S.cf)return;closeGift();const sh=$('#csheet');sh.hidden=false;sh.innerHTML='';cUnread=0;updChatBadge();renderChatS(true);const i=$('#cin');if(i&&!i.disabled&&!matchMedia('(pointer:coarse)').matches)i.focus()}
+function closeChat(){const sh=$('#csheet');if(sh)sh.hidden=true}
+const CELQ=[];let celOn=false;
+function celebrate(c){CELQ.push(c);if(CELQ.length>6)CELQ.splice(0,CELQ.length-6);if(!celOn)nextCel()}
+function nextCel(){const c=CELQ.shift(),el=$('#cel');if(!c||!el){celOn=false;return}celOn=true;
+ el.querySelector('.ct').textContent=c.t;el.querySelector('.cs').textContent=c.s;el.className='cel show '+c.k;
+ if(c.k==='ship'){sfx('ship');const tr=document.getElementById('truck');if(tr){tr.classList.remove('go');void tr.getBoundingClientRect();tr.classList.add('go')}}else{sfx('level');confetti()}
+ setTimeout(()=>{el.className='cel';setTimeout(nextCel,350)},c.k==='lvl'?3400:2300)}
+function confetti(){const sc=$('#scene');if(!sc||RMO)return;const cols=['#ffd23f','#ff5a5a','#5fc4f2','#7ccf35','#ff9f1c','#c77de0'];for(let i=0;i<46;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'%';d.style.background=cols[i%cols.length];d.style.animationDuration=(2.2+Math.random()*1.6)+'s';d.style.animationDelay=(Math.random()*.6)+'s';sc.appendChild(d);setTimeout(()=>d.remove(),4800)}}
+function renderFeed(){const f=$('#feed');if(!f)return;const day=new Date().toDateString();f.innerHTML=FEED.length?FEED.slice(0,12).map(e=>{const d=new Date(e.t);return `<li class="fe ${e.kind}${e.id>feedShown?' new':''}"><span class="ft">${d.toDateString()===day?d.toTimeString().slice(0,5):d.toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span>${esc(e.txt)}</li>`}).join(''):'<li class="fe empty">Harvests, orders and gifts appear here.</li>';feedShown=feedSeq}
+function liveUpdate(){renderGift();
+ if(S.view==='game'&&S.G&&$('#fgrid')){const st=$('#strip');if(st&&isClass())st.innerHTML=stripHTML();const mi=$('#mini');if(mi&&isClass())mi.innerHTML=miniHTML();const sl=$('#slive');if(sl){sl.className='live'+(liveOn()?' on':'');sl.textContent=liveOn()?'LIVE':'OFFLINE'}}
+ else if(S.view==='done'||S.view==='home')refreshHome();
+ else if(S.view==='host')hostRender(false)}
+function bindField(){const fg=$('#fgrid');if(!fg)return;let drag=null;
+ const plotAt=(x,y)=>{const el=document.elementFromPoint(x,y),b=el&&el.closest?el.closest('.plot'):null;return b&&fg.contains(b)?+b.dataset.p:-1};
+ fg.addEventListener('pointerdown',e=>{const j=plotAt(e.clientX,e.clientY);if(j<0||!S.G)return;e.preventDefault();const k=kindOf(S.G.plots[j]);drag={seen:new Set([j]),mode:k==='grow'?null:k};plotAct(j,k==='grow'?null:k);try{fg.setPointerCapture(e.pointerId)}catch(x){}});
+ fg.addEventListener('pointermove',e=>{if(!drag||!S.G)return;const j=plotAt(e.clientX,e.clientY);if(j<0||drag.seen.has(j))return;drag.seen.add(j);const k=kindOf(S.G.plots[j]);if(!drag.mode){if(k==='grow')return;drag.mode=k}plotAct(j,drag.mode)});
+ const end=()=>{drag=null};fg.addEventListener('pointerup',end);fg.addEventListener('pointercancel',end);
+ fg.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.plot');if(b)plotAct(+b.dataset.p,null)});
+ fg.addEventListener('contextmenu',e=>e.preventDefault())}
+function render(){const app=$('#app');if(S.view!=='game'){closeGift();closeChat()}
+ if(S.view!=='host'&&BRD)stopBoard();
+ if(S.view==='game'&&S.G&&S.G.phase==='done')S.view='done';
+ if(S.view==='game'&&S.G){app.innerHTML=gameShell();renderGame();bindField()}
+ else if(S.view==='done'&&S.G){document.body.className='v-done';app.innerHTML=doneHTML();window.scrollTo(0,0)}
+ else if(S.view==='host'&&S.board&&TUSER){document.body.className='v-host';app.innerHTML=hostHTML();lastLv=0;lastN=-1;lastOids=null;hostRender(true);renderHostChat(false);boardMeta();if(!BRD||BRD.code!==S.board)startBoard(S.board)}
+ else if(S.view==='teacher'||S.view==='host'){if(S.view==='host'&&authOn&&TUSER===null)S.view='teacher';document.body.className='v-home';app.innerHTML=S.view==='host'?`<main class="home"><section class="card"><p class="cd">Opening the board…</p></section></main>`:teacherHTML()}
+ else{S.view='home';document.body.className='v-home';app.innerHTML=homeHTML()}
+ save();syncMusic()}
+
+/* ---------- events ---------- */
+let modalYes=null;
+function ask(text,yes,fn){$('#mtext').textContent=text;$('#myes').textContent=yes;modalYes=fn;$('#modal').hidden=false;$('#mno').focus()}
+$('#myes').addEventListener('click',()=>{$('#modal').hidden=true;const f=modalYes;modalYes=null;if(f)f()});
+$('#mno').addEventListener('click',()=>{$('#modal').hidden=true;modalYes=null});
+function copy(x){const done=()=>toast('Results copied. Paste them into a spreadsheet.');
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=x;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok)done();else toast('Copy was blocked. Select the list and copy it by hand.')};
+ try{navigator.clipboard.writeText(x).then(done,fb)}catch(e){fb()}}
+const jerr=t=>{joinErr=t;const e=$('#jerr');if(e)e.textContent=t};
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='chf'){e.preventDefault();const i=$('#chin'),t=cleanMsg(i.value);if(t&&BRD){if(!BRD.mine){toast('Only the teacher who made this farm can write here.');return}FB.set(bpath()+'/chat/'+FB.key(),{fid:'teacher',name:'Teacher',text:t,t:FB.ts()}).catch(fbErr);i.value=''}i.focus();return}
+ if(e.target.id==='cform'){e.preventDefault();const i=$('#cin');if(sendChat(i.value)){i.value=''}i.focus();return}
+ if(e.target.id==='tnew'){e.preventDefault();const name=String($('#tname').value||'').replace(/\s+/g,' ').trim().slice(0,40),er=$('#terr');if(!name){er.textContent='Type a class name.';return}
+  er.textContent='Creating…';try{const code=await createFarm(name,S.pk);await loadTFarms();S.board=code;S.hideJoin=false;S.chatHidden=false;S.view='host';render()}catch(x){er.textContent='Couldn’t create the farm: '+fbErr(x)}return}
+ if(e.target.id!=='joinf')return;e.preventDefault();if(joining)return;
+ const code=String($('#rcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(!/^[A-Z0-9]{4}$/.test(code)){jerr('The farm code has 4 letters or numbers.');return}
+ let name='',fcode='';if(jmode==='new'){name=clean($('#rname').value);if(!name){jerr('Type your name.');return}S.lastName=name}else{fcode=String($('#rfid').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z0-9]{6}$/.test(fcode)){jerr('The farmer code has 6 letters or numbers.');return}}
+ if(!fbReady()){jerr('The class farm isn’t connected yet. Play solo for now.');return}
+ joining=true;jerr('');render();sfx('click');
+ try{await joinFarm(code,name,fcode);joining=false;startClass();if(S.cf.fresh){toast(`Your farmer code is ${S.cf.fid}. Write it down to play on another device.`);delete S.cf.fresh;save()}await startClassRound()}
+ catch(x){joining=false;const m=String(x&&x.message||x);joinErr=m==='nofarm'?'There is no class farm with this code.':m==='nofield'?'No field with this farmer code on this farm.':m==='not-configured'?'The class farm isn’t connected yet.':'Can’t reach the class farm. Check your internet and try again.';render()}});
+document.addEventListener('change',e=>{if(e.target.id==='tsel'&&BRD&&MET){const v=+e.target.value;if(PACKS[v]){boardSet({pk:v});toast(`New topic: ${PACKS[v].name}. Students get it in their next round.`)}}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const a=el.dataset.act;
+ switch(a){
+ case 'pk':S.pk=+el.dataset.v;sfx('click');save();document.querySelectorAll('[data-act=pk]').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.v===S.pk)));break;
+ case 'solo':sfx('click');S.G=newSolo(S.pk);S.view='game';render();break;
+ case 'resume':sfx('click');S.view='game';render();break;
+ case 'home':sfx('click');S.view='home';render();break;
+ case 'cround':sfx('click');startClassRound();break;
+ case 'cleave':ask('Leave the class farm on this device? Your field stays on the farm: you can come back with your farmer code.','Leave',()=>leaveFarm(false));break;
+ case 'jmode':jmode=jmode==='new'?'old':'new';joinErr='';render();break;
+ case 'teacher':sfx('click');S.view='teacher';render();teacherAuth();break;
+ case 'tsignin':FB.signIn().catch(x=>toast('Sign-in didn’t work: '+fbErr(x)));break;
+ case 'tsignout':FB.signOut().catch(()=>{});break;
+ case 'topen':S.board=el.dataset.v;S.view='host';sfx('click');render();break;
+ case 'bclose':stopBoard();S.view='teacher';S.board=null;render();loadTFarms();break;
+ case 'ans':answer(+el.dataset.v);break;
+ case 'cont':cont();break;
+ case 'next':nextQ();break;
+ case 'seed':{const i=+el.dataset.v;if(!S.G)break;if(!unlocked(i)){sfx('nope');toast(`${CROPS[i].name} seeds unlock at farm level ${CROPS[i].lv}`);break}S.G.tool=i;sfx('click');$('#seeds').innerHTML=seedsHTML();save();break}
+ case 'music':S.music=!musicOn();save();audioInit();syncMusic();syncToggles();break;
+ case 'sfx':S.sfx=!S.sfx;save();syncToggles();sfx('click');break;
+ case 'copyres':copy(resultsText());break;
+ case 'hidecode':S.hideJoin=!S.hideJoin;save();render();break;
+ case 'quit':ask(isClass()?'Back to the menu? Your field is saved; you can finish this round later.':'Back to the menu? You can continue this farm later.','Menu',()=>{flushHarvest();S.view='home';render()});break;
+ case 'gopen':sfx('click');closeChat();openGift();break;
+ case 'gclose':closeGift();break;
+ case 'gpick':S.gpick=el.dataset.v==='w'?'w':+el.dataset.v;sfx('click');renderGift();break;
+ case 'gsend':sendGift(el.dataset.v,S.gpick==='w'?'water':'cheer',S.gpick==='w'?0:S.gpick);break;
+ case 'ghelp':if(S.G){const on=!S.G.help;setHelp(on);sfx('click');renderGift();toast(on?'Your field now shows a HELP! flag on the board.':'Help flag taken down.')}break;
+ case 'copen':sfx('click');openChat();break;
+ case 'cclose':closeChat();break;
+ case 'gifts':if(MET)boardSet({giftsOff:!MET.giftsOff});break;
+ case 'clock':if(MET)boardSet({chatOff:!MET.chatOff});break;
+ case 'cafter':if(MET)boardSet({chatAfter:!MET.chatAfter});break;
+ case 'cclear':if(BCHAT.length&&BRD&&BRD.mine)ask('Delete all chat messages?','Delete',()=>{const o={};BCHAT.forEach(m=>{o['chat/'+m.id]=null});FB.update(bpath(),o).catch(fbErr)});break;
+ case 'cdel':if(BRD&&BRD.mine)FB.remove(bpath()+'/chat/'+el.dataset.v).catch(fbErr);break;
+ case 'pdel':{const p=PL.get(el.dataset.v);if(p&&BRD&&BRD.mine)ask(`Remove ${p.name}’s field? Their coins and crops will be deleted.`,'Remove',()=>FB.update(bpath(),{['players/'+p.fid]:null,['plots/'+p.fid]:null}).catch(fbErr));break}
+ case 'chide':S.chatHidden=true;save();render();break;
+ case 'cshow':S.chatHidden=false;save();render();break;
+ }});
+document.addEventListener('keydown',e=>{if(!$('#gsheet').hidden){if(e.key==='Escape')closeGift();return}if(!$('#csheet').hidden){if(e.key==='Escape')closeChat();return}if(e.target.matches('input,textarea,select')||!$('#modal').hidden)return;const G=S.G;if(S.view!=='game'||!G)return;
+ if(G.phase==='question'){if(e.key.length!==1)return;let k='1234'.indexOf(e.key);if(k<0)k='abcd'.indexOf(e.key.toLowerCase());if(k>=0){answer(k);e.preventDefault()}return}
+ if(e.key!=='Enter'||e.target.closest('button'))return;
+ if(G.phase==='feedback'){cont();e.preventDefault()}else if(G.phase==='farm'){nextQ();e.preventDefault()}});
+let wasWide=wide();window.addEventListener('resize',()=>{const w=wide();if(w!==wasWide){wasWide=w;if(S.view==='game'&&S.G)renderGame()}});
+window.addEventListener('pagehide',()=>{if(isClass()){clearTimeout(syncT);doSync()}});
+
+/* ---------- start ---------- */
+if(S.view==='game'&&!S.G)S.view='home';
+if(URLFARM&&!S.cf&&S.view!=='host'&&S.view!=='teacher')S.view='home';
+if(S.cf)startClass();
+if(S.view==='host'||S.view==='teacher')teacherAuth();
+render();
+if(URLQ.get('test'))window.GF={S,get PL(){return PL},get PLAYERS(){return PLAYERS},get FARM(){return FARM},get MET(){return MET},plotAct,answer,cont,nextQ,sendGift,sendChat,flushHarvest,get FB(){return FB}};
+}
+</script>
+</body>
+</html>
