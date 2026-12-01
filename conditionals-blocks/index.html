@@ -405,20 +405,24 @@ function audioInit(){
 function tone(dest,type,f,t,dur,vol,f2){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.03)}
 function hiss(dest,t,dur,vol,hp){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.02)}
 const FQ=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);return 440*Math.pow(2,(({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2})[m[1]]+(m[2]?1:0)+(m[3]-4)*12)/12)};
-const MEL=[['E5',2],['A5',2],['G5',1],['E5',1],['D5',2],['C5',1],['D5',1],['E5',2],['A4',2],[0,2],['F5',2],['A5',2],['G5',1],['F5',1],['E5',2],['C5',1],['D5',1],['F5',2],['E5',2],[0,2],['G5',2],['E5',1],['G5',1],['C6',2],['B5',1],['G5',1],['E5',2],['D5',1],['C5',1],['D5',2],[0,2],['B4',1],['D5',1],['G5',2],['F5',1],['E5',1],['D5',2],['B4',2],['D5',2],['E5',4]];
-const LEAD=new Array(64).fill(null);{let s=0;MEL.forEach(([n,l])=>{if(n)LEAD[s]=[FQ(n),l];s+=l})}
-const BASS=['A2','A2','F2','F2','C3','C3','G2','G2'].map(FQ);
-const ARP=[['A3','C4','E4'],['F3','A3','C4'],['C4','E4','G4'],['G3','B3','D4']].map(a=>a.map(FQ));
-const STEP=60/138/2;
+/* Korobeiniki: the 19th-century Russian folk tune known as the Tetris theme (public domain); own chiptune arrangement */
+const MEL_A=[['E5',2],['B4',1],['C5',1],['D5',2],['C5',1],['B4',1],['A4',2],['A4',1],['C5',1],['E5',2],['D5',1],['C5',1],['B4',3],['C5',1],['D5',2],['E5',2],['C5',2],['A4',2],['A4',2],[0,2],[0,1],['D5',2],['F5',1],['A5',2],['G5',1],['F5',1],['E5',3],['C5',1],['E5',2],['D5',1],['C5',1],['B4',2],['B4',1],['C5',1],['D5',2],['E5',2],['C5',2],['A4',2],['A4',2],[0,2]];
+const MEL_B=[['E5',4],['C5',4],['D5',4],['B4',4],['C5',4],['A4',4],['G#4',4],['B4',4],['E5',4],['C5',4],['D5',4],['B4',4],['C5',2],['E5',2],['A5',4],['G#5',8]];
+const MEL=[...MEL_A,...MEL_A,...MEL_B],LEN=MEL.reduce((a,m)=>a+m[1],0);
+const LEAD=new Array(LEN).fill(null);{let s=0;MEL.forEach(([n,l])=>{if(n)LEAD[s]=[FQ(n),l];s+=l})}
+const CHD={E:['E2',['E4','G#4','B4']],Am:['A2',['A3','C4','E4']],Dm:['D3',['D4','F4','A4']],C:['C3',['C4','E4','G4']]};
+const CA=['E','Am','E','Am','Dm','C','E','Am'],CB=['Am','E','Am','E','Am','E','Am','E'],BARS=[...CA,...CA,...CB];
+const BASS=BARS.map(c=>FQ(CHD[c][0])),ARP=BARS.map(c=>CHD[c][1].map(FQ));
+const STEP=60/144/2;
 let musT=null,musNext=0,musStep=0,musLoop=0;
 function musicTick(){const c=AU.ctx;if(!c)return;if(musNext<c.currentTime-.5)musNext=c.currentTime+.05;
  while(musNext<c.currentTime+.2){const s=musStep,t=musNext,bar=s>>3,L=LEAD[s],b=BASS[bar];
-  if(L)tone(AU.mus,'square',L[0],t,L[1]*STEP*.92,.32);
+  if(L)tone(AU.mus,'square',L[0],t,L[1]*STEP*.92,.3);
   tone(AU.mus,'triangle',s%2?b*2:b,t,STEP*.9,.55);
-  if(s%4===0)tone(AU.mus,'sine',140,t,.13,.7,45);
-  if(s%2===1)hiss(AU.mus,t,.035,.16,7000);
-  if(musLoop%2===1){const a=ARP[bar>>1];tone(AU.mus,'triangle',a[s%3]*2,t,STEP*.7,.16)}
-  musNext+=STEP;musStep=(musStep+1)%64;if(!musStep)musLoop++}}
+  if(s%4===0)tone(AU.mus,'sine',140,t,.13,.65,45);
+  if(s%2===1)hiss(AU.mus,t,.035,.14,7000);
+  if(musLoop%2===1)tone(AU.mus,'triangle',ARP[bar][s%3],t,STEP*.7,.14);
+  musNext+=STEP;musStep=(musStep+1)%LEN;if(!musStep)musLoop++}}
 function startMusic(){if(musT||!AU.ctx)return;musNext=AU.ctx.currentTime+.08;musStep=0;musT=setInterval(musicTick,40);musicTick()}
 function stopMusic(){clearInterval(musT);musT=null}
 function syncMusic(){if(musicOn()&&AU.ctx&&document.visibilityState==='visible')startMusic();else stopMusic()}
