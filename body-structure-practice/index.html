@@ -225,6 +225,7 @@ main{max-width:900px;margin:0 auto;padding:0 16px 4rem}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0 .65rem}
 .chip{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;padding:.3rem .9rem;font-weight:800;font-size:.95rem;min-height:44px}
 .chip:hover{background:var(--blue);color:var(--cream)}
+.modechip{display:inline-block;background:var(--orange);color:var(--ink);font-weight:800;font-size:.82rem;border-radius:999px;padding:.12rem .7rem;margin-bottom:.3rem}
 
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,calc(100% + 2rem));opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--cream);font-weight:800;padding:.7rem 1.2rem;border-radius:14px;transition:transform .25s,opacity .25s,visibility .25s;z-index:9;max-width:90vw}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
@@ -434,7 +435,7 @@ const KEY='essayPuzzle.v1';
 let S=null,pending=null,lastBad=null,lastGot=null,lastTile=null,joinErr='';
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||typeof S!=='object'||!S.data) S={view:'topics',topic:null,data:{},bb:0,step:0};
-const blankRoom=()=>({role:null,code:'',team:'',topic:null,data:{},score:0,stage:'pick',bb:0,step:0});
+const blankRoom=()=>({role:null,mode:'puzzle',code:'',team:'',topic:null,data:{},score:0,stage:'pick',bb:0,step:0,free:{topic:null,data:{},bb:0,step:0,stage:'pick'}});
 if(!S.room||typeof S.room!=='object') S.room=blankRoom();
 if(S.room.role==='team'&&!S.room.sid) S.room.sid=Math.random().toString(36).slice(2,12);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -480,7 +481,7 @@ const hostId=c=>'essaypuzzle-'+String(c).toLowerCase();
 const QS=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams()}})();
 function peerOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
  if(QS.get('ph')){o.host=QS.get('ph');o.port=+(QS.get('pp')||9000);o.path=QS.get('pa')||'/';o.secure=QS.get('ps')==='1'}return o}
-const joinURL=()=>NETMODE==='p2p'&&/^https?:/.test(location.protocol)?location.origin+location.pathname+'?room='+S.room.code:'';
+const joinURL=()=>NETMODE==='p2p'&&/^https?:/.test(location.protocol)?location.origin+location.pathname+'?room='+S.room.code+(S.room.mode==='free'?'&mode=free':''):'';
 function qrSvg(text){try{if(!text||typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
 if(NETMODE==='room') claude.use('room').then(r=>{RM=r;connectRoom()}).catch(()=>{});
 function connectRoom(){
@@ -494,9 +495,14 @@ async function roomJoin(){
  if(rm&&rm.name===name){announce();return}
  if(rm){try{await rm.leave()}catch(e){}rm=null;peers=[]}
  try{rm=await RM.join(name)}catch(e){rm=null;live=false;liveUpdate();return}
- rm.onPeers(ch=>{peers=ch.peers;liveUpdate()},()=>{live=false;liveUpdate()});
+ rm.onPeers(ch=>{peers=ch.peers;if(S.room.role==='team'){const h=peers.find(p=>p.presence&&p.presence.role==='host');if(h)adoptMode(h.presence.mode)}liveUpdate()},()=>{live=false;liveUpdate()});
  rm.onConnection(c=>{live=c;liveUpdate()},()=>{live=false;liveUpdate()});
  announce();
+}
+function adoptMode(m){
+ const R=S.room;if(R.role!=='team'||(m!=='free'&&m!=='puzzle')||R.mode===m)return;
+ const started=Object.keys(R.data||{}).length||Object.keys((R.free&&R.free.data)||{}).length||R.score;
+ if(!started){R.mode=m;save();if(S.view==='room')render()}
 }
 function p2pReset(){clearTimeout(retryT);try{if(peer)peer.destroy()}catch(e){}peer=null;hostConn=null;conns=new Map();p2pOk=false}
 function p2pHost(){
@@ -516,7 +522,7 @@ function p2pHost(){
  });
 }
 function boardData(){return teams().map(x=>({sid:x.sid,team:x.team,score:x.score}))}
-function sendBoard(c){try{if(c.open)c.send({t:'board',d:boardData()})}catch(e){}}
+function sendBoard(c){try{if(c.open)c.send({t:'board',d:boardData(),mode:S.room.mode})}catch(e){}}
 function broadcast(){for(const c of conns.keys())sendBoard(c)}
 function p2pTeam(){
  p2pReset();p2pMsg='';liveUpdate();
@@ -532,7 +538,7 @@ function teamConnect(){
  try{if(hostConn)hostConn.close()}catch(e){}
  const c=hostConn=p.connect(hostId(S.room.code),{reliable:true});
  c.on('open',()=>{p2pOk=true;p2pMsg='';liveUpdate();announce()});
- c.on('data',m=>{if(m&&m.t==='board'&&Array.isArray(m.d)){board=m.d.slice(0,60);liveUpdate()}});
+ c.on('data',m=>{if(m&&m.t==='board'&&Array.isArray(m.d)){board=m.d.slice(0,60);if(typeof m.mode==='string')adoptMode(m.mode);liveUpdate()}});
  c.on('close',()=>{if(c!==hostConn)return;p2pOk=false;liveUpdate();clearTimeout(retryT);retryT=setTimeout(teamConnect,1500)});
  c.on('error',()=>{});
 }
@@ -540,17 +546,18 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function leaveRoom(){if(rm){try{await rm.leave()}catch(e){}}rm=null;peers=[];live=false;p2pReset();states=new Map();board=[];p2pMsg=''}
 function teamStats(){
  const R=S.room;let ob=0,sd=0;
+ if(R.mode==='free'){const F=R.free||{data:{}};Object.values(F.data||{}).forEach(d=>{ob+=d.majors.length;Object.values(d.s||{}).forEach(x=>{if(x&&x.res)sd++})});const t=RTOPICS.find(x=>x.id===F.topic);return {ob,sd,md:'free',topic:t?t.title:''}}
  Object.values(R.data).forEach(d=>d.bodies.forEach(b=>{if(isDone(b))ob++;STEPS.forEach(s=>{if(sentOk(b,s.k))sd++})}));
  const t=RTOPICS.find(x=>x.id===R.topic);
- return {ob,sd,topic:t?t.title:''};
+ return {ob,sd,md:'puzzle',topic:t?t.title:''};
 }
 function announce(){
  const R=S.room;if(!R.role)return;
- if(NETMODE==='room'){if(!rm)return;rm.presence(R.role==='host'?{role:'host'}:Object.assign({role:'team',team:R.team,score:R.score},teamStats())).catch(()=>{});return}
+ if(NETMODE==='room'){if(!rm)return;rm.presence(R.role==='host'?{role:'host',mode:R.mode}:Object.assign({role:'team',team:R.team,score:R.score},teamStats())).catch(()=>{});return}
  if(R.role==='team'&&hostConn&&hostConn.open){try{hostConn.send({t:'st',s:Object.assign({sid:R.sid,team:R.team,score:R.score},teamStats())})}catch(e){}}
 }
 const num=(v,max)=>Math.max(0,Math.min(max,Math.round(Number(v)||0)));
-const norm=s=>({team:clean(s.team)||'Group',topic:String(s.topic||'').slice(0,60),score:num(s.score,99999),ob:num(s.ob,99),sd:num(s.sd,999)});
+const norm=s=>({team:clean(s.team)||'Group',topic:String(s.topic||'').slice(0,60),score:num(s.score,99999),ob:num(s.ob,99),sd:num(s.sd,999),md:s.md==='free'?'free':'puzzle'});
 function teams(){
  let L;
  if(NETMODE==='room') L=peers.filter(p=>p.presence&&p.presence.role==='team').map(p=>Object.assign(norm(p.presence),{me:p.isMe&&p.sameTab,sid:p.peer}));
@@ -568,7 +575,7 @@ function boardHTML(){
   else m=p2pMsg||'Opening the room…';
   return [1,2,3].map(i=>`<div class="row empty"><span class="rk">${i}</span><div class="tm">${i===1?esc(m):'—'}</div><span class="sc">0</span></div>`).join('');
  }
- return L.map((x,i)=>`<div class="row"><span class="rk">${i+1}</span><div><div class="tn">${esc(x.team)}</div><div class="tm">${esc(x.topic||'choosing a topic')} · outline ${x.ob} · sentences ${x.sd}</div></div><span class="sc">${x.score}</span></div>`).join('');
+ return L.map((x,i)=>`<div class="row"><span class="rk">${i+1}</span><div><div class="tn">${esc(x.team)}</div><div class="tm">${esc(x.topic||'choosing a topic')} · ${x.md==='free'?'free writing':'outline '+x.ob} · sentences ${x.sd}</div></div><span class="sc">${x.score}</span></div>`).join('');
 }
 const countText=()=>{const n=teams().length;return n===1?'1 group':n+' groups'};
 function rankText(){
@@ -657,16 +664,17 @@ function finHTML(d,i,b){
 function roomHTML(){
  const R=S.room;
  if(!R.role) return `<section class="hero"><h1>Room</h1><p>Group competition. The teacher opens a room and shows the code; each group joins with the code and plays on new topics.</p></section>
- <div class="rjoin"><section class="card"><h3>Teacher</h3><p class="do">Open a room and put the code on the board. The scoreboard updates live.</p><button class="btn" data-act="host">Create a room</button></section>
+ <div class="rjoin"><section class="card"><h3>Teacher</h3><p class="do">Open a room and put the code on the board. The scoreboard updates live. Choose the mode:</p><div class="tools"><button class="btn" data-act="host" data-v="puzzle">Puzzle room</button><button class="btn alt" data-act="host" data-v="free">Free Writing room</button></div><p class="do" style="font-size:.88rem;margin-top:.6rem"><b>Puzzle:</b> outline puzzle + word tiles. <b>Free Writing:</b> groups write every sentence; each one is checked and scored.</p></section>
  <section class="card"><h3>Group</h3><form id="joinf" autocomplete="off"><label class="field">Room code<input id="rcode" maxlength="4" inputmode="text" placeholder="ABCD" value="${esc(PREFILL)}" required></label><label class="field">Group name<input id="rteam" maxlength="20" placeholder="e.g. Blue Stars" required></label><p class="err" id="jerr">${esc(joinErr)}</p><button class="btn" type="submit">Join</button></form>
- <div class="rules"><span>Right minor +${PTS.minor}</span><span>Wrong minor ${PTS.wrong}</span><span>Sentence first try +${PTS.first}</span><span>After a mistake +${PTS.retry}</span><span>With a hint +${PTS.hint}</span></div></section></div>`;
+ <div class="rules"><span>Puzzle: right minor +${PTS.minor}</span><span>Wrong minor ${PTS.wrong}</span><span>Sentence first try +${PTS.first}</span><span>After a mistake +${PTS.retry}</span><span>With a hint +${PTS.hint}</span><span>Free Writing: up to 10 per sentence</span></div></section></div>`;
  if(R.role==='host'){const u=joinURL();return `<div class="hostgrid">
- <section class="joinp"><div class="lab2">Room code</div><div class="code">${esc(R.code)}</div>${u?`<div class="qr">${qrSvg(u)}</div>`:''}<p class="howjoin">${u?'Scan the QR code, or open':'Open'} the <b>Room</b> tab, type the code and a group name.</p>${u?`<p class="jurl">${esc(u)}</p>`:''}</section>
+ <section class="joinp"><span class="modechip">${R.mode==='free'?'Free Writing room':'Puzzle room'}</span><div class="lab2">Room code</div><div class="code">${esc(R.code)}</div>${u?`<div class="qr">${qrSvg(u)}</div>`:''}<p class="howjoin">${u?'Scan the QR code, or open':'Open'} the <b>Room</b> tab, type the code and a group name.</p>${u?`<p class="jurl">${esc(u)}</p>`:''}</section>
  <section class="scorep"><div class="sphead"><h2>Scoreboard</h2><span class="live${liveOn()?' on':''}">${liveOn()?'Live':'Offline'}</span><span class="tcount" id="tcount">${esc(countText())}</span></div><div class="board" id="board">${boardHTML()}</div></section></div>
  <div class="cta">${pending==='leave'?`<span class="confirm">Close this room? <button class="btn sm alt" data-act="leave" data-v="yes">Yes, close</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="leave">Close room</button>`}</div>`}
- const bar=`<div class="sbar"><span class="gname">${esc(R.team)}</span><small>Room ${esc(R.code)}</small><span class="live${liveOn()?' on':''}">${liveOn()?'Live':'Offline'}</span><small id="rank">${esc(rankText())}</small><span class="pts">${R.score} pts</span></div>`;
+ const bar=`<div class="sbar"><span class="gname">${esc(R.team)}</span><small>Room ${esc(R.code)} · ${R.mode==='free'?'Free Writing':'Puzzle'}</small><span class="live${liveOn()?' on':''}">${liveOn()?'Live':'Offline'}</span><small id="rank">${esc(rankText())}</small><span class="pts">${R.score} pts</span></div>`;
  let body;
- if(R.stage==='pick') body=`<section class="hero" style="padding-top:.8rem"><h1 style="font-size:clamp(2rem,6vw,3.2rem)">Choose your topic</h1><p>New topics for the room. Start with the outline, then build the bodies. Every right answer earns points.</p>
+ if(R.mode==='free') body=freeHTML();
+ else if(R.stage==='pick') body=`<section class="hero" style="padding-top:.8rem"><h1 style="font-size:clamp(2rem,6vw,3.2rem)">Choose your topic</h1><p>New topics for the room. Start with the outline, then build the bodies. Every right answer earns points.</p>
   <div class="rules" style="justify-content:center"><span>Right minor +${PTS.minor}</span><span>Wrong minor ${PTS.wrong}</span><span>Sentence first try +${PTS.first}</span><span>After a mistake +${PTS.retry}</span><span>With a hint +${PTS.hint}</span></div></section>${cardsHTML(RTOPICS,R.data)}`;
  else if(R.stage==='build') body=buildHTML();
  else body=outlineHTML();
@@ -681,7 +689,7 @@ function render(){
   let dis=false;if(v==='outline'||v==='build'){const keep=S.view;S.view='topics';dis=v==='outline'?!T():!doneCount();S.view=keep}
   el.classList.toggle('on',on);el.setAttribute('aria-disabled',String(dis));if(on)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  $('#app').innerHTML=S.view==='free'?freeHTML():S.view==='room'?roomHTML():S.view==='outline'?outlineHTML():S.view==='build'?buildHTML():topicsHTML();
- if(S.view==='free') freeRefresh();
+ if(S.view==='free'||inRoomFree()) freeRefresh();
  lastBad=null;lastGot=null;lastTile=null;save();announce();
 }
 function copy(x){
@@ -700,7 +708,7 @@ document.addEventListener('submit',e=>{
  const code=String($('#rcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),team=clean($('#rteam').value);
  if(!/^[A-Z0-9]{4}$/.test(code)){joinErr='The code has 4 letters or numbers.';render();return}
  if(!team){joinErr='Type a group name.';render();return}
- joinErr='';S.room=Object.assign(blankRoom(),{role:'team',code,team,sid:Math.random().toString(36).slice(2,12)});render();window.scrollTo(0,0);connectRoom();
+ joinErr='';S.room=Object.assign(blankRoom(),{role:'team',code,team,mode:PREFILL_MODE||'puzzle',sid:Math.random().toString(36).slice(2,12)});render();window.scrollTo(0,0);connectRoom();
 });
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el||el.disabled||(el.getAttribute('aria-disabled')==='true'&&el.dataset.act!=='view'))return;
@@ -738,7 +746,7 @@ document.addEventListener('click',e=>{
     const nx=w.order.find(x=>!w.placed.includes(x)&&ch[x]===ch[p]);if(nx!==undefined){w.placed.push(nx);lastTile=p}w.hint=true}
    check(t,b,pp.bb,k);break}
   case 'copy':{const t=T(),pp=P(),b=D().bodies[pp.bb];copy(STEPS.filter(s=>sentOk(b,s.k)).map(s=>sentence(t,b,pp.bb,s.k)).join(' '));return}
-  case 'host': S.room=Object.assign(blankRoom(),{role:'host',code:newCode()});render();connectRoom();return;
+  case 'host': S.room=Object.assign(blankRoom(),{role:'host',code:newCode(),mode:v==='free'?'free':'puzzle'});render();connectRoom();return;
   case 'leave': if(v==='yes'){pending=null;leaveRoom();S.room=blankRoom()}else pending='leave';break;
   default: return;
  }
@@ -767,17 +775,21 @@ const stems=s=>new Set((String(s).toLowerCase().match(/[a-z]{4,}/g)||[]).filter(
 const overlap=(a,b)=>{const B=stems(b);for(const w of stems(a))if(B.has(w))return true;return false};
 
 if(!S.free||typeof S.free!=='object') S.free={topic:null,data:{},bb:0,step:0,stage:'pick'};
-const FT=()=>TOPICS.find(t=>t.id===S.free.topic);
-const FD=()=>{const id=S.free.topic;return S.free.data[id]||(S.free.data[id]={majors:[],s:{}})};
+const inRoomFree=()=>S.view==='room'&&S.room.role==='team'&&S.room.mode==='free';
+const FST=()=>{if(inRoomFree()){if(!S.room.free||typeof S.room.free!=='object')S.room.free={topic:null,data:{},bb:0,step:0,stage:'pick'};return S.room.free}return S.free};
+const FTOP=()=>inRoomFree()?RTOPICS:TOPICS;
+const FT=()=>FTOP().find(t=>t.id===FST().topic);
+const FD=()=>{const F=FST(),id=F.topic;return F.data[id]||(F.data[id]={majors:[],s:{}})};
+function roomFreeTotal(){let n=0;const F=S.room.free;if(F&&F.data)Object.values(F.data).forEach(d=>{n+=fTotal(d)});return n}
 const FS=(m,k)=>{const d=FD(),key=m+'-'+k;return d.s[key]||(d.s[key]={text:'',res:null,checked:''})};
 let SAMPLE=null,fChecking=false,fErr='',fIdea=false;
-if(NETMODE==='room') claude.use('sample').then(s=>{SAMPLE=s;if(S.view==='free'&&S.free.stage==='write')freeRefresh()}).catch(()=>{});
+if(NETMODE==='room') claude.use('sample').then(s=>{SAMPLE=s;if(S.view==='free'&&FST().stage==='write')freeRefresh()}).catch(()=>{});
 const ENGINE=()=>NETMODE==='room'?(SAMPLE?'ai':'basic'):'lt';
 function fTotal(d){let n=0;d.majors.forEach(m=>FSTEPS.forEach(st=>{const x=d.s[m+'-'+st.k];if(x&&x.res)n+=x.res.score}));return n}
 function fWritten(d){let n=0;d.majors.forEach(m=>FSTEPS.forEach(st=>{const x=d.s[m+'-'+st.k];if(x&&x.text.trim())n++}));return n}
 
 function fStarters(k){
- const i=S.free.bb,n=FD().majors.length;
+ const i=FST().bb,n=FD().majors.length;
  if(k==='ts'){const L=[['Firstly, ','First of all, ','The first reason is that '],['Secondly, ','Another reason is that ','The second reason is that '],['Finally, ','Thirdly, ','The final reason is that ']][Math.min(i,2)].slice();if(i===1&&n===2)L.push('Finally, ');return L}
  if(k==='m1') return ['can ','may ','often ','tend to '];
  if(k==='m2') return ['Moreover, ','Furthermore, ','In addition, ','Also, '];
@@ -788,7 +800,7 @@ function fPrevKey(k){return {m1b:'m1',m1c:'m1',m2b:'m2',m2c:'m2',m1:'ts',m2:'ts'
 
 /* ----- checking ----- */
 function structureCheck(k,text,mj){
- const i=S.free.bb,n=FD().majors.length,w=words(text);let p=0,note='';
+ const i=FST().bb,n=FD().majors.length,w=words(text);let p=0,note='';
  if(k==='ts'){const seq=F_SEQ[Math.min(i,2)].test(text)||(i>0&&i===n-1&&F_SEQ[2].test(text));const maj=overlap(text,mj.kw);p=(seq?1:0)+(maj?1:0);
   note=seq&&maj?'It starts with a sequence word and states the major reason.':!seq?`Start with a sequence word: ${['Firstly, …','Secondly, … / Another reason is that …','Finally, …'][Math.min(i,2)]}`:`State the major reason (“${mj.kw}”) more clearly.`}
  else if(k==='m1'||k==='m2'){const ex=/^(for example|for instance)/i.test(text);const lk=k==='m2'?F_ADD.test(text):!F_ADD.test(text)&&!/^(firstly|secondly|finally)/i.test(text);p=(lk?1:0)+(!ex&&w>=6?1:0);
@@ -842,7 +854,7 @@ async function ltErrors(text){
   .map(m=>({wrong:text.substr(m.offset,m.length)||'…',fix:(m.replacements&&m.replacements[0]&&String(m.replacements[0].value))||'',why:String(m.shortMessage||m.message||'').slice(0,140)}));
 }
 async function aiResult(k,text,t,mj,d,m){
- const st=FSTEPS.find(x=>x.k===k),i=S.free.bb;
+ const st=FSTEPS.find(x=>x.k===k),i=FST().bb;
  const para=FSTEPS.map(x=>FS(m,x.k)).filter(x=>x.text.trim()&&x!==FS(m,k)).map(x=>x.text.trim()).join(' ');
  const prevK=fPrevKey(k),prev=prevK?FS(m,prevK).text.trim():'';
  const prompt=`You check ONE sentence written by a B2-level EFL student (Turkish university prep school) for a body paragraph of an opinion essay. Be fair and encouraging, and judge it as a B2 learner's sentence.
@@ -871,7 +883,7 @@ Reply with only JSON:
  return {g,s,r,score:g+s+r,errors:errs,snote:String(j&&j.structure_note||'').slice(0,200),rnote:String(j&&j.relevance_note||'').slice(0,200),corrected:String(j&&j.corrected||'').slice(0,400),engine:'ai'};
 }
 async function fCheck(){
- const t=FT(),d=FD(),m=d.majors[S.free.bb],mj=t.majors[m],st=FSTEPS[S.free.step],x=FS(m,st.k),text=x.text.trim().replace(/\s+/g,' ');
+ const t=FT(),d=FD(),m=d.majors[FST().bb],mj=t.majors[m],st=FSTEPS[FST().step],x=FS(m,st.k),text=x.text.trim().replace(/\s+/g,' ');
  if(words(text)<3){toast('Write a full sentence first.');return}
  if(fChecking)return;
  fChecking=true;fErr='';freeRefresh();
@@ -892,17 +904,19 @@ async function fCheck(){
   if(c==='not_granted'||c==='sampling_disabled') SAMPLE=null;
   fChecking=false;freeRefresh();return;
  }
- x.res=res;x.checked=text;fChecking=false;save();freeRefresh();
- if(res.score>=9) toast(`${res.score}/10 — great sentence!`);
+ x.res=res;x.checked=text;fChecking=false;
+ if(inRoomFree()){const before=S.room.score||0;S.room.score=roomFreeTotal();const diff=S.room.score-before;toast(diff>0?`+${diff} points · ${res.score}/10`:diff<0?`${diff} points · ${res.score}/10`:`${res.score}/10`);const p=$('.sbar .pts');if(p)p.textContent=S.room.score+' pts';announce()}
+ else if(res.score>=9) toast(`${res.score}/10 — great sentence!`);
+ save();freeRefresh();
 }
 
 /* ----- views ----- */
 function freeHTML(){
- const F=S.free;
+ const F=FST();
  if(!FT()) F.stage='pick';
  if(F.stage==='write'&&FD().majors.length<1) F.stage='majors';
- if(F.stage==='pick') return `<section class="hero"><h1>Free Writing</h1><p>Choose a topic and the major reasons. Then write the body yourself, sentence by sentence. Each sentence is checked and scored out of 10.</p></section>
- <div class="grid">${TOPICS.map(t=>{const d=F.data[t.id];const st=!d||!d.majors.length?'New':`${fWritten(d)}/${d.majors.length*7} sentences · ${fTotal(d)} pts`;
+ if(F.stage==='pick') return `<section class="hero"${inRoomFree()?' style="padding-top:.8rem"':''}><h1${inRoomFree()?' style="font-size:clamp(2rem,6vw,3.2rem)"':''}>${inRoomFree()?'Choose your topic':'Free Writing'}</h1><p>Choose a topic and the major reasons. Then write the body yourself, sentence by sentence. Each sentence is checked and scored out of 10.</p>${inRoomFree()?'<div class="rules" style="justify-content:center"><span>Each sentence up to 10 points</span><span>Grammar 6</span><span>Structure 2</span><span>Relevance 2</span></div>':''}</section>
+ <div class="grid">${FTOP().map(t=>{const d=F.data[t.id];const st=!d||!d.majors.length?'New':`${fWritten(d)}/${d.majors.length*7} sentences · ${fTotal(d)} pts`;
   return `<button class="tcard c-${t.c}" data-act="f-topic" data-v="${t.id}">${shape(t.sh,t.shc)}<span class="tt">${esc(t.title)}</span><span class="tq">${esc(t.q)}</span><span class="tstat">${esc(st)}</span></button>`}).join('')}</div>`;
  const t=FT(),d=FD();
  if(F.stage==='majors') return `<div class="top2"><button class="back" data-act="f-stage" data-v="pick">← Topics</button><h2>${esc(t.title)}</h2></div>
@@ -910,7 +924,7 @@ function freeHTML(){
  <div class="piece thesis"><span class="ptag">Thesis</span><p class="big">${esc(t.thesis)}</p></div>
  <div class="tray"><h3>Choose 2 or 3 major reasons</h3><p>The order you pick them is the order of the bodies. Each body: a topic sentence, then three sentences for each minor support (idea, explanation, example).</p>
  <div class="majors">${t.majors.map((mj,i)=>{const pos=d.majors.indexOf(i);return `<button class="maj${pos>=0?' sel':''}" data-act="f-major" data-v="${i}" aria-pressed="${pos>=0}">${pos>=0?`<span class="ptag">Body ${pos+1}</span>`:''}<b>${esc(mj.kw)}</b><small>${esc(mj.asp)}</small></button>`}).join('')}</div></div>
- <div class="cta"><button class="btn" data-act="f-stage" data-v="write"${d.majors.length>=2?'':' disabled'}>Start writing →</button>${d.majors.length<2?'<span class="hintline">Pick at least 2.</span>':''}${fWritten(d)?(pending==='freset'?`<span class="confirm">Delete all sentences for this topic? <button class="btn sm alt" data-act="f-reset" data-v="yes">Yes, delete</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="f-reset">Start again</button>`):''}</div>`;
+ <div class="cta"><button class="btn" data-act="f-stage" data-v="write"${d.majors.length>=2?'':' disabled'}>Start writing →</button>${d.majors.length<2?'<span class="hintline">Pick at least 2.</span>':''}${fWritten(d)&&!inRoomFree()?(pending==='freset'?`<span class="confirm">Delete all sentences for this topic? <button class="btn sm alt" data-act="f-reset" data-v="yes">Yes, delete</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="f-reset">Start again</button>`):''}</div>`;
  if(F.bb>=d.majors.length) F.bb=0;
  const m=d.majors[F.bb],mj=t.majors[m],st=FSTEPS[F.step],x=FS(m,st.k);
  const prevK=fPrevKey(st.k),prev=prevK?FS(m,prevK).text.trim():'';
@@ -944,21 +958,21 @@ function fbHTML(x){
  ${stale?'<p class="fbn stale">You changed the sentence. Press Check again for a new score.</p>':''}</div>`;
 }
 function freeRefresh(){
- if(S.view!=='free'||S.free.stage!=='write'||!FT())return;
- const t=FT(),d=FD(),m=d.majors[S.free.bb],st=FSTEPS[S.free.step],x=FS(m,st.k);
+ if(!(S.view==='free'||inRoomFree())||FST().stage!=='write'||!FT())return;
+ const t=FT(),d=FD(),m=d.majors[FST().bb],st=FSTEPS[FST().step],x=FS(m,st.k);
  const fb=$('#ffb');if(fb)fb.innerHTML=fbHTML(x);
  const chk=$('#fchk');if(chk){const same=x.res&&x.checked===x.text.trim().replace(/\s+/g,' ');chk.disabled=fChecking||words(x.text)<3||!!same;chk.textContent=fChecking?'Checking…':x.res?'Check again':'Check'}
  const sc=$('#fscore');if(sc)sc.textContent=fTotal(d)+' pts';
  document.querySelectorAll('#fdots .dot').forEach((el,j)=>{const y=FS(m,FSTEPS[j].k);el.classList.toggle('done',!!y.res);el.querySelector('i').textContent=y.res?y.res.score:String(j+1)});
- const pv=$('#fpv');if(pv)pv.innerHTML=FSTEPS.map((s,j)=>{const y=FS(m,s.k),v=y.text.trim(),cur=j===S.free.step?' cur':'';return v?`<span class="ps r-${s.r}${cur}" data-act="f-step" data-v="${j}">${esc(v)}</span>`:`<span class="ps gh${cur}" data-act="f-step" data-v="${j}">[${s.short.toLowerCase()}]</span>`}).join(' ');
+ const pv=$('#fpv');if(pv)pv.innerHTML=FSTEPS.map((s,j)=>{const y=FS(m,s.k),v=y.text.trim(),cur=j===FST().step?' cur':'';return v?`<span class="ps r-${s.r}${cur}" data-act="f-step" data-v="${j}">${esc(v)}</span>`:`<span class="ps gh${cur}" data-act="f-step" data-v="${j}">[${s.short.toLowerCase()}]</span>`}).join(' ');
  const txt=FSTEPS.map(s=>FS(m,s.k).text.trim()).filter(Boolean).join(' ');
  const wc=$('#fwc');if(wc){let b=0;FSTEPS.forEach(s=>{const y=FS(m,s.k);if(y.res)b+=y.res.score});wc.textContent=`${words(txt)} words · ${b}/70 pts`}
- const fin=$('#ffin');if(fin){const all=FSTEPS.every(s=>FS(m,s.k).res);const nx=d.majors.findIndex((mm,j)=>j!==S.free.bb&&!FSTEPS.every(s=>FS(mm,s.k).res));
-  fin.innerHTML=all?`<div class="fin"><p class="yay">Body ${S.free.bb+1} is complete!</p><button class="btn sm" data-act="f-copy">Copy paragraph</button>${nx>=0?`<button class="btn sm alt" data-act="f-bb" data-v="${nx}">Write Body ${nx+1} →</button>`:`<button class="btn sm alt" data-act="f-stage" data-v="pick">Choose another topic</button>`}</div>`:''}
+ const fin=$('#ffin');if(fin){const all=FSTEPS.every(s=>FS(m,s.k).res);const nx=d.majors.findIndex((mm,j)=>j!==FST().bb&&!FSTEPS.every(s=>FS(mm,s.k).res));
+  fin.innerHTML=all?`<div class="fin"><p class="yay">Body ${FST().bb+1} is complete!</p><button class="btn sm" data-act="f-copy">Copy paragraph</button>${nx>=0?`<button class="btn sm alt" data-act="f-bb" data-v="${nx}">Write Body ${nx+1} →</button>`:`<button class="btn sm alt" data-act="f-stage" data-v="pick">Choose another topic</button>`}</div>`:''}
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act^="f-"]');if(!el||el.disabled)return;
- const a=el.dataset.act,v=el.dataset.v,F=S.free;
+ const a=el.dataset.act,v=el.dataset.v,F=FST();
  if(a!=='f-reset') pending=null;
  let top=false,focus=false;
  switch(a){
@@ -986,12 +1000,12 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  if(e.target.id!=='ftext')return;
- const d=FD(),m=d.majors[S.free.bb],x=FS(m,FSTEPS[S.free.step].k);x.text=e.target.value.slice(0,400);save();freeRefresh();
+ const d=FD(),m=d.majors[FST().bb],x=FS(m,FSTEPS[FST().step].k);x.text=e.target.value.slice(0,400);save();freeRefresh();
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='ftext'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();const b=$('#fchk');if(b&&!b.disabled)b.click();else{const n=document.querySelector('[data-act="f-next"]');if(n)n.click()}}});
 
-let PREFILL='';
-try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z0-9]{4}$/.test(q)){PREFILL=q.toUpperCase();if(!S.room.role||S.room.code!==PREFILL)S.view='room'}}catch(e){}
+let PREFILL='',PREFILL_MODE='';
+try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z0-9]{4}$/.test(q)){PREFILL=q.toUpperCase();PREFILL_MODE=new URLSearchParams(location.search).get('mode')==='free'?'free':'';if(!S.room.role||S.room.code!==PREFILL)S.view='room'}}catch(e){}
 render();
 if(S.room.role) connectRoom();
 
