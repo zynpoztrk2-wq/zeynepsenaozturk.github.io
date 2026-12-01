@@ -822,13 +822,23 @@ function britishOK(word,reps){
  const alts=[w.replace(/our/g,'or'),w.replace(/isation/g,'ization').replace(/ise/g,'ize').replace(/ising/g,'izing').replace(/ised/g,'ized'),w.replace(/yse/g,'yze'),w.replace(/tre$/,'ter'),w.replace(/lled$/,'led').replace(/lling$/,'ling').replace(/ller$/,'ler'),w.replace(/ogue$/,'og'),w.replace(/ence$/,'ense'),w.replace(/mme$/,'m')];
  return (reps||[]).some(r=>alts.includes(String(r.value||'').toLowerCase())&&String(r.value||'').toLowerCase()!==w);
 }
+function extraGrammar(text){
+ const e=[];let m;
+ const pl=/\b(people|they|we|students|children|families|parents|workers|employees|individuals|teenagers|users|customers|citizens|companies|governments|owners)\s+(is|was|has|does|doesn't|doesn’t)\b/i;
+ if((m=text.match(pl))){const f={is:'are',was:'were',has:'have',does:'do',"doesn't":"don't",'doesn’t':'don’t'}[m[2].toLowerCase()];e.push({wrong:m[0],fix:m[1]+' '+f,why:'Agreement: a plural subject needs a plural verb.'})}
+ const md=/\b(can|could|may|might|should|must|will|would)\s+to\s+([a-z]+)/i;
+ if((m=text.match(md))) e.push({wrong:m[0],fix:m[1]+' '+m[2],why:'No “to” after can / may / should / will.'});
+ const sg=/\b(shopping|technology|social media|working|cycling|recycling|volunteering|fashion|transport|it|he|she)\s+(save|help|make|give|cause|create|allow|reduce|improve|provide|offer|lead|need|have|do|go|become|mean|take|bring|keep|spend|cost|use|show|teach|change|affect|increase)\b/i;
+ if((m=text.match(sg))){const v=m[2].toLowerCase(),f=v==='have'?'has':v==='do'?'does':v==='go'?'goes':/(s|sh|ch|x)$/.test(v)?v+'es':v+'s';e.push({wrong:m[0],fix:m[1]+' '+f,why:'Agreement: a singular subject needs a verb with -s.'})}
+ return e;
+}
 async function ltErrors(text){
  const body=new URLSearchParams({text,language:'en-US',disabledCategories:'TYPOGRAPHY,STYLE,REDUNDANCY',level:'default'});
  let r;try{r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body})}catch(e){throw {code:'down'}}
  if(r.status===429) throw {code:'rate'};
  if(!r.ok) throw {code:'down'};
  const j=await r.json();
- return (j.matches||[]).filter(m=>!(m.rule&&m.rule.issueType==='misspelling'&&britishOK(text.substr(m.offset,m.length),m.replacements))).slice(0,6)
+ return (j.matches||[]).filter(m=>!(m.rule&&/^COMMA_COMPOUND_SENTENCE/.test(m.rule.id||''))&&!(m.rule&&m.rule.issueType==='misspelling'&&britishOK(text.substr(m.offset,m.length),m.replacements))).slice(0,6)
   .map(m=>({wrong:text.substr(m.offset,m.length)||'…',fix:(m.replacements&&m.replacements[0]&&String(m.replacements[0].value))||'',why:String(m.shortMessage||m.message||'').slice(0,140)}));
 }
 async function aiResult(k,text,t,mj,d,m){
@@ -871,6 +881,7 @@ async function fCheck(){
   if(eng==='ai') res=await aiResult(st.k,text,t,mj,d,m);
   else{
    let errs=eng==='lt'?await ltErrors(text):basicErrors(text);
+   errs=errs.concat(extraGrammar(text).filter(e=>!errs.some(x=>e.wrong.toLowerCase().includes(x.wrong.toLowerCase())||x.wrong.toLowerCase().includes(e.wrong.toLowerCase()))));
    errs=errs.concat(styleErrors(text).filter(e=>!errs.some(x=>x.wrong.toLowerCase()===e.wrong.toLowerCase())));
    const sc=structureCheck(st.k,text,mj),rc=relevanceCheck(st.k,text,t,mj,d,m),g=Math.max(0,6-2*errs.length);
    res={g,s:sc.p,r:rc.p,score:g+sc.p+rc.p,errors:errs,snote:sc.note,rnote:rc.note,corrected:'',engine:eng};
