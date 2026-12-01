@@ -193,6 +193,38 @@ main{max-width:900px;margin:0 auto;padding:0 16px 4rem}
 .row.empty{background:transparent;color:var(--cream);border:2.5px dashed rgba(251,243,230,.45);box-shadow:none}
 .row.empty .tm{color:var(--cream);opacity:.85}
 .row.empty .sc,.row.empty .rk{opacity:.45}
+.r-x{background:#fbd3f1}
+.dots7{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:640px){.dots7{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.dots7 li{flex:0 0 4.6rem;scroll-snap-align:start}}
+.maj.sel{box-shadow:inset 0 0 0 3px var(--blue),0 4px 0 rgba(0,0,40,.22)}
+.maj .ptag{justify-self:start;background:var(--blue)}
+.hintline{font-weight:700;opacity:.9}
+.fpts{margin-left:auto;font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:1.8rem;color:var(--orange);white-space:nowrap}
+.sugg{display:block;margin-top:.35rem;color:var(--blue);font-weight:800}
+.idea .link2{min-height:32px;padding:0 .2rem;color:var(--blue)}
+.chkrow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.7rem}
+.engine{font-size:.82rem;font-weight:700;color:var(--muted)}
+.engine a{color:var(--blue)}
+.fb{margin-top:.8rem;border-radius:14px;padding:.75rem .9rem;background:#fff;border:2.5px solid var(--line)}
+.fb.good{border-color:var(--green);background:#eef9f2}
+.fb.bad{border-color:var(--coral);background:#fdeee9}
+.fbhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem}
+.fbscore{font-family:Chewy,'Arial Rounded MT Bold',Nunito,sans-serif;font-size:2.2rem;line-height:1;color:var(--ink)}
+.fbscore small{font-size:1.1rem;color:var(--muted)}
+.fbparts{font-weight:800;color:var(--muted);font-size:.92rem}
+.errs{margin:.5rem 0 .2rem;padding-left:1.1rem;display:grid;gap:.25rem}
+.errs s{color:#a3342a;text-decoration-thickness:2px}
+.errs b{color:var(--green)}
+.errs small{color:var(--muted);font-weight:600}
+.fbn{margin:.35rem 0 0;font-size:.95rem}
+.fbn.ok{color:var(--green);font-weight:800}
+.fbn.corr{background:#f3efe6;border-radius:10px;padding:.4rem .6rem}
+.fbn.stale{color:#a3342a;font-weight:800}
+#ftext{width:100%;min-height:5.4rem;border:2.5px solid var(--line);border-radius:14px;padding:.75rem .9rem;font:600 1.14rem/1.5 Nunito,sans-serif;color:var(--ink);background:#fff;resize:vertical}
+#ftext:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(58,64,216,.2)}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0 .65rem}
+.chip{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;padding:.3rem .9rem;font-weight:800;font-size:.95rem;min-height:44px}
+.chip:hover{background:var(--blue);color:var(--cream)}
 
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,calc(100% + 2rem));opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--cream);font-weight:800;padding:.7rem 1.2rem;border-radius:14px;transition:transform .25s,opacity .25s,visibility .25s;z-index:9;max-width:90vw}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
@@ -211,6 +243,7 @@ main{max-width:900px;margin:0 auto;padding:0 16px 4rem}
     <button data-act="view" data-v="topics">Topics</button>
     <button data-act="view" data-v="outline">Outline</button>
     <button data-act="view" data-v="build">Body Practice</button>
+    <button data-act="view" data-v="free">Free Writing</button>
     <button data-act="view" data-v="room">Room</button>
   </nav>
 </header>
@@ -642,12 +675,13 @@ function roomHTML(){
 function render(){
  const R=S.room;
  if(S.view==='room'&&R.role==='team'){if(R.stage!=='pick'&&!T())R.stage='pick';if(R.stage==='build'&&!doneCount())R.stage='outline'}
- if(S.view!=='topics'&&S.view!=='room'&&!T()) S.view='topics';
+ if(S.view!=='topics'&&S.view!=='room'&&S.view!=='free'&&!T()) S.view='topics';
  if(S.view==='build'&&!doneCount()) S.view='outline';
  document.querySelectorAll('.tabs button').forEach(el=>{const v=el.dataset.v,on=v===S.view;
   let dis=false;if(v==='outline'||v==='build'){const keep=S.view;S.view='topics';dis=v==='outline'?!T():!doneCount();S.view=keep}
   el.classList.toggle('on',on);el.setAttribute('aria-disabled',String(dis));if(on)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
- $('#app').innerHTML=S.view==='room'?roomHTML():S.view==='outline'?outlineHTML():S.view==='build'?buildHTML():topicsHTML();
+ $('#app').innerHTML=S.view==='free'?freeHTML():S.view==='room'?roomHTML():S.view==='outline'?outlineHTML():S.view==='build'?buildHTML():topicsHTML();
+ if(S.view==='free') freeRefresh();
  lastBad=null;lastGot=null;lastTile=null;save();announce();
 }
 function copy(x){
@@ -711,6 +745,240 @@ document.addEventListener('click',e=>{
  render();
  if(top) window.scrollTo(0,0);
 });
+
+/* ---------- Free Writing: students write every sentence; each one is checked and scored ---------- */
+const FSTEPS=[
+ {k:'ts',r:'ts',short:'Topic sentence',name:'Topic sentence',do:'State the major reason in a full sentence. Start with a sequence word.',role:'Topic sentence of the body. It must start with a sequence word (Firstly / Secondly / Finally / The first reason is that …) and state the major reason.'},
+ {k:'m1',r:'m',short:'Minor 1',name:'Minor support 1',do:'Write your first minor idea. It must support the major reason.',role:'Minor support 1: one idea that supports the major reason. It is not an example.'},
+ {k:'m1b',r:'x',short:'Explain 1',name:'Explain minor support 1',do:'Explain minor support 1: why does it happen, or what does it mean? (because … / This means that …)',role:'Explanation of minor support 1: it says why or how it happens. It does not start a new idea.'},
+ {k:'m1c',r:'e',short:'Example 1',name:'Example for minor support 1',do:'Give a relevant example for minor support 1. Ask: Who? What happens? When? Where? No personal examples.',role:'Example for minor support 1: a relevant, specific, impersonal example (For example / For instance …). No invented statistics.'},
+ {k:'m2',r:'m',short:'Minor 2',name:'Minor support 2',do:'Write your second minor idea. Start with an addition linker.',role:'Minor support 2: a second idea that supports the major reason. It must start with an addition linker (Moreover / Furthermore / In addition / Also).'},
+ {k:'m2b',r:'x',short:'Explain 2',name:'Explain minor support 2',do:'Explain minor support 2: why does it happen, or what does it mean?',role:'Explanation of minor support 2: it says why or how it happens. It does not start a new idea.'},
+ {k:'m2c',r:'e',short:'Example 2',name:'Example for minor support 2',do:'Give a relevant example for minor support 2. No personal examples, no invented statistics.',role:'Example for minor support 2: a relevant, specific, impersonal example (For example / For instance …). No invented statistics.'}
+];
+const F_SEQ=[/^(firstly|first of all|first|to begin with|the first|one)\b/i,/^(secondly|second|next|the second|another)\b/i,/^(thirdly|third|finally|lastly|the third|the final|the last)\b/i];
+const F_ADD=/^(moreover|furthermore|in addition|also|besides|additionally|as well as|what is more)\b/i;
+const F_EX=/\b(for example|for instance|such as|especially|e\.g\.)\b/i;
+const F_EXP=/\b(because|since|due to|this means|this is why|as a result|therefore|so that|which means|in other words|consequently|thus|in this way)\b|,\s*so\b/i;
+const F_PRON=/\b(I|me|my|mine|we|us|our|you|your)\b/i;
+const F_CONTR=/\b[a-z]+n['’]t\b|\b(it|that|there|they|we|you|i|he|she|what|who)['’](s|re|ll|ve|m|d)\b/i;
+const F_STOP=new Set('the a an and or of to in on for with from that this these those their there they them is are was were be been being have has had can may might could should would will about into than then more most very much many some such also not but its it as by at people because which when where what who'.split(' '));
+const stems=s=>new Set((String(s).toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!F_STOP.has(w)).map(w=>w.slice(0,5)));
+const overlap=(a,b)=>{const B=stems(b);for(const w of stems(a))if(B.has(w))return true;return false};
+
+if(!S.free||typeof S.free!=='object') S.free={topic:null,data:{},bb:0,step:0,stage:'pick'};
+const FT=()=>TOPICS.find(t=>t.id===S.free.topic);
+const FD=()=>{const id=S.free.topic;return S.free.data[id]||(S.free.data[id]={majors:[],s:{}})};
+const FS=(m,k)=>{const d=FD(),key=m+'-'+k;return d.s[key]||(d.s[key]={text:'',res:null,checked:''})};
+let SAMPLE=null,fChecking=false,fErr='',fIdea=false;
+if(NETMODE==='room') claude.use('sample').then(s=>{SAMPLE=s;if(S.view==='free'&&S.free.stage==='write')freeRefresh()}).catch(()=>{});
+const ENGINE=()=>NETMODE==='room'?(SAMPLE?'ai':'basic'):'lt';
+function fTotal(d){let n=0;d.majors.forEach(m=>FSTEPS.forEach(st=>{const x=d.s[m+'-'+st.k];if(x&&x.res)n+=x.res.score}));return n}
+function fWritten(d){let n=0;d.majors.forEach(m=>FSTEPS.forEach(st=>{const x=d.s[m+'-'+st.k];if(x&&x.text.trim())n++}));return n}
+
+function fStarters(k){
+ const i=S.free.bb,n=FD().majors.length;
+ if(k==='ts'){const L=[['Firstly, ','First of all, ','The first reason is that '],['Secondly, ','Another reason is that ','The second reason is that '],['Finally, ','Thirdly, ','The final reason is that ']][Math.min(i,2)].slice();if(i===1&&n===2)L.push('Finally, ');return L}
+ if(k==='m1') return ['can ','may ','often ','tend to '];
+ if(k==='m2') return ['Moreover, ','Furthermore, ','In addition, ','Also, '];
+ if(k==='m1b'||k==='m2b') return ['This is because ','This means that ','because ','As a result, '];
+ return ['For example, ','For instance, ',', such as '];
+}
+function fPrevKey(k){return {m1b:'m1',m1c:'m1',m2b:'m2',m2c:'m2',m1:'ts',m2:'ts'}[k]||null}
+
+/* ----- checking ----- */
+function structureCheck(k,text,mj){
+ const i=S.free.bb,n=FD().majors.length,w=words(text);let p=0,note='';
+ if(k==='ts'){const seq=F_SEQ[Math.min(i,2)].test(text)||(i>0&&i===n-1&&F_SEQ[2].test(text));const maj=overlap(text,mj.kw);p=(seq?1:0)+(maj?1:0);
+  note=seq&&maj?'It starts with a sequence word and states the major reason.':!seq?`Start with a sequence word: ${['Firstly, …','Secondly, … / Another reason is that …','Finally, …'][Math.min(i,2)]}`:`State the major reason (“${mj.kw}”) more clearly.`}
+ else if(k==='m1'||k==='m2'){const ex=/^(for example|for instance)/i.test(text);const lk=k==='m2'?F_ADD.test(text):!F_ADD.test(text)&&!/^(firstly|secondly|finally)/i.test(text);p=(lk?1:0)+(!ex&&w>=6?1:0);
+  note=ex?'This should be an idea, not an example. Save the example for later.':k==='m2'&&!lk?'Start minor support 2 with an addition linker: Moreover, / Furthermore, / In addition,':k==='m1'&&!lk?'Minor support 1 doesn’t need an addition linker or a sequence word.':w<6?'Develop the idea a little more.':'It works as a minor support.'}
+ else if(k==='m1b'||k==='m2b'){const ex=/^(for example|for instance)/i.test(text);const sig=F_EXP.test(text);p=(!ex?1:0)+(sig||w>=9?1:0);
+  note=ex?'This step explains the idea; the example comes next.':sig||w>=9?'It explains the minor support.':'Explain why or how: try because … / This means that …'}
+ else{const ex=F_EX.test(text);p=(ex?1:0)+(w>=7?1:0);note=ex&&w>=7?'It gives a clear example.':!ex?'Signal the example: For example, … / For instance, …':'Make the example more specific: who, what, where?'}
+ return {p,note};
+}
+function relevanceCheck(k,text,t,mj,d,m){
+ const prevK=fPrevKey(k),prev=prevK?FS(m,prevK).text:'';
+ const pool=[mj.kw,mj.ok.join(' '),t.thesis,t.q,prev].join(' ');
+ const ok=overlap(text,pool);
+ return ok?{p:2,note:'It stays on the topic of this body.'}:{p:1,note:prev?`Make the link clearer. Use a key word from: “${prev.slice(0,80)}”`:`Make the link to “${mj.kw}” clearer.`};
+}
+function styleErrors(text){
+ const e=[];
+ if(F_PRON.test(text.replace(/\bUS\b/g,''))) e.push({wrong:(text.replace(/\bUS\b/g,'').match(F_PRON)||[''])[0],fix:'people / students / individuals',why:'Academic style: avoid I / we / you.'});
+ const c=text.match(F_CONTR); if(c) e.push({wrong:c[0],fix:'full form (cannot, it is …)',why:'Academic style: no short forms.'});
+ return e;
+}
+function basicErrors(text){
+ const e=[];
+ if(/^[a-z]/.test(text)) e.push({wrong:text.split(/\s+/)[0],fix:text[0].toUpperCase()+text.split(/\s+/)[0].slice(1),why:'Start with a capital letter.'});
+ if(!/[.!?]["”’)]?$/.test(text)) e.push({wrong:text.split(/\s+/).pop(),fix:text.split(/\s+/).pop()+'.',why:'End the sentence with a full stop.'});
+ if(/\si\s/.test(' '+text+' ')) e.push({wrong:'i',fix:'I',why:'Capital I.'});
+ return e;
+}
+function britishOK(word,reps){
+ const w=String(word).toLowerCase();
+ const alts=[w.replace(/our/g,'or'),w.replace(/isation/g,'ization').replace(/ise/g,'ize').replace(/ising/g,'izing').replace(/ised/g,'ized'),w.replace(/yse/g,'yze'),w.replace(/tre$/,'ter'),w.replace(/lled$/,'led').replace(/lling$/,'ling').replace(/ller$/,'ler'),w.replace(/ogue$/,'og'),w.replace(/ence$/,'ense'),w.replace(/mme$/,'m')];
+ return (reps||[]).some(r=>alts.includes(String(r.value||'').toLowerCase())&&String(r.value||'').toLowerCase()!==w);
+}
+async function ltErrors(text){
+ const body=new URLSearchParams({text,language:'en-US',disabledCategories:'TYPOGRAPHY,STYLE,REDUNDANCY',level:'default'});
+ let r;try{r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body})}catch(e){throw {code:'down'}}
+ if(r.status===429) throw {code:'rate'};
+ if(!r.ok) throw {code:'down'};
+ const j=await r.json();
+ return (j.matches||[]).filter(m=>!(m.rule&&m.rule.issueType==='misspelling'&&britishOK(text.substr(m.offset,m.length),m.replacements))).slice(0,6)
+  .map(m=>({wrong:text.substr(m.offset,m.length)||'…',fix:(m.replacements&&m.replacements[0]&&String(m.replacements[0].value))||'',why:String(m.shortMessage||m.message||'').slice(0,140)}));
+}
+async function aiResult(k,text,t,mj,d,m){
+ const st=FSTEPS.find(x=>x.k===k),i=S.free.bb;
+ const para=FSTEPS.map(x=>FS(m,x.k)).filter(x=>x.text.trim()&&x!==FS(m,k)).map(x=>x.text.trim()).join(' ');
+ const prevK=fPrevKey(k),prev=prevK?FS(m,prevK).text.trim():'';
+ const prompt=`You check ONE sentence written by a B2-level EFL student (Turkish university prep school) for a body paragraph of an opinion essay. Be fair and encouraging, and judge it as a B2 learner's sentence.
+
+Essay question: ${t.q}
+Thesis: ${t.thesis}
+This is body paragraph ${i+1} of ${d.majors.length}. Its major reason: "${mj.kw}"
+Role of this sentence: ${st.role}
+${prev?`It follows and supports this sentence: "${prev}"`:''}
+Paragraph so far: "${para||'(nothing yet)'}"
+
+Student sentence: "${text}"
+
+Score it out of 10:
+- grammar 0-6: grammar, spelling, punctuation and word choice. 6 = no errors; take off 2 points per error (minimum 0). Academic-style problems (I / we / you, contractions, informal words) count as errors.
+- structure 0-2: does it do the job of its role (signal words included)?
+- relevance 0-2: does it support the major reason and the sentence it follows?
+List each error with the exact wrong words from the student's sentence. Correct only errors; do not rewrite the student's ideas. Notes must be short and simple for a B2 student.
+
+Reply with only JSON:
+{"grammar":6,"structure":2,"relevance":2,"errors":[{"wrong":"exact words","fix":"correction","why":"short reason"}],"structure_note":"one short sentence","relevance_note":"one short sentence","corrected":"the full sentence with only the errors corrected"}`;
+ const j=await SAMPLE.json(prompt,{modelTier:'quick',cache:false});
+ const n=(v,mx)=>Math.max(0,Math.min(mx,Math.round(Number(v)||0)));
+ const errs=Array.isArray(j&&j.errors)?j.errors.slice(0,6).map(e=>({wrong:String(e&&e.wrong||'').slice(0,80),fix:String(e&&e.fix||'').slice(0,80),why:String(e&&e.why||'').slice(0,140)})).filter(e=>e.wrong||e.fix):[];
+ const g=n(j&&j.grammar,6),s=n(j&&j.structure,2),r=n(j&&j.relevance,2);
+ return {g,s,r,score:g+s+r,errors:errs,snote:String(j&&j.structure_note||'').slice(0,200),rnote:String(j&&j.relevance_note||'').slice(0,200),corrected:String(j&&j.corrected||'').slice(0,400),engine:'ai'};
+}
+async function fCheck(){
+ const t=FT(),d=FD(),m=d.majors[S.free.bb],mj=t.majors[m],st=FSTEPS[S.free.step],x=FS(m,st.k),text=x.text.trim().replace(/\s+/g,' ');
+ if(words(text)<3){toast('Write a full sentence first.');return}
+ if(fChecking)return;
+ fChecking=true;fErr='';freeRefresh();
+ let res;
+ try{
+  const eng=ENGINE();
+  if(eng==='ai') res=await aiResult(st.k,text,t,mj,d,m);
+  else{
+   let errs=eng==='lt'?await ltErrors(text):basicErrors(text);
+   errs=errs.concat(styleErrors(text).filter(e=>!errs.some(x=>x.wrong.toLowerCase()===e.wrong.toLowerCase())));
+   const sc=structureCheck(st.k,text,mj),rc=relevanceCheck(st.k,text,t,mj,d,m),g=Math.max(0,6-2*errs.length);
+   res={g,s:sc.p,r:rc.p,score:g+sc.p+rc.p,errors:errs,snote:sc.note,rnote:rc.note,corrected:'',engine:eng};
+  }
+ }catch(e){
+  const c=e&&e.code;
+  fErr=c==='rate'||c==='rate_limited'?'Too many checks right now. Wait about 20 seconds and try again.':c==='not_granted'||c==='sampling_disabled'?'The Claude grammar check is not allowed in this view.':c==='invalid_json'?'The check came back unclear. Press Check again.':'The grammar check is not available right now. Try again in a moment.';
+  if(c==='not_granted'||c==='sampling_disabled') SAMPLE=null;
+  fChecking=false;freeRefresh();return;
+ }
+ x.res=res;x.checked=text;fChecking=false;save();freeRefresh();
+ if(res.score>=9) toast(`${res.score}/10 — great sentence!`);
+}
+
+/* ----- views ----- */
+function freeHTML(){
+ const F=S.free;
+ if(!FT()) F.stage='pick';
+ if(F.stage==='write'&&FD().majors.length<1) F.stage='majors';
+ if(F.stage==='pick') return `<section class="hero"><h1>Free Writing</h1><p>Choose a topic and the major reasons. Then write the body yourself, sentence by sentence. Each sentence is checked and scored out of 10.</p></section>
+ <div class="grid">${TOPICS.map(t=>{const d=F.data[t.id];const st=!d||!d.majors.length?'New':`${fWritten(d)}/${d.majors.length*7} sentences · ${fTotal(d)} pts`;
+  return `<button class="tcard c-${t.c}" data-act="f-topic" data-v="${t.id}">${shape(t.sh,t.shc)}<span class="tt">${esc(t.title)}</span><span class="tq">${esc(t.q)}</span><span class="tstat">${esc(st)}</span></button>`}).join('')}</div>`;
+ const t=FT(),d=FD();
+ if(F.stage==='majors') return `<div class="top2"><button class="back" data-act="f-stage" data-v="pick">← Topics</button><h2>${esc(t.title)}</h2></div>
+ <p class="q">${esc(t.q)} Use specific reasons and examples to explain your choice.</p>
+ <div class="piece thesis"><span class="ptag">Thesis</span><p class="big">${esc(t.thesis)}</p></div>
+ <div class="tray"><h3>Choose 2 or 3 major reasons</h3><p>The order you pick them is the order of the bodies. Each body: a topic sentence, then three sentences for each minor support (idea, explanation, example).</p>
+ <div class="majors">${t.majors.map((mj,i)=>{const pos=d.majors.indexOf(i);return `<button class="maj${pos>=0?' sel':''}" data-act="f-major" data-v="${i}" aria-pressed="${pos>=0}">${pos>=0?`<span class="ptag">Body ${pos+1}</span>`:''}<b>${esc(mj.kw)}</b><small>${esc(mj.asp)}</small></button>`}).join('')}</div></div>
+ <div class="cta"><button class="btn" data-act="f-stage" data-v="write"${d.majors.length>=2?'':' disabled'}>Start writing →</button>${d.majors.length<2?'<span class="hintline">Pick at least 2.</span>':''}${fWritten(d)?(pending==='freset'?`<span class="confirm">Delete all sentences for this topic? <button class="btn sm alt" data-act="f-reset" data-v="yes">Yes, delete</button><button class="link" data-act="cancel">No</button></span>`:`<button class="link" data-act="f-reset">Start again</button>`):''}</div>`;
+ if(F.bb>=d.majors.length) F.bb=0;
+ const m=d.majors[F.bb],mj=t.majors[m],st=FSTEPS[F.step],x=FS(m,st.k);
+ const prevK=fPrevKey(st.k),prev=prevK?FS(m,prevK).text.trim():'';
+ let idea;
+ if(st.k==='ts') idea=`<span>Major reason:</span> ${esc(mj.kw)}`;
+ else if(st.k==='m1'||st.k==='m2') idea=`<span>Your own idea that supports:</span> ${esc(mj.kw)}${fIdea?`<span class="sugg">Idea: ${esc(mj.ok[st.k==='m1'?0:1])}</span>`:` <button class="link2" data-act="f-idea">Need an idea?</button>`}`;
+ else idea=`<span>${st.k.endsWith('b')?'Explain':'Give an example for'}:</span> ${esc(prev||'(write the minor support first)')}`;
+ const eng=ENGINE();
+ return `<div class="top2"><button class="back" data-act="f-stage" data-v="majors">← Major reasons</button><h2>Free Writing</h2><span class="fpts" id="fscore">${fTotal(d)} pts</span></div>
+ <div class="bpills">${d.majors.map((mm,j)=>`<button class="bp${j===F.bb?' on':''}" data-act="f-bb" data-v="${j}">Body ${j+1} · ${esc(t.majors[mm].kw)}</button>`).join('')}</div>
+ <div class="mini"><div><b>Thesis</b>${esc(t.thesis)}</div><div><b>Major</b>${esc(mj.kw)}</div></div>
+ <ol class="dots dots7" id="fdots">${FSTEPS.map((s,j)=>{const y=FS(m,s.k);return `<li><button class="dot${j===F.step?' on':''}${y.res?' done':''}" data-act="f-step" data-v="${j}" aria-label="${s.short}"><i>${y.res?y.res.score:j+1}</i><span>${s.short}</span></button></li>`}).join('')}</ol>
+ <section class="card"><span class="ptag">Sentence ${F.step+1} of 7</span><h3>${st.name}</h3><p class="do">${st.do}</p><p class="idea">${idea}</p>
+ <div class="chips">${fStarters(st.k).map(v=>`<button class="chip" data-act="f-ins" data-v="${esc(v)}">${esc(v.replace(/^,\s*/,'').trim())}</button>`).join('')}</div>
+ <textarea id="ftext" aria-label="${st.name}" placeholder="Write one sentence…">${esc(x.text)}</textarea>
+ <div class="chkrow"><button class="btn sm" id="fchk" data-act="f-check">Check</button><span class="engine">${eng==='ai'?'Checked by Claude':eng==='lt'?'Grammar check by <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>':'Basic check (grammar check needs Claude)'}</span></div>
+ <div id="ffb"></div>
+ <div class="nav"><button class="btn sm alt" data-act="f-prev"${F.step?'':' disabled'}>← Back</button><button class="btn sm" data-act="f-next">${F.step===6?'Done':'Next →'}</button></div></section>
+ <section class="card paper" id="fpaper"><div class="phead2"><h3>Body ${F.bb+1}</h3><span class="wc" id="fwc"></span></div><p class="pv" id="fpv"></p>
+ <div class="legend"><span class="r-ts">Topic sentence</span><span class="r-m">Minor support</span><span class="r-x">Explanation</span><span class="r-e">Example</span></div><div id="ffin"></div></section>`;
+}
+function fbHTML(x){
+ if(fChecking) return `<div class="fb"><p class="fbn">Checking…</p></div>`;
+ if(fErr) return `<div class="fb bad"><p class="fbn">${esc(fErr)}</p></div>`;
+ const r=x.res;if(!r) return '';
+ const stale=x.checked!==x.text.trim().replace(/\s+/g,' ');
+ return `<div class="fb${r.score>=8?' good':''}"><div class="fbhead"><span class="fbscore">${r.score}<small>/10</small></span><span class="fbparts">Grammar ${r.g}/6 · Structure ${r.s}/2 · Relevance ${r.r}/2</span></div>
+ ${r.errors.length?`<ul class="errs">${r.errors.map(e=>`<li><s>${esc(e.wrong)}</s>${e.fix?` → <b>${esc(e.fix)}</b>`:''}${e.why?` <small>${esc(e.why)}</small>`:''}</li>`).join('')}</ul>`:'<p class="fbn ok">No grammar mistakes found.</p>'}
+ <p class="fbn"><b>Structure:</b> ${esc(r.snote)}</p><p class="fbn"><b>Relevance:</b> ${esc(r.rnote)}</p>
+ ${r.corrected&&r.corrected!==x.checked?`<p class="fbn corr"><b>Corrected:</b> ${esc(r.corrected)}</p>`:''}
+ ${stale?'<p class="fbn stale">You changed the sentence. Press Check again for a new score.</p>':''}</div>`;
+}
+function freeRefresh(){
+ if(S.view!=='free'||S.free.stage!=='write'||!FT())return;
+ const t=FT(),d=FD(),m=d.majors[S.free.bb],st=FSTEPS[S.free.step],x=FS(m,st.k);
+ const fb=$('#ffb');if(fb)fb.innerHTML=fbHTML(x);
+ const chk=$('#fchk');if(chk){const same=x.res&&x.checked===x.text.trim().replace(/\s+/g,' ');chk.disabled=fChecking||words(x.text)<3||!!same;chk.textContent=fChecking?'Checking…':x.res?'Check again':'Check'}
+ const sc=$('#fscore');if(sc)sc.textContent=fTotal(d)+' pts';
+ document.querySelectorAll('#fdots .dot').forEach((el,j)=>{const y=FS(m,FSTEPS[j].k);el.classList.toggle('done',!!y.res);el.querySelector('i').textContent=y.res?y.res.score:String(j+1)});
+ const pv=$('#fpv');if(pv)pv.innerHTML=FSTEPS.map((s,j)=>{const y=FS(m,s.k),v=y.text.trim(),cur=j===S.free.step?' cur':'';return v?`<span class="ps r-${s.r}${cur}" data-act="f-step" data-v="${j}">${esc(v)}</span>`:`<span class="ps gh${cur}" data-act="f-step" data-v="${j}">[${s.short.toLowerCase()}]</span>`}).join(' ');
+ const txt=FSTEPS.map(s=>FS(m,s.k).text.trim()).filter(Boolean).join(' ');
+ const wc=$('#fwc');if(wc){let b=0;FSTEPS.forEach(s=>{const y=FS(m,s.k);if(y.res)b+=y.res.score});wc.textContent=`${words(txt)} words · ${b}/70 pts`}
+ const fin=$('#ffin');if(fin){const all=FSTEPS.every(s=>FS(m,s.k).res);const nx=d.majors.findIndex((mm,j)=>j!==S.free.bb&&!FSTEPS.every(s=>FS(mm,s.k).res));
+  fin.innerHTML=all?`<div class="fin"><p class="yay">Body ${S.free.bb+1} is complete!</p><button class="btn sm" data-act="f-copy">Copy paragraph</button>${nx>=0?`<button class="btn sm alt" data-act="f-bb" data-v="${nx}">Write Body ${nx+1} →</button>`:`<button class="btn sm alt" data-act="f-stage" data-v="pick">Choose another topic</button>`}</div>`:''}
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act^="f-"]');if(!el||el.disabled)return;
+ const a=el.dataset.act,v=el.dataset.v,F=S.free;
+ if(a!=='f-reset') pending=null;
+ let top=false,focus=false;
+ switch(a){
+  case 'f-topic': F.topic=v;F.stage=FD().majors.length>=2?'write':'majors';F.bb=0;F.step=0;top=true;break;
+  case 'f-stage': F.stage=v;if(v==='write'){F.bb=0;const d=FD(),m=d.majors[0];const j=FSTEPS.findIndex(s=>!FS(m,s.k).res);F.step=j<0?0:j}top=true;break;
+  case 'f-major':{const d=FD(),i=+v,p=d.majors.indexOf(i);if(p>=0)d.majors.splice(p,1);else if(d.majors.length<3)d.majors.push(i);else{toast('You can choose up to 3 major reasons.');return}break}
+  case 'f-reset': if(v==='yes'){delete F.data[F.topic];pending=null;F.stage='majors';toast('Sentences deleted.')}else pending='freset';break;
+  case 'f-bb':{F.bb=+v;const m=FD().majors[F.bb];const j=FSTEPS.findIndex(s=>!FS(m,s.k).res);F.step=j<0?0:j;fIdea=false;fErr='';focus=true;break}
+  case 'f-step': F.step=+v;fIdea=false;fErr='';focus=true;break;
+  case 'f-prev': F.step=Math.max(0,F.step-1);fIdea=false;fErr='';focus=true;break;
+  case 'f-next': if(F.step<6){F.step++;fIdea=false;fErr='';focus=true;break}
+   {const p=$('#fpaper');if(p)p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}return;
+  case 'f-idea': fIdea=true;break;
+  case 'f-ins':{const ta=$('#ftext');if(!ta)return;const s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s;let before=ta.value.slice(0,s),after=ta.value.slice(en),val=v;
+   if(/^,/.test(val))before=before.replace(/\s+$/,'');else if(before&&!/\s$/.test(before))val=' '+val;
+   if(!before&&/^[A-Z]/.test(val)&&/^[A-Z][a-z]/.test(after))after=after[0].toLowerCase()+after.slice(1);
+   ta.value=before+val+after;const p=(before+val).length;ta.focus();ta.setSelectionRange(p,p);ta.dispatchEvent(new Event('input',{bubbles:true}));return}
+  case 'f-check': fCheck();return;
+  case 'f-copy':{const m=FD().majors[F.bb];copy(FSTEPS.map(s=>FS(m,s.k).text.trim()).filter(Boolean).join(' '));return}
+  default: return;
+ }
+ render();
+ if(top) window.scrollTo(0,0);
+ if(focus){const ta=$('#ftext');if(ta){ta.focus({preventScroll:true});const n=ta.value.length;ta.setSelectionRange(n,n)}}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id!=='ftext')return;
+ const d=FD(),m=d.majors[S.free.bb],x=FS(m,FSTEPS[S.free.step].k);x.text=e.target.value.slice(0,400);save();freeRefresh();
+});
+document.addEventListener('keydown',e=>{if(e.target.id==='ftext'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();const b=$('#fchk');if(b&&!b.disabled)b.click();else{const n=document.querySelector('[data-act="f-next"]');if(n)n.click()}}});
+
 let PREFILL='';
 try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z0-9]{4}$/.test(q)){PREFILL=q.toUpperCase();if(!S.room.role||S.room.code!==PREFILL)S.view='room'}}catch(e){}
 render();
