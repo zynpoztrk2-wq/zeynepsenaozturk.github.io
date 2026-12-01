@@ -115,8 +115,13 @@ body.v-game .toast{bottom:calc(176px + env(safe-area-inset-bottom));width:max-co
 .needs .x2{font:400 13px var(--disp);background:#ff9f1c;color:#fff;padding:1px 6px;border-radius:7px;white-space:nowrap}
 .needs .nm{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fieldbox{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
-.fgrid{width:min(100cqw,150cqh);height:min(100cqh,66.66cqw);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:clamp(5px,1.6cqw,12px);padding:clamp(6px,1.8cqw,14px);background:#6aae33;border:6px solid #c98a4b;border-radius:18px;box-shadow:0 0 0 3px #7a4a22,inset 0 0 0 3px #7a4a22,0 8px 0 3px rgba(74,40,16,.35);touch-action:none;user-select:none;-webkit-user-select:none}
-@container (orientation: portrait){.fgrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);width:min(100cqw,66.66cqh);height:min(100cqh,150cqw)}}
+.fgrid{--lc:3;--lr:2;--c:var(--lc);--r:var(--lr);width:min(100cqw,calc(100cqh*var(--c)/var(--r)));height:min(100cqh,calc(100cqw*var(--r)/var(--c)));display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:clamp(5px,1.6cqw,12px);padding:clamp(6px,1.8cqw,14px);background:#6aae33;border:6px solid #c98a4b;border-radius:18px;box-shadow:0 0 0 3px #7a4a22,inset 0 0 0 3px #7a4a22,0 8px 0 3px rgba(74,40,16,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+@container (orientation: portrait){.fgrid{--c:var(--lr);--r:var(--lc)}}
+.plot.newp{animation:newp .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes newp{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
+.fgrow{margin-top:10px;font:800 13px/1.3 Nunito,sans-serif;color:var(--ink2)}
+.fgrow .pbarw{margin-top:5px}
+.dfield{font:800 15px/1.35 Nunito,sans-serif;margin:10px 0 0;color:var(--ink2)}
 .plot{position:relative;padding:0;border:0;background:transparent;display:block;width:100%;height:100%;border-radius:16px;-webkit-touch-callout:none}
 .plot svg{display:block;width:100%;height:100%;overflow:visible}
 .plot:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 6px var(--ink)}
@@ -563,6 +568,12 @@ const CROPS=[
  {id:'pumpkin',name:'Pumpkin',pl:'pumpkins',grow:4,coins:20,lv:5,u:[1,2]}
 ];
 const NC=CROPS.length,NPLOT=6,RIGHT=10,SHIPBONUS=20,HELPBONUS=5,CANSTEP=3,MAXCANS=2;
+/* fields grow with a student's right answers over the term: [plots, right answers needed] */
+const FIELDS=[[6,0],[9,20],[12,70],[16,150]];
+const fieldSize=r=>{let n=FIELDS[0][0];FIELDS.forEach(([k,a])=>{if(r>=a)n=k});return n};
+const fitSize=len=>{for(const [k] of FIELDS)if(len<=k)return k;return FIELDS[FIELDS.length-1][0]};
+const fieldDims=n=>n<=6?[3,2]:n<=9?[3,3]:n<=12?[4,3]:[4,4];
+const nextField=r=>FIELDS.find(([k,a])=>r<a)||null;
 const CHEERS=[['👏','Great job!'],['🙏','Thank you!'],['🚀','Let’s go!'],['⭐','You’re a star!'],['🌻','Nice farm!']];
 const BUILDINGS=[{id:'coop',lv:2,name:'Chicken coop'},{id:'windmill',lv:3,name:'Windmill'},{id:'cows',lv:4,name:'Cow pasture'},{id:'pond',lv:5,name:'Duck pond'},{id:'bakery',lv:6,name:'Bakery'},{id:'trees',lv:7,name:'Apple orchard'},{id:'balloon',lv:8,name:'Hot-air balloon'}];
 
@@ -726,8 +737,8 @@ if(typeof S.music!=='boolean')S.music=null;
 if(typeof S.pk!=='number'||!PACKS[S.pk])S.pk=0;
 if(!S.seen||typeof S.seen!=='object')S.seen={};
 if(S.cf&&!(S.cf.code&&S.cf.fid))S.cf=null;
-const blankPlots=()=>Array.from({length:NPLOT},()=>({c:-1,g:0,w:0}));
-const validG=G=>G&&(G.mode==='solo'||G.mode==='class')&&Array.isArray(G.refs)&&G.refs.length>0&&G.refs.every(r=>Array.isArray(r)&&TOPICS[r[0]]&&TOPICS[r[0]].qs[r[1]])&&Array.isArray(G.opt)&&G.opt.length===G.refs.length&&Array.isArray(G.plots)&&G.plots.length===NPLOT&&G.plots.every(p=>p&&typeof p.c==='number')&&Array.isArray(G.h)&&G.h.length===NC&&Array.isArray(G.ans)&&typeof G.i==='number'&&(G.mode==='class'||!!normFarm(G.F));
+const blankPlots=(n)=>Array.from({length:n||NPLOT},()=>({c:-1,g:0,w:0}));
+const validG=G=>G&&(G.mode==='solo'||G.mode==='class')&&Array.isArray(G.refs)&&G.refs.length>0&&G.refs.every(r=>Array.isArray(r)&&TOPICS[r[0]]&&TOPICS[r[0]].qs[r[1]])&&Array.isArray(G.opt)&&G.opt.length===G.refs.length&&Array.isArray(G.plots)&&FIELDS.some(f=>f[0]===G.plots.length)&&G.plots.every(p=>p&&typeof p.c==='number')&&Array.isArray(G.h)&&G.h.length===NC&&Array.isArray(G.ans)&&typeof G.i==='number'&&(G.mode==='class'||!!normFarm(G.F));
 if(!validG(S.G))S.G=null;
 if(S.G&&S.G.mode==='solo')S.G.F=normFarm(S.G.F);
 if(S.G&&S.G.mode==='class'&&!S.cf)S.G=null;
@@ -747,6 +758,8 @@ function info(){const G=S.G;if(G&&G.mode==='solo')return farmInfo(G.F,G.pk);if(F
 const curLv=()=>{const f=info();return f?f.lv:1};
 const unlocked=c=>CROPS[c].lv<=curLv();
 function neededMap(){const f=info(),m=new Map();if(!f)return m;const tn=Array(NC).fill(0);f.ord.forEach(o=>o.forEach(([c,n])=>{tn[c]+=n}));tn.forEach((n,c)=>{const miss=n-(f.st[c]||0);if(n>0&&miss>0)m.set(c,miss)});return m}
+/* right answers that count for the field: the whole term in the class farm, this round when playing solo */
+const lifeRight=()=>{const G=S.G;if(!G)return 0;return G.mode==='class'?((G.base&&G.base.correct)||0)+G.correct:G.correct};
 const totalH=h=>arr(h).reduce((a,b)=>a+(Number(b)||0),0);
 
 /* ---------- audio: original country loop + sound effects (Web Audio, no files) ---------- */
@@ -815,7 +828,8 @@ function answer(k){const G=S.G;if(!G||G.phase!=='question'||G.i>=NQ())return;con
  G.ans.push({i:G.i,pick,ok});G.last={ok,k,grown:0,weed:-1};
  if(G.mode==='class'){const r=G.refs[G.i];const s=S.seen[r[0]]=Array.isArray(S.seen[r[0]])?S.seen[r[0]]:[];if(!s.includes(r[1]))s.push(r[1])}
  if(ok){G.correct++;G.coins+=RIGHT;const grown=[];G.plots.forEach((p,j)=>{if(p.c>=0&&!p.w&&p.g<CROPS[p.c].grow){p.g++;grown.push(j)}});G.last.grown=grown.length;G.last.empty=G.plots.every(p=>p.c<0);G.anim={grow:grown};sfx('ok');
-  if(G.mode==='class'){G.can=(G.can||0)+1;if(G.can>=CANSTEP){G.can=0;if((G.cans||0)<MAXCANS){G.cans=(G.cans||0)+1;G.last.can=1}}}}
+  if(G.mode==='class'){G.can=(G.can||0)+1;if(G.can>=CANSTEP){G.can=0;if((G.cans||0)<MAXCANS){G.cans=(G.cans||0)+1;G.last.can=1}}}
+  const fs=fieldSize(lifeRight());if(fs>G.plots.length){const from=G.plots.length;while(G.plots.length<fs)G.plots.push({c:-1,g:0,w:0});G.last.field=fs;G.anim.field=from;if(G.mode==='class')feedPush({k:'field',name:S.cf.name,n:fs})}}
  else{const free=G.plots.map((p,j)=>j).filter(j=>!G.plots[j].w),growing=free.filter(j=>G.plots[j].c>=0&&G.plots[j].g<CROPS[G.plots[j].c].grow),pool=growing.length?growing:free;
   if(pool.length){const j=pool[Math.floor(Math.random()*pool.length)];G.plots[j].w=1;G.last.weed=j;G.anim={weed:j}}sfx('bad')}
  G.phase='feedback';save();renderGame();syncMe()}
@@ -897,7 +911,7 @@ function mockFB(){const K='gf-mockdb',KU='gf-mockuser',L=[],UC=[],disc=[];let ro
 
 /* ---------- shared helpers ---------- */
 const num=(v,max)=>Math.max(0,Math.min(max,Math.round(Number(v)||0)));
-const normPlots=v=>{const a=arr(v);return Array.from({length:NPLOT},(_,k)=>{const x=arr(a[k]);const c=Math.round(Number(x[0]));const cc=Number.isInteger(c)&&c>=0&&c<NC?c:-1;return {c:cc,g:cc<0?0:num(x[1],CROPS[cc].grow),w:Number(x[2])?1:0}})};
+const normPlots=(v,n)=>{const a=arr(v);return Array.from({length:fitSize(Math.max(a.length,n||0))},(_,k)=>{const x=arr(a[k]);const c=Math.round(Number(x[0]));const cc=Number.isInteger(c)&&c>=0&&c<NC?c:-1;return {c:cc,g:cc<0?0:num(x[1],CROPS[cc].grow),w:Number(x[2])?1:0}})};
 const normPlayer=(fid,v)=>({fid,sid:fid,name:clean(v&&v.name)||'Farmer',score:num(v&&v.score,1e8),correct:num(v&&v.correct,1e6),answered:num(v&&v.answered,1e6),rounds:num(v&&v.rounds,1e5),h:nArr(v&&v.h,NC,1e7),hp:num(v&&v.hp,1e5),help:!!(v&&v.help),on:!!(v&&v.on),last:Number(v&&v.last)||0,since:Number(v&&v.since)||0,cans:num(v&&v.cans,MAXCANS),can:num(v&&v.can,CANSTEP)});
 const normPlayers=v=>{const o={};if(v&&typeof v==='object')Object.keys(v).forEach(k=>{if(/^[A-Za-z0-9]{3,24}$/.test(k)&&v[k])o[k]=normPlayer(k,v[k])});return o};
 const ranked=L=>L.slice().sort((a,b)=>b.score-a.score||b.correct-a.correct||a.name.localeCompare(b.name));
@@ -937,7 +951,7 @@ async function startClass(){if(!S.cf||classOn)return;classOn=true;
  unsubs.push(FB.on(base+'/gifts/'+me,v=>onGiftsData(v)))}
 /* a round kept on this device may be older than the field online (played on another device meanwhile): take the newer one */
 function reconcile(P){const G=S.G;if(!G||G.mode!=='class'||G.phase==='done'||P.score<=G.coins)return;const d=P.score-G.coins;G.coins=P.score;G.coins0=(G.coins0||0)+d;G.h=P.h.slice();G.h0=P.h.slice();G.cans=P.cans;G.can=P.can;G.hp=P.hp;G.hp0=P.hp;G.base={correct:P.correct-G.correct,answered:P.answered-G.ans.length,rounds:P.rounds};
- FB.get(FP()+'/plots/'+S.cf.fid).then(v=>{if(S.G===G){G.plots=normPlots(v);save();if(S.view==='game'&&$('#fgrid'))renderGame()}}).catch(()=>{});save()}
+ FB.get(FP()+'/plots/'+S.cf.fid).then(v=>{if(S.G===G){G.plots=normPlots(v,fieldSize(P.correct));save();if(S.view==='game'&&$('#fgrid'))renderGame()}}).catch(()=>{});save()}
 function syncMe(now){if(!isClass()||!S.cf)return;clearTimeout(syncT);syncT=setTimeout(doSync,now?0:400)}
 function doSync(){const G=S.G;if(!G||G.mode!=='class'||!FB||!S.cf)return;const b=G.base||{},base=FP(),me=S.cf.fid;
  FB.update(base+'/players/'+me,{name:S.cf.name,score:G.coins,correct:(b.correct||0)+G.correct,answered:(b.answered||0)+G.ans.length,rounds:b.rounds||0,h:G.h,hp:G.hp||0,help:!!G.help&&G.phase!=='done',cans:G.cans||0,can:G.can||0,on:true,last:FB.ts()}).catch(fbErr);
@@ -963,7 +977,7 @@ async function startClassRound(){if(!S.cf)return;try{await fbInit()}catch(e){toa
  if(!meta){toast('This class farm no longer exists.');leaveFarm(true);return}
  if(!rec){toast('Your field was removed. Join the farm again.');leaveFarm(true);return}
  const pk=PACKS[meta.pk]?Number(meta.pk):0,refs=packRefs(pk,S.seen),P=normPlayer(me,rec);
- S.G={mode:'class',pk,refs,opt:refs.map(()=>shuffle([0,1,2,3])),i:0,phase:'farm',coins:P.score,coins0:P.score,correct:0,ans:[],plots:normPlots(pl),h:P.h.slice(),h0:P.h.slice(),tool:0,last:null,anim:null,cans:P.cans,can:P.can,hp:P.hp,hp0:P.hp,help:false,base:{correct:P.correct,answered:P.answered,rounds:P.rounds}};
+ S.G={mode:'class',pk,refs,opt:refs.map(()=>shuffle([0,1,2,3])),i:0,phase:'farm',coins:P.score,coins0:P.score,correct:0,ans:[],plots:normPlots(pl,fieldSize(P.correct)),h:P.h.slice(),h0:P.h.slice(),tool:0,last:null,anim:null,cans:P.cans,can:P.can,hp:P.hp,hp0:P.hp,help:false,base:{correct:P.correct,answered:P.answered,rounds:P.rounds}};
  S.view='game';save();render();syncMe(true)}
 function leaveFarm(forced){if(S.cf&&FB&&!forced)FB.update(FP()+'/players/'+S.cf.fid,{on:false,last:FB.ts()}).catch(()=>{});stopClass();closeGift();closeChat();S.cf=null;if(S.G&&S.G.mode==='class')S.G=null;S.view='home';save();render()}
 /* gifts: water a classmate's field, send a cheer, ask for help */
@@ -1034,7 +1048,7 @@ function onBoardPlayers(P){if(!BRD)return;const fresh=PL.size===0&&!BRD.pinit;BR
   next.set(n.fid,n)});
  const layout=next.size!==PL.size||[...next.keys()].some((k,i)=>[...PL.keys()][i]!==k);PL=next;if(S.view==='host'){hostRender(layout);renderFeed()}}
 function feedTxt(e){const n=s=>clean(s)||'Someone';switch(e.k){case 'join':return [`${n(e.name)} claimed a field`,'join'];case 'ship':return [`Order shipped: ${String(e.txt||'').slice(0,80)}`,'ship'];case 'lvl':return [`Farm level ${num(e.lv,999)}!${unlocksAt(num(e.lv,999)).length?' New: '+unlocksAt(num(e.lv,999)).join(', '):''}`,'lvl'];
- case 'gift':return [e.gk==='water'?`💧 ${n(e.fname)} watered ${n(e.tname)}’s field`:`${n(e.fname)} → ${n(e.tname)}: ${cheerTxt(e.v)}`,'gift'];case 'help':return [`🙋 ${n(e.name)} is asking for help`,'gift'];case 'done':return [`${n(e.name)} finished a round · ${num(e.c,99)}/${num(e.n,99)} correct`,'done'];default:return null}}
+ case 'gift':return [e.gk==='water'?`💧 ${n(e.fname)} watered ${n(e.tname)}’s field`:`${n(e.fname)} → ${n(e.tname)}: ${cheerTxt(e.v)}`,'gift'];case 'help':return [`🙋 ${n(e.name)} is asking for help`,'gift'];case 'field':return [`🌱 ${n(e.name)}’s field grew to ${fitSize(num(e.n,16))} plots`,'lvl'];case 'done':return [`${n(e.name)} finished a round · ${num(e.c,99)}/${num(e.n,99)} correct`,'done'];default:return null}}
 function onBoardFeed(v){if(!BRD)return;const keys=v&&typeof v==='object'?Object.keys(v).sort():[];const first=!BRD.init;BRD.init=true;
  keys.forEach(id=>{if(BRD.seen.has(id))return;BRD.seen.add(id);const e=v[id]||{},ft=feedTxt(e);if(!ft)return;
   FEED.push({id:++feedSeq,txt:ft[0],kind:ft[1],t:Number(e.t)||Date.now()});
@@ -1075,7 +1089,13 @@ function teacherHTML(){let body;
  else body=`<section class="card"><h2>My class farms</h2>${TFARMS===null?'<p class="cd">Loading…</p>':TFARMS.length?`<ul class="tfl">${TFARMS.map(f=>`<li><span class="tfn"><b>${esc(f.name)}</b><small>Farm code ${esc(f.code)}</small></span><button class="btn sm" data-act="topen" data-v="${esc(f.code)}">Open the board ▶</button></li>`).join('')}</ul>`:'<p class="cd">No class farms yet. Make your first one below.</p>'}<p class="tnote">Signed in as ${esc(TUSER.email||'teacher')} · <button class="lnk" data-act="tsignout">Sign out</button></p></section>
  <section class="card"><h2>New class farm</h2><form id="tnew" autocomplete="off"><label class="field">Class name<input id="tname" maxlength="40" placeholder="e.g. Prep C-12" required></label><p class="cd" style="margin:6px 0 8px">First topic (you can change it on the board any time):</p>${topicChips()}<p class="err" id="terr"></p><button class="btn gold wide" type="submit">Create the class farm</button></form></section>`;
  return `<main class="home thome"><div class="title"><h1 class="logo">GRAMMAR <span class="g2">FARM</span></h1><div class="sub out">Teacher</div></div><div class="tcol">${body}<button class="btn alt" data-act="home">◀ Back</button></div></main>`}
-const gameShell=()=>`<div class="play"><header class="pbar" id="pbar"></header><div class="strip" id="strip" hidden></div><div class="stage"><section class="qp" id="qp" aria-live="polite"></section><div class="farmwrap" id="fw"><div class="needs" id="needs"></div><div class="fieldbox"><div class="fgrid" id="fgrid" role="group" aria-label="My field">${S.G.plots.map((p,j)=>`<button class="plot" type="button" data-p="${j}"></button>`).join('')}</div></div><div class="seeds" id="seeds" role="radiogroup" aria-label="Seeds"></div><div class="fbanner" id="fban"></div></div><aside class="side" id="side"></aside></div><nav class="ctrls">${isClass()?`<button class="btn alt chatb" type="button" data-act="copen" aria-label="Class chat">💬<span class="badge cbadge" hidden></span></button><button class="btn gold gift" type="button" data-act="gopen" id="giftb" aria-label="Send something to a classmate"></button>`:''}<button class="btn" type="button" data-act="next" id="nextb">Next question ▶</button></nav></div>`;
+const gameShell=()=>`<div class="play"><header class="pbar" id="pbar"></header><div class="strip" id="strip" hidden></div><div class="stage"><section class="qp" id="qp" aria-live="polite"></section><div class="farmwrap" id="fw"><div class="needs" id="needs"></div><div class="fieldbox"><div class="fgrid" id="fgrid" role="group" aria-label="My field" style="${gridStyle()}">${gridBtns()}</div></div><div class="seeds" id="seeds" role="radiogroup" aria-label="Seeds"></div><div class="fbanner" id="fban"></div></div><aside class="side" id="side"></aside></div><nav class="ctrls">${isClass()?`<button class="btn alt chatb" type="button" data-act="copen" aria-label="Class chat">💬<span class="badge cbadge" hidden></span></button><button class="btn gold gift" type="button" data-act="gopen" id="giftb" aria-label="Send something to a classmate"></button>`:''}<button class="btn" type="button" data-act="next" id="nextb">Next question ▶</button></nav></div>`;
+const gridStyle=()=>{const [c,r]=fieldDims(S.G.plots.length);return `--lc:${c};--lr:${r}`};
+const gridBtns=()=>S.G.plots.map((p,j)=>`<button class="plot" type="button" data-p="${j}"></button>`).join('');
+function syncGrid(){const fg=$('#fgrid');if(!fg||!S.G||fg.childElementCount===S.G.plots.length)return;fg.setAttribute('style',gridStyle());fg.innerHTML=gridBtns()}
+/* how the field grows: shown in the side panel, the intro card and the results */
+function fieldNote(short){const r=lifeRight(),n=S.G.plots.length,nx=nextField(r);if(!nx)return short?`${n} plots · biggest field!`:`Your field has ${n} plots, the biggest field there is!`;const left=nx[1]-r;return short?`${n} plots · ${left} more right answer${left>1?'s':''} to ${nx[0]}`:`Your field has ${n} plots. ${left} more right answer${left>1?'s':''} and it grows to ${nx[0]} plots.`}
+function fieldBar(){const r=lifeRight(),nx=nextField(r);let a=0;FIELDS.forEach(([k,t])=>{if(r>=t)a=t});const pc=nx?Math.round((r-a)/Math.max(1,nx[1]-a)*100):100;return `<div class="fgrow"><span>🌱 ${esc(fieldNote(true))}</span><div class="pbarw"><i style="width:${pc}%"></i></div></div>`}
 const barHTML=()=>{const G=S.G,N=NQ();return `<span class="who">${esc(isClass()?S.cf.name:'Solo farm')}</span><span class="qn">Q ${Math.min(G.i+1,N)}/${N}</span><span class="sc" id="coins">${COIN}<b>${G.coins}</b></span>${togglesHTML()}<button class="x" data-act="quit" aria-label="Back to the menu">✕</button>`};
 function stripHTML(){if(!isClass())return '';const on=liveOn(),r=myRank();
  const t=!on?'Connecting to the class farm… your field is saved on this phone meanwhile.':(FARM?`Farm level ${levelOf(FARM)}`:'Class farm')+(r?` · #${r.i} of ${r.n}`:'');
@@ -1095,12 +1115,12 @@ const giftBtnHTML=()=>`${DROP}<span>${S.G.cans||0}</span><small>Send</small>`;
 function farmChanged(fromInfo){if(!fromInfo)syncMe();if(S.view!=='game'||!S.G||!$('#fgrid'))return;const gb=$('#giftb');if(gb)gb.innerHTML=giftBtnHTML();const c=$('#coins');if(c)c.innerHTML=`${COIN}<b>${S.G.coins}</b>`;$('#needs').innerHTML=needsHTML();$('#seeds').innerHTML=seedsHTML();$('#side').innerHTML=sideHTML();const st=$('#strip');if(st&&isClass())st.innerHTML=stripHTML();save()}
 function qpHTML(){const G=S.G,N=NQ(),ph=G.phase;
  if(ph==='farm'){const first=G.ans.length===0,end=G.i>=N;
-  return `<div class="card fcard"><h2>${first?(isClass()?'Your field is ready':'Plant your first seeds'):end?'Last harvest!':'Farm time'}</h2>${first?`<p>Pick a seed under the field, then tap or swipe across the empty plots to plant.${isClass()?` This round: <b>${esc(PACKS[G.pk].name)}</b>, ${N} questions.`:''}</p><ul><li>Right answer: +${RIGHT} coins and every crop grows one step.</li><li>Wrong answer: a weed pops up. Pull it so the plot can grow again.</li><li>Tap or swipe ready crops to harvest them. Crops the orders need pay ×2.</li></ul>`:end?`<p>All ${N} questions answered. Harvest your ready crops, then see your results.</p>`:`<p>Harvest ready crops and plant new seeds, then answer the next question.</p>`}<button class="btn wide" data-act="next">${first?'Start questions ▶':end?'See results ▶':'Next question ▶'}</button></div>`}
+  return `<div class="card fcard"><h2>${first?(isClass()?'Your field is ready':'Plant your first seeds'):end?'Last harvest!':'Farm time'}</h2>${first?`<p>Pick a seed under the field, then tap or swipe across the empty plots to plant.${isClass()?` This round: <b>${esc(PACKS[G.pk].name)}</b>, ${N} questions.`:''}</p><ul><li>Right answer: +${RIGHT} coins and every crop grows one step.</li><li>Wrong answer: a weed pops up. Pull it so the plot can grow again.</li><li>Tap or swipe ready crops to harvest them. Crops the orders need pay ×2.</li><li>Your field grows as you get answers right: ${FIELDS.slice(1).map(([k,a])=>`${k} plots at ${a}`).join(', ')} right answers${isClass()?' (they add up over the term)':''}.</li></ul>${G.plots.length>NPLOT||lifeRight()>0?`<p class="cd">🌱 ${esc(fieldNote(false))}</p>`:''}`:end?`<p>All ${N} questions answered. Harvest your ready crops, then see your results.</p>`:`<p>Harvest ready crops and plant new seeds, then answer the next question.</p>`}<button class="btn wide" data-act="next">${first?'Start questions ▶':end?'See results ▶':'Next question ▶'}</button></div>`}
  const ref=G.refs[G.i],q=QQ(ref),ord=G.opt[G.i],L=G.last;
  const dots=G.refs.map((x,j)=>{const a=G.ans[j];return `<i class="${a?(a.ok?'ok':'no'):j===G.i?'cur':''}"></i>`}).join('');
  const opts=ord.map((oi,k)=>{let c='';if(ph!=='question'){c=oi===0?' ok':L&&L.k===k?' no':' dim'}return `<button class="opt${c}" type="button" data-act="ans" data-v="${k}"${ph!=='question'?' disabled':''}><b>${'ABCD'[k]}</b><span>${esc(q.o[oi])}</span></button>`}).join('');
  let tail='';
- if(ph==='feedback'&&L){let sm=L.ok?(L.empty?'Plant seeds so your next right answer makes them grow.':L.grown?`${L.grown} crop${L.grown>1?'s':''} grew.`:'Nothing was growing this time.'):(L.weed>=0?'A weed popped up in your field.':'No rain today.');if(L.can)sm+=' Your watering can is full: water a classmate’s field!';
+ if(ph==='feedback'&&L){let sm=L.ok?(L.empty?'Plant seeds so your next right answer makes them grow.':L.grown?`${L.grown} crop${L.grown>1?'s':''} grew.`:'Nothing was growing this time.'):(L.weed>=0?'A weed popped up in your field.':'No rain today.');if(L.can)sm+=' Your watering can is full: water a classmate’s field!';if(L.field)sm=`🌱 Your field grew to ${L.field} plots! `+sm;
   tail=`<div class="res ${L.ok?'good':'bad'}">${L.ok?`Correct! +${RIGHT} coins`:'Not quite'}<small>${sm}</small></div>`
   +(q.q.includes('___')?`<p class="full">${esc(q.q).replace('___','<mark>'+esc(q.o[0])+'</mark>')}</p>`:`<p class="full">Answer: <mark>${esc(q.o[0])}</mark></p>`)
   +`<p class="ex">${esc(q.e)}</p>`
@@ -1112,14 +1132,15 @@ function miniHTML(){const L=ranked(Object.values(PLAYERS));if(!L.length)return `
  return idx.map(i=>{const p=L[i];return `<li class="${p.fid===S.cf.fid?'me':''}"><span class="r">${i+1}</span><span class="n">${esc(p.name)}</span><span class="s">${coinTxt(p.score)}</span></li>`}).join('')}
 function sideHTML(){const G=S.G,pl=isClass(),f=info();
  const ord=`<div class="card"><h3>${pl?'Class orders':'Orders'}<span class="lvchip">Farm Lv ${f?f.lv:1}</span></h3>${ordersHTML(f,false)}</div>`;
- const stats=`<div class="card"><h3>${pl?'This round':'My farm'}</h3><div class="ms"><div><b>${G.correct}</b><span>correct</span></div><div><b>${totalH(G.h)-(pl?totalH(G.h0):0)}</b><span>crops</span></div><div><b>${G.coins-(pl?G.coins0||0:0)}</b><span>coins</span></div></div></div>`;
+ const stats=`<div class="card"><h3>${pl?'This round':'My farm'}</h3><div class="ms"><div><b>${G.correct}</b><span>correct</span></div><div><b>${totalH(G.h)-(pl?totalH(G.h0):0)}</b><span>crops</span></div><div><b>${G.coins-(pl?G.coins0||0:0)}</b><span>coins</span></div></div>${fieldBar()}</div>`;
  if(pl)return ord+`<div class="card"><h3>Top farmers <span class="live${liveOn()?' on':''}" id="slive">${liveOn()?'LIVE':'OFFLINE'}</span></h3><ol class="mini" id="mini">${miniHTML()}</ol><div class="sbtns"><button class="btn alt sm" data-act="copen">💬 Chat<span class="badge cbadge"${cUnread?'':' hidden'}>${cUnread||''}</span></button><button class="btn gold sm" data-act="gopen">${DROP} Send · ${G.cans||0}</button></div></div>`+stats;
  return ord+stats+`<div class="card"><h3>How to play</h3><ul class="keys"><li>1–4 or A–D: answer · Enter: go on</li><li>Tap or swipe across plots to plant or harvest</li><li>Pull weeds so the plot can grow</li><li>Every shipped order: +${SHIPBONUS} coins and farm points</li></ul></div>`}
 function runAnim(){const G=S.G;if(!G||!G.anim)return;if(!(wide()||G.phase==='farm'))return;const a=G.anim;G.anim=null;
  if(a.grow){a.grow.forEach((j,k)=>setTimeout(()=>updPlot(j,'grow'),k*90));if(a.grow.length){setTimeout(()=>sfx('grow'),150);fban(`${a.grow.length} crop${a.grow.length>1?'s':''} grew!`,'good')}else if(G.plots.every(p=>p.c<0))fban('Plant seeds so they can grow!','tip')}
  if(typeof a.weed==='number'&&a.weed>=0){updPlot(a.weed,'weedpop');fban('A weed popped up! Tap it to pull it.','bad')}
+ if(typeof a.field==='number'){const from=a.field,n=G.plots.length;setTimeout(()=>{for(let j=from;j<n;j++)setTimeout(()=>updPlot(j,'newp'),(j-from)*110);sfx('level');fban(`Your field grew! Now ${n} plots 🌱`,'good')},a.grow&&a.grow.length?900:200)}
  save()}
-function renderGame(){const G=S.G;if(!G||!$('#fgrid'))return;document.body.className='v-game ph-'+G.phase;
+function renderGame(){const G=S.G;if(!G||!$('#fgrid'))return;document.body.className='v-game ph-'+G.phase;syncGrid();
  $('#pbar').innerHTML=barHTML();const st=$('#strip');st.hidden=!isClass();st.innerHTML=stripHTML();
  $('#qp').innerHTML=qpHTML();$('#side').innerHTML=sideHTML();$('#needs').innerHTML=needsHTML();$('#seeds').innerHTML=seedsHTML();
  G.plots.forEach((p,j)=>updPlot(j,''));
@@ -1132,7 +1153,7 @@ function doneHTML(){const G=S.G,N=NQ(),acc=G.correct/N,stars=acc>=.9?3:acc>=.7?2
  const gain=G.coins-(pl?G.coins0||0:0);
  return `<main class="done"><div class="card dcard"><div class="stars">${[0,1,2].map(i=>`<svg viewBox="0 0 100 100" class="${i<stars?'on':''}">${U('star')}</svg>`).join('')}</div><h1 class="dtitle">${G.correct===N?'Perfect harvest!':'Harvest complete!'}</h1><div class="big">${COIN}${pl?'+':''}${gain}<small>${pl?`coins this round · ${G.coins} in total`:'coins'}</small></div>
  <div class="stats"><div><b>${G.correct}/${N}</b><span>correct</span></div><div><b>${totalH(G.h)-(pl?totalH(G.h0):0)}</b><span>crops harvested</span></div>${pl?`<div><b>${(G.hp||0)-(G.hp0||0)}</b><span>fields watered</span></div>`:`<div><b>${curLv()}</b><span>farm level</span></div>`}</div>
- ${pl?`<p class="drank" id="drank">${esc(doneRank())}</p><p class="fcode">Your farmer code: <b>${esc(S.cf.fid)}</b><small>Farm code ${esc(S.cf.code)}. Keep both to play on another device.</small></p>`:''}
+ <p class="dfield">🌱 ${esc(fieldNote(false))}</p>${pl?`<p class="drank" id="drank">${esc(doneRank())}</p><p class="fcode">Your farmer code: <b>${esc(S.cf.fid)}</b><small>Farm code ${esc(S.cf.code)}. Keep both to play on another device.</small></p>`:''}
  <div class="acts">${pl?`<button class="btn" data-act="cround">Play another round ▶</button><button class="btn alt" data-act="home">Menu</button>`:`<button class="btn" data-act="solo">Play again</button><button class="btn alt" data-act="home">Menu</button>`}</div></div>
  <section class="card review">${miss.length?`<h2>Check these again</h2>${miss.map(a=>{const ref=G.refs[a.i],q=QQ(ref);return `<div class="rv"><div class="rtop">${esc(TOPICS[ref[0]].name)}</div><p class="rq">${esc(q.q).replace('___','<span class="blank"></span>')}</p><p class="ra no">✗ ${esc(q.o[a.pick])}</p><p class="ra ok">✓ ${esc(q.o[0])}</p><p class="re">${esc(q.e)}</p></div>`}).join('')}`:`<h2>No mistakes. Brilliant!</h2>`}</section></main>`}
 
@@ -1163,24 +1184,33 @@ function hostRender(layout){if(!$('#scn'))return;const f=hostInfo();
  const n=L.length,on=L.filter(p=>p.on).length,c=liveOn();$('#pc').textContent=n?`${n} field${n===1?'':'s'} · ${on} online now`:'';
  const lv=$('#live');if(lv){lv.className='live'+(c?' on':'');lv.textContent=c?'LIVE':'OFFLINE'}
  hostField(layout||n!==lastN);renderFeed()}
-const FX0=24,FY0=322,FW=1152,FH=462;
-function layoutField(n){let best=null;for(let c=1;c<=n;c++){const r=Math.ceil(n/c),s=Math.min(FW/(c*110),FH/(r*100),2.1);if(!best||s>best.s+1e-6)best={cols:c,rows:r,s}}const gw=best.cols*110*best.s,gh=best.rows*100*best.s;best.x0=FX0+(FW-gw)/2+5*best.s;best.y0=FY0+(FH-gh)/2+6*best.s;return best}
-function patchSVG(p){const hl=p.help,nm=(hl?'HELP! ':'')+p.name,fs=Math.min(13,Math.max(7,80/(nm.length*.56))),w=20+String(p.score).length*6.6;
- return `<rect x="0" y="0" width="100" height="70" rx="10" fill="#c98a4b" stroke="#7a4a22" stroke-width="3"/><rect x="4" y="4" width="92" height="62" rx="7" fill="#5f9e2c"/>${p.p.map((x,k)=>`<g transform="translate(${(6+(k%3)*29.4).toFixed(1)} ${6+Math.floor(k/3)*30}) scale(.28)">${plotInner(x)}</g>`).join('')}${hl?'<rect x="2" y="70" width="96" height="23" rx="8" fill="#ffd84a"/>':''}<rect x="6" y="72" width="88" height="19" rx="6" fill="${hl?'#e8392b':'#fff7e2'}" stroke="${hl?'#8a1f14':'#7a4a22'}" stroke-width="2.5"/><text x="50" y="86" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="${fs.toFixed(1)}" fill="${hl?'#fff':'#4a2810'}">${esc(nm)}</text><g transform="translate(${(100-w+5).toFixed(1)} -8)"><rect x="0" y="0" width="${w.toFixed(1)}" height="16" rx="8" fill="#4a2810" stroke="#fff3d6" stroke-width="1.5"/>${U('coin',2,1.5,13,13)}<text x="${(16+(w-18)/2).toFixed(1)}" y="12" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="11" fill="#ffd84a">${p.score}</text></g>${p.on?'<circle cx="8" cy="8" r="5" fill="#5be36b" stroke="#1f7a2c" stroke-width="2"/>':''}`}
+const FX0=24,FY0=322,FW=1152,FH=462,SMAX=4;
+/* a patch's size in scene units: plots at 29.4 apart, the name sign under the field */
+const patchDim=n=>{const [c,r]=fieldDims(n);return {c,r,w:100+(c-3)*29.4,h:70+(r-2)*30}};
+/* rows of patches (shelf packing), as large as fits, each row centred and patches standing on the row's base line */
+function layoutField(L){const D=L.map(p=>patchDim(p.p.length)),cw=D.map(d=>d.w+10),ch=D.map(d=>d.h+35);
+ const rowsAt=s=>{const rows=[];let cur=null;D.forEach((d,i)=>{if(!cur||cur.w+cw[i]*s>FW+1e-6){cur={items:[],w:0,h:0};rows.push(cur)}cur.items.push(i);cur.w+=cw[i]*s;cur.h=Math.max(cur.h,ch[i]*s)});return rows};
+ const fits=s=>{if(cw.some(w=>w*s>FW))return false;return rowsAt(s).reduce((a,r)=>a+r.h,0)<=FH};
+ let lo=.05,hi=SMAX;if(fits(hi))lo=hi;else for(let k=0;k<32;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}
+ const s=lo,rows=rowsAt(s),th=rows.reduce((a,r)=>a+r.h,0),out=[];let y=FY0+(FH-th)/2;
+ rows.forEach(r=>{let x=FX0+(FW-r.w)/2;r.items.forEach(i=>{const d=D[i];out[i]={x:x+5*s,y:y+r.h-(d.h+26)*s,s,w:d.w,h:d.h};x+=cw[i]*s});y+=r.h});return out}
+function patchSVG(p){const hl=p.help,nm=(hl?'HELP! ':'')+p.name,fs=Math.min(13,Math.max(7,80/(nm.length*.56))),w=20+String(p.score).length*6.6,D=patchDim(p.p.length),W=D.w,H=D.h,lx=(W-88)/2;
+ return `<rect x="0" y="0" width="${W.toFixed(1)}" height="${H}" rx="10" fill="#c98a4b" stroke="#7a4a22" stroke-width="3"/><rect x="4" y="4" width="${(W-8).toFixed(1)}" height="${H-8}" rx="7" fill="#5f9e2c"/>${p.p.map((x,k)=>`<g transform="translate(${(6+(k%D.c)*29.4).toFixed(1)} ${6+Math.floor(k/D.c)*30}) scale(.28)">${plotInner(x)}</g>`).join('')}${hl?`<rect x="${(lx-4).toFixed(1)}" y="${H}" width="96" height="23" rx="8" fill="#ffd84a"/>`:''}<rect x="${lx.toFixed(1)}" y="${H+2}" width="88" height="19" rx="6" fill="${hl?'#e8392b':'#fff7e2'}" stroke="${hl?'#8a1f14':'#7a4a22'}" stroke-width="2.5"/><text x="${(W/2).toFixed(1)}" y="${H+16}" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="${fs.toFixed(1)}" fill="${hl?'#fff':'#4a2810'}">${esc(nm)}</text><g transform="translate(${(W-w+5).toFixed(1)} -8)"><rect x="0" y="0" width="${w.toFixed(1)}" height="16" rx="8" fill="#4a2810" stroke="#fff3d6" stroke-width="1.5"/>${U('coin',2,1.5,13,13)}<text x="${(16+(w-18)/2).toFixed(1)}" y="12" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="11" fill="#ffd84a">${p.score}</text></g>${p.on?'<circle cx="8" cy="8" r="5" fill="#5be36b" stroke="#1f7a2c" stroke-width="2"/>':''}`}
 function hostField(full){const g=$('#patches');if(!g)return;const L=[...PL.values()],n=L.length;
+ if(!full&&L.some(p=>{const P=POS.get(p.fid);return P&&patchDim(p.p.length).w!==P.w||P&&patchDim(p.p.length).h!==P.h}))full=true;
  if(full){POS=new Map();PSIG=new Map();lastN=n;
   if(!n){g.innerHTML=`<g transform="translate(600 560)"><rect x="-7" y="0" width="14" height="80" fill="#8a5428"/><rect x="-250" y="-84" width="500" height="100" rx="18" fill="#f2c27e" stroke="#7a4a22" stroke-width="5"/><text x="0" y="-42" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="32" fill="#4a2810">Scan the code to claim</text><text x="0" y="-4" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="32" fill="#4a2810">your field!</text></g>`;return}
-  const lay=layoutField(n);
-  g.innerHTML=L.map((p,i)=>{const x=lay.x0+(i%lay.cols)*110*lay.s,y=lay.y0+Math.floor(i/lay.cols)*100*lay.s;POS.set(p.fid,{x,y,s:lay.s});PSIG.set(p.fid,p.sig);return `<g class="patch${p.on?'':' off'}" id="pt-${p.fid}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${lay.s.toFixed(3)})">${patchSVG(p)}</g>`}).join('');return}
+  const lay=layoutField(L);
+  g.innerHTML=L.map((p,i)=>{const P=lay[i],x=P.x,y=P.y;POS.set(p.fid,P);PSIG.set(p.fid,p.sig);return `<g class="patch${p.on?'':' off'}" id="pt-${p.fid}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${P.s.toFixed(3)})">${patchSVG(p)}</g>`}).join('');return}
  L.forEach(p=>{if(PSIG.get(p.fid)===p.sig)return;PSIG.set(p.fid,p.sig);const el=document.getElementById('pt-'+p.fid);if(!el)return;el.innerHTML=patchSVG(p);el.classList.toggle('off',!p.on)})}
-function fieldPop(sid,c,n){const P=POS.get(sid),l=$('#fxl');if(!P||!l)return;if(l.childElementCount>30)l.firstElementChild.remove();const x=P.x+50*P.s,y=P.y-2*P.s;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);g.innerHTML=`<g class="fp">${U('i'+c,-34,-32,32,32)}<text x="2" y="-7" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="26" fill="#ffd84a" stroke="#4a2810" stroke-width="5" paint-order="stroke">+${n}</text></g>`;l.appendChild(g);setTimeout(()=>g.remove(),1600)}
+function fieldPop(sid,c,n){const P=POS.get(sid),l=$('#fxl');if(!P||!l)return;if(l.childElementCount>30)l.firstElementChild.remove();const x=P.x+P.w/2*P.s,y=P.y-2*P.s;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);g.innerHTML=`<g class="fp">${U('i'+c,-34,-32,32,32)}<text x="2" y="-7" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="26" fill="#ffd84a" stroke="#4a2810" stroke-width="5" paint-order="stroke">+${n}</text></g>`;l.appendChild(g);setTimeout(()=>g.remove(),1600)}
 const SVGNS='http://www.w3.org/2000/svg';
-function giftFly(fs,ts,g){const A=POS.get(fs),B=POS.get(ts),l=$('#fxl');if(!B||!l)return;const x2=B.x+50*B.s,y2=B.y+32*B.s;
+function giftFly(fs,ts,g){const A=POS.get(fs),B=POS.get(ts),l=$('#fxl');if(!B||!l)return;const x2=B.x+B.w/2*B.s,y2=B.y+B.h/2*B.s;
  const bub=()=>{const b=document.createElementNS(SVGNS,'g');b.setAttribute('transform',`translate(${x2.toFixed(1)} ${(B.y-6*B.s).toFixed(1)})`);
   const t=g.k==='water'?'💧 Watered!':cheerTxt(g.v),w=Math.max(90,t.length*11+24);
   b.innerHTML=`<g class="fp" style="animation-duration:2.6s"><path d="M-7 -6l7 9l7-9z" fill="#fff" stroke="#2e86c1" stroke-width="3" stroke-linejoin="round"/><rect x="${-w/2}" y="-36" width="${w}" height="32" rx="16" fill="#fff" stroke="#2e86c1" stroke-width="3"/><text x="0" y="-14" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,sans-serif" font-size="17" fill="#2a5a7a">${esc(t)}</text></g>`;
   l.appendChild(b);setTimeout(()=>b.remove(),2700)};
- if(!A||RMO){bub();return}const x1=A.x+50*A.s,y1=A.y+32*A.s,mx=(x1+x2)/2,my=Math.min(y1,y2)-90;
+ if(!A||RMO){bub();return}const x1=A.x+A.w/2*A.s,y1=A.y+A.h/2*A.s,mx=(x1+x2)/2,my=Math.min(y1,y2)-90;
  const f=document.createElementNS(SVGNS,'g');f.innerHTML=g.k==='water'?U('drop',-20,-24,40,40):`<text x="0" y="12" font-size="36" text-anchor="middle">${(CHEERS[g.v]||CHEERS[0])[0]}</text>`;l.appendChild(f);
  if(typeof f.animate!=='function'){f.remove();bub();return}
  const an=f.animate([{transform:`translate(${x1}px,${y1}px) scale(.6)`},{transform:`translate(${mx}px,${my}px) scale(1.25)`},{transform:`translate(${x2}px,${y2}px) scale(1)`}],{duration:1300,easing:'ease-in-out'});
