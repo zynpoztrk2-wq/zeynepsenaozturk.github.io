@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin &amp; Write · Conditionals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a 70s TV game show, bold and friendly, made for a grammar task
+   IDEA: the "Pick a Door" game-show set: mustard wall, torn paper banner, riveted plaques, a striped wooden floor
+   PICTURE: two big prize wheels (phrases and types) with a task card between them
+   COLOUR and TYPE: mustard, butter yellow, coral, sea green, cream, thick black outlines; Shrikhand + Fredoka
+   LAYOUT: wide = wheel | task | wheel under the banner; narrow = banner, two wheels side by side, task below */
+:root{color-scheme:light;--ink:#141414;--mustard:#f0b23c;--butter:#f8d85b;--cream:#fdf1a6;--coral:#e95e6a;--green:#58a886;--sky:#cfe9f6;--ok:#2f8f5f;--no:#d6424f;--disp:'Shrikhand',Georgia,serif;--ui:'Fredoka','Trebuchet MS',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font:500 18px/1.45 var(--ui);overflow-x:clip;background:var(--mustard)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .36  0 0 0 0 .05  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.floor{position:fixed;left:0;right:0;bottom:0;height:46px;z-index:0;pointer-events:none;background:repeating-linear-gradient(105deg,#5b8fc7 0 60px,#f4e7c6 60px 120px,#e5823b 120px 170px,#8a5a3c 170px 215px,#f2c14e 215px 270px,#c9503f 270px 315px,#79b3d8 315px 370px,#efe1b4 370px 420px);border-top:4px solid #3c2a1d}
+.floor::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 58px,rgba(40,25,10,.35) 58px 60px)}
+button{font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.stage{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:18px clamp(10px,2vw,28px) 80px;display:flex;flex-direction:column;gap:20px}
+
+/* banner */
+.banner{position:relative;padding:26px clamp(18px,4vw,60px) 30px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px}
+.banner>svg.paper{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.door{width:clamp(54px,7vw,92px);flex:none}
+.tblock{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+h1{margin:0;font:400 clamp(44px,7.4vw,92px)/.95 var(--disp);color:var(--coral);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 6px 0 var(--ink);letter-spacing:.01em;transform:rotate(-3deg)}
+.plaques{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.plq{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 22px;border:4px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);font:700 clamp(15px,1.6vw,20px)/1.2 var(--ui)}
+.plq::before,.plq::after{content:'';position:absolute;width:8px;height:8px;border-radius:50%;background:var(--ink);top:5px;left:6px;box-shadow:0 calc(100% + 0px) 0 0 transparent}
+.plq::after{left:auto;right:6px}
+.plq.coral{background:var(--coral);color:#fff;transform:rotate(-2deg)}
+.plq.green{background:var(--green);color:var(--ink);transform:rotate(1.5deg)}
+.plq.yellow{background:var(--butter)}
+.plq.cream{background:#fff8d2}
+.side{display:flex;flex-direction:column;align-items:center;gap:10px}
+.score{font:700 15px/1.2 var(--ui);text-align:center}
+.score b{display:block;font:400 30px/1 var(--disp);color:var(--coral);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.mute{width:46px;height:46px;border:4px solid var(--ink);border-radius:10px;background:var(--coral);box-shadow:4px 4px 0 var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.mute svg{width:26px;height:26px}
+.mute[aria-pressed=false]{background:#bbb}
+
+/* play area */
+.play{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.wcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.wheel{position:relative;width:min(100%,380px);aspect-ratio:1}
+.wheel svg{display:block;width:100%;height:100%;overflow:visible}
+.spin{min-height:52px;padding:8px 26px;border:4px solid var(--ink);border-radius:12px;background:var(--coral);color:#fff;box-shadow:5px 5px 0 var(--ink);font:700 20px/1 var(--ui);letter-spacing:.06em;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.spin:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.spin:disabled{opacity:.55;cursor:default}
+.spin.green{background:var(--green);color:var(--ink)}
+.result{min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center}
+.center{grid-column:1/-1;order:2;display:flex;flex-direction:column;gap:16px;align-items:center}
+.wcol.l{order:0}.wcol.r{order:1}
+.both{width:96px;height:96px;border-radius:50%;border:5px solid var(--ink);background:var(--coral);box-shadow:6px 6px 0 var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.both svg{width:46px;height:46px;margin-left:8px}
+.both:active:not(:disabled){transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.both:disabled{opacity:.55;cursor:default}
+.bothlab{font:700 15px var(--ui);margin-top:-8px}
+.task{width:100%;max-width:640px;background:var(--cream);border:4px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--ink);padding:20px;display:flex;flex-direction:column;gap:14px;position:relative}
+.task h2{margin:0;font:400 30px/1.1 var(--disp);color:var(--coral);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.need{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.need .plq{font-size:18px}
+.empty{font-weight:600;color:#5b4a1e;margin:0}
+.formula{margin:0;padding:10px 12px;background:#fff;border:3px dashed var(--ink);border-radius:10px;font-weight:600;font-size:16px}
+.formula[hidden]{display:none}
+textarea{width:100%;min-height:86px;resize:vertical;padding:12px 14px;border:4px solid var(--ink);border-radius:12px;background:#fff;font:600 20px/1.35 var(--ui);color:var(--ink)}
+textarea:disabled{background:#f3ead0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{min-height:50px;padding:8px 22px;border:4px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);font:700 18px/1 var(--ui);cursor:pointer;background:var(--green)}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.plain{background:#fff}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.fb{border:4px solid var(--ink);border-radius:12px;padding:14px 16px;box-shadow:5px 5px 0 var(--ink)}
+.fb[hidden]{display:none}
+.fb.good{background:#bfe8cf}
+.fb.bad{background:#ffd2d6}
+.fb h3{margin:0 0 6px;font:400 26px/1.1 var(--disp);-webkit-text-stroke:1px var(--ink);paint-order:stroke fill}
+.fb.good h3{color:var(--ok)}
+.fb.bad h3{color:var(--no)}
+.fb ul{margin:4px 0 8px;padding-left:22px}
+.fb li{margin:3px 0}
+.fb .model{margin:8px 0 0;font-weight:700}
+.fb .model span{background:var(--butter);padding:1px 6px;border-radius:4px}
+.fb .tip{margin:6px 0 0;font-size:16px;color:#2d4b3b}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:12px}
+.conf i{position:absolute;top:-12px;width:10px;height:14px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:0}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@media(min-width:1000px){
+ .play{grid-template-columns:minmax(0,1fr) minmax(420px,600px) minmax(0,1fr)}
+ .center{grid-column:auto;order:0}
+ .wcol.l{order:0}.wcol.r{order:1}
+}
+@media(max-width:640px){
+ .banner{grid-template-columns:minmax(0,1fr);padding:22px 16px 26px}
+ .banner .door,.banner .side .tro{display:none}
+ .side{flex-direction:row;justify-content:center}
+ .spin{font-size:16px;padding:8px 14px;min-height:46px}
+ .result .plq{font-size:14px;padding:6px 20px}
+ textarea{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+ <header class="banner">
+  <svg class="paper" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M18 22 L120 14 L260 20 L420 12 L600 18 L760 10 L900 16 L984 12 L972 60 L990 120 L976 190 L988 250 L980 290 L840 282 L700 290 L520 284 L360 292 L200 284 L40 290 L14 288 L24 230 L10 170 L22 110 L8 60 Z" fill="#fdf1a6"/><path d="M34 34 L130 28 L270 32 L430 26 L610 30 L760 24 L900 28 L966 26 L956 66 L972 124 L960 190 L970 246 L962 276 L840 270 L700 276 L520 270 L360 278 L200 270 L48 276 L30 272 L40 228 L26 170 L38 112 L24 64 Z" fill="#f8d85b"/></svg>
+  <svg class="door" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,6 70,40 104,30 80,56 114,72 78,80 94,112 64,92 58,128 46,94 16,110 34,80 4,70 36,56 14,28 48,40" fill="#f0b23c"/><rect x="44" y="18" width="62" height="118" rx="4" fill="#4f8f74" stroke="#141414" stroke-width="5"/><rect x="54" y="28" width="44" height="100" fill="#141414"/><text x="76" y="98" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="64" fill="#fff">?</text><polygon points="10,24 50,12 52,146 10,134" fill="#e95e6a" stroke="#141414" stroke-width="5" stroke-linejoin="round"/><ellipse cx="40" cy="80" rx="4" ry="7" fill="#cfe9f6"/></svg>
+  <div class="tblock">
+   <h1>Spin &amp; Write</h1>
+   <div class="plaques"><span class="plq coral">Conditionals</span><span class="plq green">Spin both wheels, then write your sentence.</span></div>
+  </div>
+  <div class="side">
+   <svg class="tro" width="70" viewBox="0 0 90 100" aria-hidden="true"><path d="M20 8h50v18c0 20-10 34-25 34S20 46 20 26z" fill="#58a886" stroke="#141414" stroke-width="5" stroke-linejoin="round"/><path d="M20 16H8c0 16 6 24 14 26M70 16h12c0 16-6 24-14 26" fill="none" stroke="#fdf1a6" stroke-width="6" stroke-linecap="round"/><rect x="38" y="60" width="14" height="16" fill="#58a886" stroke="#141414" stroke-width="5"/><rect x="24" y="76" width="42" height="14" rx="4" fill="#141414"/></svg>
+   <div class="score" aria-live="polite"><b id="score">0 / 0</b>correct</div>
+   <button class="mute" id="mute" aria-pressed="true" aria-label="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+ </header>
+
+ <section class="play">
+  <div class="wcol l">
+   <span class="plq green">Phrases</span>
+   <div class="wheel" id="wl"></div>
+   <button class="spin" id="spinL"><svg width="18" height="18" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>SPIN</button>
+   <div class="result" id="resL"></div>
+  </div>
+  <div class="center">
+   <button class="both" id="spinB" aria-label="Spin both wheels"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="#cfe9f6" stroke="#141414" stroke-width=".8" stroke-linejoin="round"/></svg></button>
+   <div class="bothlab">Spin both</div>
+   <div class="task" id="task">
+    <h2>Your challenge</h2>
+    <div class="need" id="need"><p class="empty">Spin the wheels to get a phrase pair and a type.</p></div>
+    <div class="row"><button class="btn plain" id="hintB" disabled>Show the formula</button></div>
+    <p class="formula" id="formula" hidden></p>
+    <label for="ans" class="empty" style="font-weight:700">Write your sentence:</label>
+    <textarea id="ans" placeholder="If …" disabled autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
+    <div class="row"><button class="btn" id="checkB" disabled>Check ✓</button><button class="btn coral" id="nextB" disabled>New round ↻</button></div>
+    <div class="fb" id="fb" hidden aria-live="polite"></div>
+   </div>
+  </div>
+  <div class="wcol r">
+   <span class="plq coral">Type</span>
+   <div class="wheel" id="wr"></div>
+   <button class="spin green" id="spinR"><svg width="18" height="18" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>SPIN</button>
+   <div class="result" id="resR"></div>
+  </div>
+ </section>
+</main>
+<div class="floor" aria-hidden="true"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/*CHECKER-START*/
+/* Phrase pairs: verb forms are [base, -s, past, past participle]. req = words that must appear after the verb. */
+const PAIRS=[
+ {c:{v:['arrive','arrives','arrived','arrived'],rest:'early',req:['early']},r:{v:['see','sees','saw','seen'],rest:'him',req:[]},cs:'I',c3:false,rs:'I'},
+ {c:{v:['have','has','had','had'],rest:'free time',req:['free','time']},r:{v:['go','goes','went','gone'],rest:'for a walk',req:['walk']},cs:'the professor',c3:true,rs:'he'},
+ {c:{v:['rain','rains','rained','rained'],rest:'',req:[]},r:{v:['get','gets','got',['got','gotten']],rest:'wet',req:['wet']},cs:'it',c3:true,rs:'we'},
+ {c:{v:['get','gets','got',['got','gotten']],rest:'the job',req:['job']},r:{v:['earn','earns','earned','earned'],rest:'a lot of money',req:['money']},cs:'Walter',c3:true,rs:'he'},
+ {c:{v:['run','runs','ran','run'],rest:'',req:[]},r:{v:['catch','catches','caught','caught'],rest:'the train',req:['train']},cs:'you',c3:false,rs:'you'},
+ {c:{v:['need','needs','needed','needed'],rest:'medicine',req:['medicine']},r:{v:['go','goes','went','gone'],rest:'to the pharmacy',req:['pharmacy']},cs:'he',c3:true,rs:'he'},
+ {c:{v:['drink','drinks','drank','drunk'],rest:'too much coffee',req:['coffee']},r:{v:['feel','feels','felt','felt'],rest:'ill',req:['ill']},cs:'Robin',c3:true,rs:'he'},
+ {c:{be:true,rest:'rich',req:['rich']},r:{v:['buy','buys','bought','bought'],rest:'a boat',req:['boat']},cs:'I',c3:false,rs:'I'},
+ {c:{v:['listen','listens','listened','listened'],rest:'carefully',req:['carefully']},r:{v:['understand','understands','understood','understood'],rest:'the lecture',req:['lecture']},cs:'you',c3:false,rs:'you'},
+ {c:{v:['get','gets','got',['got','gotten']],rest:'up early',req:['up','early']},r:{v:['be','is','was','been'],rest:'there on time',req:['time']},cs:'I',c3:false,rs:'I'},
+ {c:{v:['work','works','worked','worked'],rest:'harder',req:['harder']},r:{v:['get','gets','got',['got','gotten']],rest:'a better salary',req:['salary']},cs:'Pamela',c3:true,rs:'she'},
+ {c:{v:['listen','listens','listened','listened'],rest:'to the radio',req:['radio']},r:{v:['hear','hears','heard','heard'],rest:'the news',req:['news']},cs:'they',c3:false,rs:'they'}
+];
+PAIRS.forEach(p=>{p.c.txt=(p.c.be?'be':p.c.v[0])+(p.c.rest?' '+p.c.rest:'');p.r.txt=p.r.v[0]+(p.r.rest?' '+p.r.rest:'');p.label=p.c.txt+' → '+p.r.txt});
+const FORMULA={1:'Type 1: If + present simple, will / can / may + base verb.',2:'Type 2: If + past simple, would / could + base verb. (were for all subjects)',3:'Type 3: If + past perfect (had + V3), would / could / might + have + V3.'};
+const MODALS=new Set(['will','would','can','could','may','might',"'d",'shall','must','should']);
+const NOTSUBJ=new Set([...MODALS,'if','not','do','does','did','had','has','have','am','is','are','was','were','been','be',',']);
+const ADV=new Set(['probably','definitely','certainly','also','really','surely','easily','never','still','just','even','always','usually','often','soon','finally']);
+const has=(f,w)=>Array.isArray(f)?f.includes(w):f===w;
+function norm(s){
+ let t=' '+String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/[“”"]/g,' ')+' ';
+ t=t.replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bshan't\b/g,'shall not')
+  .replace(/n't\b/g,' not').replace(/'ll\b/g,' will').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'d\b/g," 'd").replace(/(\w)'s\b/g,'$1 is');
+ t=t.replace(/,/g,' , ').replace(/[^a-z' ,]/g,' ');
+ return t.split(/\s+/).filter(Boolean)}
+function skipAdv(t,i){while(i<t.length&&ADV.has(t[i]))i++;return i}
+/* if-clause verb group, starting at t[0] */
+function ifVerb(t,C){
+ const neg=i=>t[i]==='not'?1:0;
+ if(C.be){
+  if(['had',"'d"].includes(t[0])){const n=neg(1);if(t[1+n]==='been')return {form:'pp',len:2+n,neg:!!n}}
+  if(t[0]==='will'){const n=neg(1);if(t[1+n]==='be')return {form:'will',len:2+n}}
+  if(['would',"'d"].includes(t[0])){const n=neg(1);if(t[1+n]==='be')return {form:'would',len:2+n};if(t[1+n]==='have'&&t[2+n]==='been')return {form:'wouldhave',len:3+n}}
+  if(['am','is','are'].includes(t[0])){const n=neg(1);return {form:'present',len:1+n,neg:!!n,be:t[0]}}
+  if(['was','were'].includes(t[0])){const n=neg(1);return {form:'past',len:1+n,neg:!!n,be:t[0]}}
+  if(t[0]==='be')return {form:'base',len:1};
+  return null}
+ const [B,S,P,PP]=C.v;
+ if(['had',"'d"].includes(t[0])){const n=neg(1),j=skipAdv(t,1+n);if(has(PP,t[j]))return {form:'pp',len:j+1,neg:!!n}}
+ if(t[0]==='will'){const n=neg(1),j=skipAdv(t,1+n);if(t[j]===B)return {form:'will',len:j+1}}
+ if(['would',"'d"].includes(t[0])){const n=neg(1),j=skipAdv(t,1+n);if(t[j]===B)return {form:'would',len:j+1};if(t[j]==='have'&&has(PP,t[j+1]))return {form:'wouldhave',len:j+2}}
+ if(['do','does'].includes(t[0])&&t[1]==='not'&&t[2]===B)return {form:'present',len:3,neg:true,aux:t[0]};
+ if(t[0]==='did'&&t[1]==='not'&&t[2]===B)return {form:'past',len:3,neg:true};
+ const j=skipAdv(t,0);
+ if(t[j]===S)return {form:'present',len:j+1,vs:'s'};
+ if(t[j]===B&&B!==P)return {form:'present',len:j+1,vs:'base'};
+ if(has(P,t[j]))return {form:'past',len:j+1};
+ if(t[j]===B)return {form:'present',len:j+1,vs:'base'};
+ if(has(PP,t[j]))return {form:'pastpp',len:j+1};
+ return null}
+/* main-clause verb group */
+function mainVerb(t,R){
+ const [B,S,P,PP]=R.v,n=i=>t[i]==='not'?1:0;
+ const m=t[0];
+ if(['will','can','may'].includes(m)){const k=n(1),j=skipAdv(t,1+k);if(t[j]===B)return {form:'m1',len:j+1,modal:m,neg:!!k};if(t[j]==='have'&&has(PP,t[j+1]))return {form:'m1have',len:j+2,modal:m}}
+ if(['would','could',"'d",'might'].includes(m)){const k=n(1),j=skipAdv(t,1+k);
+  if(t[j]==='have'&&has(PP,t[j+1]))return {form:'m3',len:j+2,modal:m,neg:!!k};
+  if(t[j]===B)return {form:m==='might'?'might':'m2',len:j+1,modal:m,neg:!!k}}
+ if(['do','does'].includes(m)&&t[1]==='not'&&t[2]===B)return {form:'present',len:3};
+ if(m==='did'&&t[1]==='not'&&t[2]===B)return {form:'past',len:3};
+ if(['has','have'].includes(m)&&has(PP,t[1]))return {form:'presperf',len:2};
+ const j=skipAdv(t,0);
+ if(B==='be'){if(['am','is','are'].includes(t[j]))return {form:'present',len:j+1};if(['was','were'].includes(t[j]))return {form:'past',len:j+1}}
+ if(t[j]===S||(t[j]===B&&B!==P))return {form:'present',len:j+1};
+ if(has(P,t[j]))return {form:'past',len:j+1};
+ if(t[j]===B)return {form:'present',len:j+1};
+ return null}
+function restOk(rest,req){const miss=req.filter(w=>!rest.includes(w));return miss}
+function clause(t,fn,X,allowImp){
+ t=t.filter(w=>w!==',');
+ if(!t.length)return {empty:true};
+ const z=fn(t,X);
+ if(z){const rest=t.slice(z.len),miss=restOk(rest,X.req);return allowImp&&z.form==='present'?{...z,subj:[],imp:true,rest,miss}:{...z,subj:[],nosubj:true,rest,miss}}
+ for(let i=1;i<=Math.min(5,t.length-1);i++){
+  if(NOTSUBJ.has(t[i-1]))break;
+  const v=fn(t.slice(i),X);
+  if(v)return {...v,subj:t.slice(0,i),rest:t.slice(i+v.len),miss:restOk(t.slice(i+v.len),X.req)}}
+ return {noverb:true,toks:t}}
+const TYPE_OF=(a,b)=>{if(!a||!b||a.noverb||b.noverb||a.empty||b.empty)return null;
+ if(a.form==='present'&&(b.form==='m1'||b.imp))return 1;
+ if(a.form==='past'&&b.form==='m2')return 2;
+ if(a.form==='pp'&&b.form==='m3')return 3;
+ if(a.form==='present'&&b.form==='present'&&!b.imp)return 0;
+ return null};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const subjTxt=a=>a.map(w=>w==='i'?'I':w).join(' ');
+function condForm(P,T,subj,third){const C=P.c,R=P.c.rest?' '+P.c.rest:'';
+ if(C.be)return T===1?(subj==='I'?'am':third?'is':'are')+R:T===2?'were'+R:'had been'+R;
+ const [B,S,Pa,PP]=C.v;return (T===1?(third?S:B):T===2?(Array.isArray(Pa)?Pa[0]:Pa):'had '+(Array.isArray(PP)?PP[0]:PP))+R}
+function resForm(P,T){const [B,,,PP]=P.r.v,R=P.r.rest?' '+P.r.rest:'';return (T===1?'will '+B:T===2?'would '+B:'would have '+(Array.isArray(PP)?PP[0]:PP))+R}
+function model(P,T){const cs=P.cs,rs=P.rs;return `If ${cs} ${condForm(P,T,cs,P.c3)}, ${rs} ${resForm(P,T)}.`}
+const PRON=new Set(['I','you','he','she','it','we','they']);
+function swapModel(P,T){if(!PRON.has(P.cs)&&['he','she'].includes(P.rs))return `${cap(P.cs)} ${resForm(P,T)} if ${P.rs} ${condForm(P,T,P.rs,true)}.`;return `${cap(P.rs)} ${resForm(P,T)} if ${P.cs} ${condForm(P,T,P.cs,P.c3)}.`}
+const THIRD=new Set(['he','she','it']),NON3=new Set(['i','you','we','they']);
+function person(sub){if(!sub||!sub.length)return null;if(sub.length===1){const w=sub[0];if(NON3.has(w))return 'n';if(THIRD.has(w))return '3'}
+ if(sub.includes('and')||['these','those','we','they'].includes(sub[0]))return 'n';const w=sub[sub.length-1];return /s$/.test(w)&&!/(ss|us|is)$/.test(w)?'n':'3'}
+function check(sentence,P,T){
+ const toks=norm(sentence),out={ok:false,msgs:[],tips:[],model:model(P,T),got:null};
+ if(toks.length<4){out.msgs.push('Write a full sentence with an if-clause and a main clause.');return out}
+ const ii=toks.indexOf('if');
+ if(ii<0){out.msgs.push('Your sentence needs "if": If …, … or … if ….');return out}
+ const cands=[];
+ if(ii===0){const rest=toks.slice(1),ci=rest.indexOf(',');
+  if(ci>0)cands.push([rest.slice(0,ci),rest.slice(ci+1),true]);
+  for(let k=2;k<rest.length;k++)if(k!==ci)cands.push([rest.slice(0,k),rest.slice(k),true])}
+ else{let m=toks.slice(0,ii);cands.push([toks.slice(ii+1),m,false])}
+ let best=null;
+ for(const [it,mt,first] of cands){
+  const a=clause(it,ifVerb,P.c,false),b=clause(mt,mainVerb,P.r,true);
+  let sc=0;if(!a.noverb&&!a.empty)sc+=2;if(!b.noverb&&!b.empty)sc+=2;if(a.miss&&!a.miss.length)sc+=1;if(b.miss&&!b.miss.length)sc+=1;
+  if(a.subj&&a.subj.length)sc+=.5;if(b.subj&&b.subj.length)sc+=.5;if(a.rest&&a.rest.some(w=>MODALS.has(w)))sc-=2;
+  if(!best||sc>best.sc)best={sc,a,b}}
+ const {a,b}=best,want={1:'present',2:'past',3:'pp'}[T],wantM={1:'m1',2:'m2',3:'m3'}[T];
+ const youSubj=a.subj&&a.subj.length?subjTxt(a.subj):P.cs;
+ const per=person(a.subj),third=per?per==='3':P.c3;
+ /* verbs present? */
+ if(a.empty||a.noverb){out.msgs.push(`Use the first phrase in the if-clause: "${P.c.txt}".`)}
+ if(b.empty||b.noverb){out.msgs.push(`Use the second phrase in the main clause: "${P.r.txt}".`)}
+ if(out.msgs.length)return out;
+ const got=TYPE_OF(a,b);out.got=got;
+ if(a.nosubj)out.msgs.push(`The if-clause needs a subject: If ${P.cs} ….`);
+ if(a.form==='will')out.msgs.push('Don\'t use will in the if-clause.');
+ if(a.form==='would'||a.form==='wouldhave')out.msgs.push('Don\'t use would in the if-clause.');
+ if(b.nosubj&&b.form===wantM)out.msgs.push(`The main clause needs a subject: ${P.rs} ${resForm(P,T)}.`);
+ if(got!==null&&got!==T&&!a.nosubj)out.msgs.push(got===0?`This is a zero conditional (present + present). The wheel says Type ${T}.`:`This is a Type ${got} sentence. The wheel says Type ${T}.`);
+ if(got===null||got!==T){
+  if(a.form!==want)
+   out.msgs.push(`If-clause, Type ${T}: ${T===1?'present simple':T===2?'past simple':'past perfect (had + V3)'} → If ${youSubj} ${condForm(P,T,youSubj,third)}.`);
+  const mainOk=(b.form===wantM&&!b.nosubj)||(T===1&&b.imp);
+  if(!mainOk){
+   if(b.imp||b.nosubj)out.msgs.push(`The main clause needs a subject here: ${P.rs} ${resForm(P,T)}.`);
+   else if(b.form==='might'&&T!==3)out.msgs.push(T===1?'Type 1 uses will / can / may in the main clause.':'Type 2 uses would / could in the main clause.');
+   else out.msgs.push(`Main clause, Type ${T}: ${T===1?'will / can / may + base verb':T===2?'would / could + base verb':'would / could / might + have + V3'} → ${P.rs} ${resForm(P,T)}.`)}
+ }
+ if(!b.imp&&b.form===wantM&&T!==1&&b.modal==='might'&&T===2)out.msgs.push('Type 2 uses would / could in the main clause.');
+ if(T===1&&b.form==='m1'&&b.modal==='might')out.msgs.push('Type 1 uses will / can / may in the main clause.');
+ /* agreement (Type 1 if-clause) */
+ if(T===1&&a.form==='present'&&per){const S=subjTxt(a.subj),is3=per==='3';
+  if(P.c.be){const ok=S==='I'?a.be==='am':is3?a.be==='is':a.be==='are';if(!ok)out.msgs.push(`Check the verb: ${S} ${S==='I'?'am':is3?'is':'are'}.`)}
+  else if(a.aux){if(is3&&a.aux!=='does')out.msgs.push(`With "${S}", use doesn't: ${S} doesn't ${P.c.v[0]}.`);if(!is3&&a.aux!=='do')out.msgs.push(`With "${S}", use don't: ${S} don't ${P.c.v[0]}.`)}
+  else{if(is3&&a.vs==='base'&&P.c.v[0]!==P.c.v[1])out.msgs.push(`With "${S}", add -s: ${S} ${P.c.v[1]}.`);if(!is3&&a.vs==='s')out.msgs.push(`With "${S}", don't add -s: ${S} ${P.c.v[0]}.`)}}
+ if(T===2&&P.c.be&&a.form==='past'&&a.be==='was')out.tips.push('Our handout uses were for all subjects: If I were rich ….');
+ if(a.miss&&a.miss.length)out.msgs.push(`Use the whole phrase "${P.c.txt}" (missing: ${a.miss.join(', ')}).`);
+ if(b.miss&&b.miss.length)out.msgs.push(`Use the whole phrase "${P.r.txt}" (missing: ${b.miss.join(', ')}).`);
+ out.msgs=[...new Set(out.msgs)];
+ out.ok=!out.msgs.length;
+ return out}
+/*CHECKER-END*/
+
+/* ---------- wheels ---------- */
+const TYPES=[1,2,3,1,2,3];
+const COLS=['#e95e6a','#f8d85b','#58a886'];
+function wheelSVG(labels,font,big){const n=labels.length,seg=360/n,c=200,R=184;let p='',tx='',dots='';
+ for(let i=0;i<n;i++){const a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180;
+  p+=`<path d="M${c} ${c}L${(c+R*Math.cos(a0)).toFixed(2)} ${(c+R*Math.sin(a0)).toFixed(2)}A${R} ${R} 0 0 1 ${(c+R*Math.cos(a1)).toFixed(2)} ${(c+R*Math.sin(a1)).toFixed(2)}Z" fill="${COLS[i%3]}" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/>`;
+  const mid=i*seg+seg/2,fill=i%3===0?'#fff':'#141414',L=labels[i],x0=big?c+62:c+46;
+  tx+=Array.isArray(L)?`<text transform="rotate(${(mid-90).toFixed(2)} ${c} ${c})" font-family="Fredoka,sans-serif" font-weight="700" font-size="${font}" fill="${fill}"><tspan x="${x0}" y="${(c-font*.25).toFixed(1)}">${esc(L[0])}</tspan><tspan x="${x0+8}" y="${(c+font*1.05).toFixed(1)}">→ ${esc(L[1])}</tspan></text>`
+   :`<text transform="rotate(${(mid-90).toFixed(2)} ${c} ${c})" x="${x0}" y="${c+font*.36}" font-family="Fredoka,sans-serif" font-weight="700" font-size="${font}" fill="${fill}">${esc(L)}</text>`;
+  const da=(i*seg-90)*Math.PI/180;dots+=`<circle cx="${(c+(R+9)*Math.cos(da)).toFixed(2)}" cy="${(c+(R+9)*Math.sin(da)).toFixed(2)}" r="5" fill="#fdf1a6" stroke="#141414" stroke-width="2"/>`}
+ return `<svg viewBox="-10 -24 420 434" aria-hidden="true"><circle cx="${c+6}" cy="${c+8}" r="${R+16}" fill="#141414"/><circle cx="${c}" cy="${c}" r="${R+16}" fill="#2a2a2a" stroke="#141414" stroke-width="4"/><g class="rot">${p}${tx}</g>${dots}<circle cx="${c}" cy="${c}" r="36" fill="#58a886" stroke="#141414" stroke-width="6"/><circle cx="${c}" cy="${c}" r="15" fill="#141414"/><circle cx="${c-5}" cy="${c-6}" r="4" fill="#fdf1a6"/><path d="M${c-22} -18 L${c+22} -18 L${c} 30 Z" fill="#e95e6a" stroke="#141414" stroke-width="5" stroke-linejoin="round"/></svg>`}
+const WL={el:$('#wl'),n:PAIRS.length,angle:0,busy:false,pick:null},WR={el:$('#wr'),n:TYPES.length,angle:0,busy:false,pick:null};
+WL.el.innerHTML=wheelSVG(PAIRS.map(p=>[p.c.txt,p.r.txt]),11.5,false);
+WR.el.innerHTML=wheelSVG(TYPES.map(t=>'TYPE '+t),30,true);
+WL.g=WL.el.querySelector('.rot');WR.g=WR.el.querySelector('.rot');
+let used=[];
+function pickPair(){let pool=[...Array(PAIRS.length).keys()].filter(i=>!used.includes(i)&&i!==WL.pick);if(!pool.length){used=[];pool=[...Array(PAIRS.length).keys()].filter(i=>i!==WL.pick)}const i=pool[Math.floor(Math.random()*pool.length)];used.push(i);return i}
+function spin(W,idx,done){if(W.busy)return;W.busy=true;sync();const seg=360/W.n,jit=(Math.random()-.5)*seg*.6,target=-(idx+.5)*seg+jit;
+ let delta=((target-W.angle)%360+360)%360;const total=delta+360*(4+Math.floor(Math.random()*2)),start=W.angle,dur=RMO?300:3600+Math.random()*700,t0=performance.now();let last=Math.floor(start/seg);
+ const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,4);W.angle=start+total*e;W.g.setAttribute('transform',`rotate(${W.angle.toFixed(2)} 200 200)`);
+  const s=Math.floor(W.angle/seg);if(s!==last){last=s;sfx('tick')}
+  if(k<1)requestAnimationFrame(step);else{W.angle%=360;W.busy=false;sfx('stop');done(idx);sync()}};requestAnimationFrame(step)}
+let typeIdx=null;
+function spinL(){if(WL.busy)return;audio();const i=pickPair();spin(WL,i,i=>{WL.pick=i;showRes();newTask()})}
+function spinR(){if(WR.busy)return;audio();const i=Math.floor(Math.random()*TYPES.length);spin(WR,i,i=>{WR.pick=i;showRes();newTask()})}
+function showRes(){$('#resL').innerHTML=WL.pick!==null?`<span class="plq yellow">${esc(PAIRS[WL.pick].label)}</span>`:'';$('#resR').innerHTML=WR.pick!==null?`<span class="plq cream">Type ${TYPES[WR.pick]}</span>`:''}
+function ready(){return WL.pick!==null&&WR.pick!==null&&!WL.busy&&!WR.busy}
+function newTask(){const fb=$('#fb');fb.hidden=true;fb.innerHTML='';
+ if(!ready()){sync();return}
+ const P=PAIRS[WL.pick],T=TYPES[WR.pick];
+ $('#need').innerHTML=`<span class="plq coral">Type ${T}</span><span class="plq yellow">${esc(P.c.txt)}</span><span style="font-weight:700">→</span><span class="plq green">${esc(P.r.txt)}</span>`;
+ $('#formula').textContent=FORMULA[T];$('#formula').hidden=true;$('#hintB').textContent='Show the formula';
+ const ta=$('#ans');ta.value='';tries=0;shown=false;sync();ta.focus({preventScroll:true})}
+let tries=0,score=0,rounds=0,solved=false,shown=false;
+function sync(){const r=ready(),busy=WL.busy||WR.busy;$('#spinL').disabled=WL.busy;$('#spinR').disabled=WR.busy;$('#spinB').disabled=busy;$('#ans').disabled=!r;$('#checkB').disabled=!r;$('#hintB').disabled=!r;$('#nextB').disabled=busy||(WL.pick===null&&WR.pick===null)}
+function doCheck(){if(!ready())return;const v=$('#ans').value.trim();if(!v){$('#ans').focus();return}
+ const P=PAIRS[WL.pick],T=TYPES[WR.pick],r=check(v,P,T),fb=$('#fb');tries++;
+ if(tries===1&&!solved){rounds++}
+ if(r.ok&&!solved){if(!shown)score++;solved=true}
+ $('#score').textContent=`${score} / ${rounds}`;
+ fb.hidden=false;fb.className='fb '+(r.ok?'good':'bad');
+ if(r.ok){fb.innerHTML=`<h3>Correct! Type ${T} ✓</h3><p style="margin:0">${esc(v)}</p>${r.tips.map(t=>`<p class="tip">${esc(t)}</p>`).join('')}<p class="model">Another way: <span>${esc(swapModel(PAIRS[WL.pick],T))}</span></p><div class="conf"></div>`;sfx('ok');confetti()}
+ else{fb.innerHTML=`<h3>Not quite</h3><ul>${r.msgs.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${tries>=2?(shown=true,`<p class="model">Model answer: <span>${esc(r.model)}</span></p>`):'<p class="tip">Fix it and check again. After a second wrong try, a model answer appears (no point then).</p>'}`;sfx('bad');fb.classList.remove('shake');void fb.offsetWidth;fb.classList.add('shake')}}
+function swap(s){const m=/^If (.+?), (.+)\.$/.exec(s);return m?cap(m[2])+' if '+m[1]+'.':s}
+function confetti(){if(RMO)return;const c=document.querySelector('.fb .conf');if(!c)return;const cols=['#e95e6a','#f8d85b','#58a886','#5b8fc7','#fff'];for(let i=0;i<28;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%5];e.style.animationDelay=Math.random()*.3+'s';c.appendChild(e)}}
+$('#spinL').onclick=()=>{solved=false;spinL()};
+$('#spinR').onclick=()=>{solved=false;spinR()};
+$('#spinB').onclick=()=>{solved=false;spinL();spinR()};
+$('#nextB').onclick=()=>{solved=false;spinL();spinR()};
+$('#checkB').onclick=doCheck;
+$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doCheck()}});
+$('#hintB').onclick=()=>{const f=$('#formula');f.hidden=!f.hidden;$('#hintB').textContent=f.hidden?'Show the formula':'Hide the formula'};
+
+/* ---------- sound ---------- */
+let AC=null,soundOn=true;
+function audio(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C){try{AC=new C()}catch(e){}}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(type,f,t,d,v,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+function sfx(n){if(!soundOn||!audio())return;const t=AC.currentTime+.005;
+ if(n==='tick')tone('square',1400,t,.02,.05);
+ else if(n==='stop')tone('triangle',880,t,.18,.18);
+ else if(n==='ok')[523,659,784,1047].forEach((f,i)=>tone('square',f,t+i*.08,.12,.12));
+ else if(n==='bad'){tone('sawtooth',300,t,.3,.12,120)}}
+$('#mute').onclick=()=>{soundOn=!soundOn;$('#mute').setAttribute('aria-pressed',String(soundOn));if(soundOn)sfx('stop')};
+sync();
+}
+</script>
+</body>
+</html>
