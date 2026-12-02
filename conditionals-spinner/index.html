@@ -54,6 +54,8 @@ h1{margin:0;font:400 clamp(44px,7.4vw,92px)/.95 var(--disp);color:var(--coral);-
 .spin:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
 .spin:disabled{opacity:.55;cursor:default}
 .spin.green{background:var(--green);color:var(--ink)}
+.spin.cream{background:#fff8d2;color:var(--ink);font-size:16px;letter-spacing:.02em}
+.setinfo{margin:-4px 0 0;font:600 14px var(--ui);color:#5b3d0c}
 .result{min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center}
 .center{grid-column:1/-1;order:2;display:flex;flex-direction:column;gap:16px;align-items:center}
 .wcol.l{order:0}.wcol.r{order:1}
@@ -130,7 +132,8 @@ textarea:disabled{background:#f3ead0}
   <div class="wcol l">
    <span class="plq green">Phrases</span>
    <div class="wheel" id="wl"></div>
-   <button class="spin" id="spinL"><svg width="18" height="18" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>SPIN</button>
+   <div class="row" style="justify-content:center"><button class="spin" id="spinL"><svg width="18" height="18" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>SPIN</button><button class="spin cream" id="newSet" title="Put a new set of phrase pairs on the wheel">↻ New set</button></div>
+   <p class="setinfo" id="setinfo"></p>
    <div class="result" id="resL"></div>
   </div>
   <div class="center">
@@ -177,9 +180,25 @@ const PAIRS=[
  {c:{v:['listen','listens','listened','listened'],rest:'carefully',req:['carefully']},r:{v:['understand','understands','understood','understood'],rest:'the lecture',req:['lecture']},cs:'you',c3:false,rs:'you'},
  {c:{v:['get','gets','got',['got','gotten']],rest:'up early',req:['up','early']},r:{v:['be','is','was','been'],rest:'there on time',req:['time']},cs:'I',c3:false,rs:'I'},
  {c:{v:['work','works','worked','worked'],rest:'harder',req:['harder']},r:{v:['get','gets','got',['got','gotten']],rest:'a better salary',req:['salary']},cs:'Pamela',c3:true,rs:'she'},
- {c:{v:['listen','listens','listened','listened'],rest:'to the radio',req:['radio']},r:{v:['hear','hears','heard','heard'],rest:'the news',req:['news']},cs:'they',c3:false,rs:'they'}
+ {c:{v:['listen','listens','listened','listened'],rest:'to the radio',req:['radio']},r:{v:['hear','hears','heard','heard'],rest:'the news',req:['news']},cs:'they',c3:false,rs:'they'},
+ {c:{v:['have','has','had','had'],rest:'time',req:['time']},r:{v:['tidy','tidies','tidied','tidied'],rest:'his room',req:['room']},cs:'Arthur',c3:true,rs:'he'},
+ {c:{v:['leave','leaves','left','left'],rest:'work early',req:['work']},r:{v:['come','comes','came','come'],rest:'to the cinema',req:['cinema']},cs:'they',c3:false,rs:'they'},
+ {c:{v:['see','sees','saw','seen'],rest:'Emily',req:['emily']},r:{v:['give','gives','gave','given'],rest:'her the book',req:['book']},cs:'I',c3:false,rs:'I'},
+ {c:{v:['mail','mails','mailed','mailed'],rest:'the letter now',req:['letter']},r:{v:['receive','receives','received','received'],rest:'it on Friday',req:['friday']},cs:'you',c3:false,rs:'he'},
+ {c:{v:['come','comes','came','come'],rest:'early',req:['early']},r:{v:['help','helps','helped','helped'],rest:'us',req:[]},cs:'Ronald',c3:true,rs:'he'},
+ {c:{v:['jump','jumps','jumped','jumped'],rest:'high enough',req:['high']},r:{v:['escape','escapes','escaped','escaped'],rest:'',req:[]},cs:'I',c3:false,rs:'I'},
+ {c:{v:['help','helps','helped','helped'],rest:'each other',req:['other']},r:{v:['be','is','was','been'],rest:'happier',req:['happier']},cs:'we',c3:false,rs:'we'},
+ {c:{v:['own','owns','owned','owned'],rest:'a car',req:['car']},r:{v:['take','takes','took','taken'],rest:'a trip',req:['trip']},cs:'Sally',c3:true,rs:'she'},
+ {c:{v:['brush','brushes','brushed','brushed'],rest:'her teeth',req:['teeth']},r:{v:['have','has','had','had'],rest:'fewer cavities',req:['cavities']},cs:'Ingrid',c3:true,rs:'she'},
+ {c:{v:['drive','drives','drove','driven'],rest:'carefully',req:['carefully']},r:{v:['have','has','had','had'],rest:'no accidents',req:['accidents']},cs:'Helen',c3:true,rs:'she'},
+ {c:{v:['wear','wears','wore','worn'],rest:'a raincoat',req:['raincoat']},r:{v:['catch','catches','caught','caught'],rest:'a cold',req:['cold'],neg:true},cs:'Mr Thompson',c3:true,rs:'he'},
+ {c:{v:['complain','complains','complained','complained'],rest:'',req:[]},r:{v:['get','gets','got',['got','gotten']],rest:'my money back',req:['money','back']},cs:'I',c3:false,rs:'I'},
+ {c:{v:['know','knows','knew','known'],rest:'earlier',req:['earlier']},r:{v:['lend','lends','lent','lent'],rest:'me some money',req:['money']},cs:'Jordan',c3:true,rs:'he'},
+ {c:{v:['ask','asks','asked','asked'],rest:'me',req:[]},r:{v:['lend','lends','lent','lent'],rest:'you my car',req:['car']},cs:'you',c3:false,rs:'I'},
+ {c:{v:['walk','walks','walked','walked'],rest:'carefully',req:['carefully']},r:{v:['fall','falls','fell','fallen'],rest:'',req:[],neg:true},cs:'John',c3:true,rs:'he'},
+ {c:{v:['go','goes','went','gone'],rest:'to bed earlier',req:['bed']},r:{v:['feel','feels','felt','felt'],rest:'less tired',req:['tired']},cs:'Gary',c3:true,rs:'he'}
 ];
-PAIRS.forEach(p=>{p.c.txt=(p.c.be?'be':p.c.v[0])+(p.c.rest?' '+p.c.rest:'');p.r.txt=p.r.v[0]+(p.r.rest?' '+p.r.rest:'');p.label=p.c.txt+' → '+p.r.txt});
+PAIRS.forEach(p=>{p.c.txt=(p.c.be?'be':p.c.v[0])+(p.c.rest?' '+p.c.rest:'');p.r.txt=(p.r.neg?'not ':'')+p.r.v[0]+(p.r.rest?' '+p.r.rest:'');p.label=p.c.txt+' → '+p.r.txt});
 const FORMULA={1:'Type 1: If + present simple, will / can / may + base verb.',2:'Type 2: If + past simple, would / could + base verb. (were for all subjects)',3:'Type 3: If + past perfect (had + V3), would / could / might + have + V3.'};
 const MODALS=new Set(['will','would','can','could','may','might',"'d",'shall','must','should']);
 const NOTSUBJ=new Set([...MODALS,'if','not','do','does','did','had','has','have','am','is','are','was','were','been','be',',']);
@@ -191,6 +210,8 @@ function norm(s){
   .replace(/n't\b/g,' not').replace(/'ll\b/g,' will').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'d\b/g," 'd").replace(/(\w)'s\b/g,'$1 is');
  t=t.replace(/,/g,' , ').replace(/[^a-z' ,]/g,' ');
  return t.split(/\s+/).filter(Boolean)}
+const DOUBLE={run:'running',get:'getting',jump:'jumping',stop:'stopping',swim:'swimming'};
+function ingOf(B){if(DOUBLE[B])return [DOUBLE[B]];if(/ie$/.test(B))return [B.slice(0,-2)+'ying'];if(/[^e]e$/.test(B))return [B.slice(0,-1)+'ing'];return [B+'ing']}
 function skipAdv(t,i){while(i<t.length&&ADV.has(t[i]))i++;return i}
 /* if-clause verb group, starting at t[0] */
 function ifVerb(t,C){
@@ -204,9 +225,11 @@ function ifVerb(t,C){
   if(t[0]==='be')return {form:'base',len:1};
   return null}
  const [B,S,P,PP]=C.v;
- if(['had',"'d"].includes(t[0])){const n=neg(1),j=skipAdv(t,1+n);if(has(PP,t[j]))return {form:'pp',len:j+1,neg:!!n}}
+ if(['had',"'d"].includes(t[0])){const n=neg(1),j=skipAdv(t,1+n);if(has(PP,t[j]))return {form:'pp',len:j+1,neg:!!n};if(t[j]==='been'&&ingOf(B).includes(t[j+1]))return {form:'pp',len:j+2,neg:!!n}}
  if(t[0]==='will'){const n=neg(1),j=skipAdv(t,1+n);if(t[j]===B)return {form:'will',len:j+1}}
  if(['would',"'d"].includes(t[0])){const n=neg(1),j=skipAdv(t,1+n);if(t[j]===B)return {form:'would',len:j+1};if(t[j]==='have'&&has(PP,t[j+1]))return {form:'wouldhave',len:j+2}}
+ if(t[0]==='can'){const n=neg(1),j=skipAdv(t,1+n);if(t[j]===B)return {form:'present',len:j+1,neg:!!n,modal:'can'}}
+ if(t[0]==='could'){const n=neg(1),j=skipAdv(t,1+n);if(t[j]===B)return {form:'past',len:j+1,neg:!!n,modal:'could'};if(t[j]==='have'&&has(PP,t[j+1]))return {form:'wouldhave',len:j+2}}
  if(['do','does'].includes(t[0])&&t[1]==='not'&&t[2]===B)return {form:'present',len:3,neg:true,aux:t[0]};
  if(t[0]==='did'&&t[1]==='not'&&t[2]===B)return {form:'past',len:3,neg:true};
  const j=skipAdv(t,0);
@@ -255,7 +278,7 @@ const subjTxt=a=>a.map(w=>w==='i'?'I':w).join(' ');
 function condForm(P,T,subj,third){const C=P.c,R=P.c.rest?' '+P.c.rest:'';
  if(C.be)return T===1?(subj==='I'?'am':third?'is':'are')+R:T===2?'were'+R:'had been'+R;
  const [B,S,Pa,PP]=C.v;return (T===1?(third?S:B):T===2?(Array.isArray(Pa)?Pa[0]:Pa):'had '+(Array.isArray(PP)?PP[0]:PP))+R}
-function resForm(P,T){const [B,,,PP]=P.r.v,R=P.r.rest?' '+P.r.rest:'';return (T===1?'will '+B:T===2?'would '+B:'would have '+(Array.isArray(PP)?PP[0]:PP))+R}
+function resForm(P,T){const [B,,,PP]=P.r.v,R=P.r.rest?' '+P.r.rest:'',n=P.r.neg;return (T===1?(n?"won't ":'will ')+B:T===2?(n?"wouldn't ":'would ')+B:(n?"wouldn't":'would')+' have '+(Array.isArray(PP)?PP[0]:PP))+R}
 function model(P,T){const cs=P.cs,rs=P.rs;return `If ${cs} ${condForm(P,T,cs,P.c3)}, ${rs} ${resForm(P,T)}.`}
 const PRON=new Set(['I','you','he','she','it','we','they']);
 function swapModel(P,T){if(!PRON.has(P.cs)&&['he','she'].includes(P.rs))return `${cap(P.cs)} ${resForm(P,T)} if ${P.rs} ${condForm(P,T,P.rs,true)}.`;return `${cap(P.rs)} ${resForm(P,T)} if ${P.cs} ${condForm(P,T,P.cs,P.c3)}.`}
@@ -270,7 +293,7 @@ function check(sentence,P,T){
  const cands=[];
  if(ii===0){const rest=toks.slice(1),ci=rest.indexOf(',');
   if(ci>0)cands.push([rest.slice(0,ci),rest.slice(ci+1),true]);
-  for(let k=2;k<rest.length;k++)if(k!==ci)cands.push([rest.slice(0,k),rest.slice(k),true])}
+  else for(let k=2;k<rest.length;k++)cands.push([rest.slice(0,k),rest.slice(k),true])}
  else{let m=toks.slice(0,ii);cands.push([toks.slice(ii+1),m,false])}
  let best=null;
  for(const [it,mt,first] of cands){
@@ -308,6 +331,7 @@ function check(sentence,P,T){
   else if(a.aux){if(is3&&a.aux!=='does')out.msgs.push(`With "${S}", use doesn't: ${S} doesn't ${P.c.v[0]}.`);if(!is3&&a.aux!=='do')out.msgs.push(`With "${S}", use don't: ${S} don't ${P.c.v[0]}.`)}
   else{if(is3&&a.vs==='base'&&P.c.v[0]!==P.c.v[1])out.msgs.push(`With "${S}", add -s: ${S} ${P.c.v[1]}.`);if(!is3&&a.vs==='s')out.msgs.push(`With "${S}", don't add -s: ${S} ${P.c.v[0]}.`)}}
  if(T===2&&P.c.be&&a.form==='past'&&a.be==='was')out.tips.push('Our handout uses were for all subjects: If I were rich ….');
+ if(P.r.neg&&!b.imp&&['m1','m2','m3'].includes(b.form)&&!b.neg)out.msgs.push(`The phrase is negative ("${P.r.txt}"): ${P.rs} ${resForm(P,T)}.`);
  if(a.miss&&a.miss.length)out.msgs.push(`Use the whole phrase "${P.c.txt}" (missing: ${a.miss.join(', ')}).`);
  if(b.miss&&b.miss.length)out.msgs.push(`Use the whole phrase "${P.r.txt}" (missing: ${b.miss.join(', ')}).`);
  out.msgs=[...new Set(out.msgs)];
@@ -326,12 +350,18 @@ function wheelSVG(labels,font,big){const n=labels.length,seg=360/n,c=200,R=184;l
    :`<text transform="rotate(${(mid-90).toFixed(2)} ${c} ${c})" x="${x0}" y="${c+font*.36}" font-family="Fredoka,sans-serif" font-weight="700" font-size="${font}" fill="${fill}">${esc(L)}</text>`;
   const da=(i*seg-90)*Math.PI/180;dots+=`<circle cx="${(c+(R+9)*Math.cos(da)).toFixed(2)}" cy="${(c+(R+9)*Math.sin(da)).toFixed(2)}" r="5" fill="#fdf1a6" stroke="#141414" stroke-width="2"/>`}
  return `<svg viewBox="-10 -24 420 434" aria-hidden="true"><circle cx="${c+6}" cy="${c+8}" r="${R+16}" fill="#141414"/><circle cx="${c}" cy="${c}" r="${R+16}" fill="#2a2a2a" stroke="#141414" stroke-width="4"/><g class="rot">${p}${tx}</g>${dots}<circle cx="${c}" cy="${c}" r="36" fill="#58a886" stroke="#141414" stroke-width="6"/><circle cx="${c}" cy="${c}" r="15" fill="#141414"/><circle cx="${c-5}" cy="${c-6}" r="4" fill="#fdf1a6"/><path d="M${c-22} -18 L${c+22} -18 L${c} 30 Z" fill="#e95e6a" stroke="#141414" stroke-width="5" stroke-linejoin="round"/></svg>`}
-const WL={el:$('#wl'),n:PAIRS.length,angle:0,busy:false,pick:null},WR={el:$('#wr'),n:TYPES.length,angle:0,busy:false,pick:null};
-WL.el.innerHTML=wheelSVG(PAIRS.map(p=>[p.c.txt,p.r.txt]),11.5,false);
-WR.el.innerHTML=wheelSVG(TYPES.map(t=>'TYPE '+t),30,true);
-WL.g=WL.el.querySelector('.rot');WR.g=WR.el.querySelector('.rot');
-let used=[];
-function pickPair(){let pool=[...Array(PAIRS.length).keys()].filter(i=>!used.includes(i)&&i!==WL.pick);if(!pool.length){used=[];pool=[...Array(PAIRS.length).keys()].filter(i=>i!==WL.pick)}const i=pool[Math.floor(Math.random()*pool.length)];used.push(i);return i}
+const WL={el:$('#wl'),n:0,angle:0,busy:false,pick:null},WR={el:$('#wr'),n:TYPES.length,angle:0,busy:false,pick:null};
+WR.el.innerHTML=wheelSVG(TYPES.map(t=>'TYPE '+t),30,true);WR.g=WR.el.querySelector('.rot');
+/* the phrase wheel shows 14 pairs at a time; when they are all used, the next 14 come on */
+const DECK=14,shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let deck=[],usedP=new Set();
+const curP=()=>PAIRS[deck[WL.pick]];
+function drawL(){WL.el.innerHTML=wheelSVG(deck.map(i=>[PAIRS[i].c.txt,PAIRS[i].r.txt]),11.5,false);WL.g=WL.el.querySelector('.rot');WL.n=deck.length;WL.g.setAttribute('transform',`rotate(${WL.angle.toFixed(2)} 200 200)`);$('#setinfo').textContent=`${deck.length} of ${PAIRS.length} phrase pairs on the wheel`}
+function buildDeck(){let unused=shuf([...PAIRS.keys()].filter(i=>!usedP.has(i)&&!deck.includes(i)));if(!unused.length){usedP.clear();unused=shuf([...PAIRS.keys()].filter(i=>!deck.includes(i)))}
+ const d=unused.slice(0,DECK);if(d.length<DECK){const more=shuf([...PAIRS.keys()].filter(i=>!d.includes(i)));d.push(...more.slice(0,DECK-d.length))}deck=d;WL.pick=null;drawL()}
+buildDeck();
+function pickPair(){let pool=deck.map((x,i)=>i).filter(i=>!usedP.has(deck[i]));if(!pool.length){buildDeck();showRes();pool=deck.map((x,i)=>i).filter(i=>!usedP.has(deck[i]))}
+ const i=pool[Math.floor(Math.random()*pool.length)];usedP.add(deck[i]);return i}
 function spin(W,idx,done){if(W.busy)return;W.busy=true;sync();const seg=360/W.n,jit=(Math.random()-.5)*seg*.6,target=-(idx+.5)*seg+jit;
  let delta=((target-W.angle)%360+360)%360;const total=delta+360*(4+Math.floor(Math.random()*2)),start=W.angle,dur=RMO?300:3600+Math.random()*700,t0=performance.now();let last=Math.floor(start/seg);
  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,4);W.angle=start+total*e;W.g.setAttribute('transform',`rotate(${W.angle.toFixed(2)} 200 200)`);
@@ -340,28 +370,29 @@ function spin(W,idx,done){if(W.busy)return;W.busy=true;sync();const seg=360/W.n,
 let typeIdx=null;
 function spinL(){if(WL.busy)return;audio();const i=pickPair();spin(WL,i,i=>{WL.pick=i;showRes();newTask()})}
 function spinR(){if(WR.busy)return;audio();const i=Math.floor(Math.random()*TYPES.length);spin(WR,i,i=>{WR.pick=i;showRes();newTask()})}
-function showRes(){$('#resL').innerHTML=WL.pick!==null?`<span class="plq yellow">${esc(PAIRS[WL.pick].label)}</span>`:'';$('#resR').innerHTML=WR.pick!==null?`<span class="plq cream">Type ${TYPES[WR.pick]}</span>`:''}
+function showRes(){$('#resL').innerHTML=WL.pick!==null?`<span class="plq yellow">${esc(curP().label)}</span>`:'';$('#resR').innerHTML=WR.pick!==null?`<span class="plq cream">Type ${TYPES[WR.pick]}</span>`:''}
 function ready(){return WL.pick!==null&&WR.pick!==null&&!WL.busy&&!WR.busy}
 function newTask(){const fb=$('#fb');fb.hidden=true;fb.innerHTML='';
  if(!ready()){sync();return}
- const P=PAIRS[WL.pick],T=TYPES[WR.pick];
+ const P=curP(),T=TYPES[WR.pick];
  $('#need').innerHTML=`<span class="plq coral">Type ${T}</span><span class="plq yellow">${esc(P.c.txt)}</span><span style="font-weight:700">→</span><span class="plq green">${esc(P.r.txt)}</span>`;
  $('#formula').textContent=FORMULA[T];$('#formula').hidden=true;$('#hintB').textContent='Show the formula';
  const ta=$('#ans');ta.value='';tries=0;shown=false;sync();ta.focus({preventScroll:true})}
 let tries=0,score=0,rounds=0,solved=false,shown=false;
-function sync(){const r=ready(),busy=WL.busy||WR.busy;$('#spinL').disabled=WL.busy;$('#spinR').disabled=WR.busy;$('#spinB').disabled=busy;$('#ans').disabled=!r;$('#checkB').disabled=!r;$('#hintB').disabled=!r;$('#nextB').disabled=busy||(WL.pick===null&&WR.pick===null)}
+function sync(){const r=ready(),busy=WL.busy||WR.busy;$('#spinL').disabled=WL.busy;$('#newSet').disabled=WL.busy;$('#spinR').disabled=WR.busy;$('#spinB').disabled=busy;$('#ans').disabled=!r;$('#checkB').disabled=!r;$('#hintB').disabled=!r;$('#nextB').disabled=busy||(WL.pick===null&&WR.pick===null)}
 function doCheck(){if(!ready())return;const v=$('#ans').value.trim();if(!v){$('#ans').focus();return}
- const P=PAIRS[WL.pick],T=TYPES[WR.pick],r=check(v,P,T),fb=$('#fb');tries++;
+ const P=curP(),T=TYPES[WR.pick],r=check(v,P,T),fb=$('#fb');tries++;
  if(tries===1&&!solved){rounds++}
  if(r.ok&&!solved){if(!shown)score++;solved=true}
  $('#score').textContent=`${score} / ${rounds}`;
  fb.hidden=false;fb.className='fb '+(r.ok?'good':'bad');
- if(r.ok){fb.innerHTML=`<h3>Correct! Type ${T} ✓</h3><p style="margin:0">${esc(v)}</p>${r.tips.map(t=>`<p class="tip">${esc(t)}</p>`).join('')}<p class="model">Another way: <span>${esc(swapModel(PAIRS[WL.pick],T))}</span></p><div class="conf"></div>`;sfx('ok');confetti()}
+ if(r.ok){fb.innerHTML=`<h3>Correct! Type ${T} ✓</h3><p style="margin:0">${esc(v)}</p>${r.tips.map(t=>`<p class="tip">${esc(t)}</p>`).join('')}<p class="model">Another way: <span>${esc(swapModel(curP(),T))}</span></p><div class="conf"></div>`;sfx('ok');confetti()}
  else{fb.innerHTML=`<h3>Not quite</h3><ul>${r.msgs.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${tries>=2?(shown=true,`<p class="model">Model answer: <span>${esc(r.model)}</span></p>`):'<p class="tip">Fix it and check again. After a second wrong try, a model answer appears (no point then).</p>'}`;sfx('bad');fb.classList.remove('shake');void fb.offsetWidth;fb.classList.add('shake')}}
 function swap(s){const m=/^If (.+?), (.+)\.$/.exec(s);return m?cap(m[2])+' if '+m[1]+'.':s}
 function confetti(){if(RMO)return;const c=document.querySelector('.fb .conf');if(!c)return;const cols=['#e95e6a','#f8d85b','#58a886','#5b8fc7','#fff'];for(let i=0;i<28;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%5];e.style.animationDelay=Math.random()*.3+'s';c.appendChild(e)}}
 $('#spinL').onclick=()=>{solved=false;spinL()};
 $('#spinR').onclick=()=>{solved=false;spinR()};
+$('#newSet').onclick=()=>{if(WL.busy)return;audio();sfx('stop');buildDeck();showRes();newTask()};
 $('#spinB').onclick=()=>{solved=false;spinL();spinR()};
 $('#nextB').onclick=()=>{solved=false;spinL();spinR()};
 $('#checkB').onclick=doCheck;
