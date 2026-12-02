@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opinion Essay – Dress Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a teacher's live board – playful, bold, no explanations
+   IDEA: the user's Canva theme: blue crumpled paper with stickers and cut-out cards
+   PICTURE: each section builds on click – reasons, minors, then sentence → arrow → label
+   COLOUR and TYPE: blue #3d4bff ground, cream #fcf3e7 cards, orange #ffb21e, pink #ff80d8; Chewy titles, Nunito text
+   LAYOUT: fluid full-width sections, one per step of the lesson, text always wraps, never clipped */
+:root{color-scheme:light;--blue:#3d4bff;--cream:#fcf3e7;--orange:#ffb21e;--pink:#ff80d8;--coral:#ef5241;--ink:#3d4bff;--nav:60px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:var(--nav);background:var(--blue)}
+body{margin:0;background:transparent;color:var(--cream);font:600 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.paper{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:var(--blue);will-change:transform}
+/* nav */
+nav{position:sticky;top:0;z-index:10;height:var(--nav);display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 12px;background:rgba(52,64,236,.88);backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;height:38px;padding:0 16px;border:0;border-radius:19px;background:transparent;color:var(--cream);font:800 15px/1 Nunito,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+nav button:first-child{margin-left:auto}nav button:last-child{margin-right:auto}
+nav button.on{background:var(--cream);color:var(--blue)}
+nav button:focus-visible,#ui button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+/* sections */
+.sec{position:relative;min-height:calc(100vh - var(--nav));min-height:calc(100dvh - var(--nav));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3vh,34px);padding:clamp(56px,9vh,110px) clamp(22px,7vw,140px) clamp(64px,10vh,120px);overflow:hidden;cursor:pointer}
+.sec>*{position:relative;z-index:1}
+.deco{position:absolute!important;z-index:0!important;pointer-events:none}
+.d1{left:-3vw;top:-3vw;width:clamp(90px,15vw,300px)}
+.d2{right:-2.5vw;top:-3vw;width:clamp(90px,14vw,280px)}
+.d3{left:-2.5vw;bottom:-3vw;width:clamp(80px,12vw,230px)}
+.d4{right:-3vw;bottom:-4vw;width:clamp(90px,15vw,290px)}
+.d5{left:clamp(10px,3vw,60px);top:55%;width:clamp(22px,2.6vw,52px)}
+.d6{right:clamp(12px,3.2vw,64px);top:60%;width:clamp(20px,2.4vw,48px)}
+.dense{padding-top:clamp(34px,6vh,90px);padding-bottom:clamp(40px,7vh,90px);gap:clamp(12px,2vh,28px)}
+.dense .ttl{font-size:clamp(34px,min(4.8vw,8.5vh),88px)}
+.dense .d3{transform:translate(-35%,35%)}.dense .d4{transform:translate(35%,35%)}
+.top{font:800 clamp(15px,1.5vw,28px)/1.3 Nunito,system-ui,sans-serif;color:var(--orange);text-align:center;margin-bottom:-.6em}
+.ttl{margin:0;font:clamp(40px,5.6vw,96px)/1.02 Chewy,'Arial Rounded MT Bold',system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;text-align:center;text-wrap:balance;max-width:min(1400px,90%)}
+.lab{font:900 clamp(15px,1.5vw,28px)/1.2 Nunito,system-ui,sans-serif;color:var(--pink);text-align:center;letter-spacing:.5px}
+.card{position:relative;background:var(--cream);color:var(--ink);border-radius:clamp(22px,2.4vw,40px);font:800 clamp(18px,2vw,38px)/1.2 Nunito,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(14px,2vw,28px) clamp(16px,2vw,34px);min-height:clamp(70px,11vh,150px);transition:opacity .45s ease,transform .45s ease,background-color .45s ease,filter .45s,box-shadow .45s}
+.or{background:var(--orange)}.pk{background:var(--pink)}
+[data-s]{opacity:0;transform:translateY(22px) scale(.97);transition:opacity .45s ease,transform .45s ease,background-color .45s ease,filter .45s,box-shadow .45s}
+[data-s].in{opacity:1;transform:none}
+.dim{opacity:.3!important;transform:scale(.95)!important;filter:saturate(.4)}
+.dim .tx{text-decoration:line-through;text-decoration-thickness:3px}
+.pick{background:var(--orange)!important;box-shadow:0 0 0 clamp(4px,.5vw,8px) rgba(252,243,231,.9)}
+.badge{position:absolute;top:-.55em;left:-.45em;width:1.6em;height:1.6em;border-radius:50%;background:var(--pink);color:var(--ink);font:clamp(22px,2.2vw,40px)/1 Chewy,system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 5px var(--blue)}
+.mlab{position:absolute;bottom:calc(100% + .45em);left:0;right:0;font:900 clamp(14px,1.4vw,26px)/1 Nunito,system-ui,sans-serif;color:var(--orange)}
+/* hero */
+.big{margin:0;font:clamp(64px,11vw,220px)/1 Chewy,'Arial Rounded MT Bold',system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;text-align:center}
+.sub{font:600 clamp(22px,2.8vw,54px)/1.35 Nunito,system-ui,sans-serif;text-align:center;max-width:1300px;text-wrap:balance}
+.secs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1200px}
+.secs button{border:0;border-radius:999px;background:var(--orange);color:var(--ink);font:900 clamp(15px,1.5vw,26px)/1 Nunito,system-ui,sans-serif;padding:.7em 1.1em;cursor:pointer}
+/* grids */
+.wrapc{width:100%;max-width:1500px;display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3vh,30px)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,50px);width:100%;max-width:1520px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(56px,8vh,90px) clamp(18px,3vw,44px);width:100%;max-width:1560px;margin-top:clamp(24px,4vh,40px)}
+.g2 .card{min-height:clamp(84px,14vh,170px)}
+.topic{font:600 clamp(20px,2.5vw,48px)/1.3 Nunito,system-ui,sans-serif;text-align:center;max-width:1400px;text-wrap:balance}
+.thesis{width:100%;max-width:1400px;font-size:clamp(20px,2.5vw,46px)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,56px);width:100%;max-width:1560px}
+.col{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,16px)}
+.col .card{min-height:0;border-radius:clamp(18px,2vw,30px)}
+.kw{font-size:clamp(18px,1.8vw,34px)}
+.mn{flex-direction:column;gap:6px;font-size:clamp(16px,1.5vw,28px)}
+.mn small{font:900 clamp(12px,1.05vw,20px)/1 Nunito,system-ui,sans-serif;color:var(--pink);letter-spacing:.5px}
+/* structure */
+.stack{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,22px);width:100%;max-width:1400px}
+.bar{min-height:0;border-radius:999px;font-size:clamp(18px,2.1vw,40px);padding:clamp(14px,2.2vh,28px) clamp(18px,2.4vw,40px)}
+.chev{width:clamp(28px,2.4vw,44px);height:auto}
+.bodyst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.2vh,24px) clamp(16px,2.4vw,40px);width:100%;max-width:1400px}
+.bodyst .wide{grid-column:1/-1}
+.colst{display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+/* sentence rows */
+.rows{display:flex;flex-direction:column;gap:clamp(10px,1.9vh,var(--gap,34px));width:100%;max-width:1640px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) clamp(38px,4vw,70px) minmax(170px,25%);gap:clamp(10px,1.4vw,24px);align-items:center}
+.row .st{font:600 clamp(17px,calc(var(--fs,1.7vw)*.65 + .8vh),32px)/1.35 Nunito,system-ui,sans-serif;color:var(--cream);transition:opacity .4s ease,transform .45s ease}
+.row svg{width:100%;height:auto;transform:scaleX(0);transform-origin:left center;transition:transform .35s ease .25s}
+.row .pl{min-height:0;border-radius:999px;font:900 clamp(14px,1.3vw,25px)/1.15 Nunito,system-ui,sans-serif;padding:.75em .9em;opacity:0;transform:scale(.6);transition:opacity .3s ease .45s,transform .35s cubic-bezier(.3,1.6,.6,1) .45s}
+.row[data-s]{transform:none}
+.row[data-s] .st{opacity:0;transform:translateX(-24px)}
+.row.in .st{opacity:1;transform:none}.row.in svg{transform:scaleX(1)}.row.in .pl{opacity:1;transform:none}
+/* essay */
+.paperbox{width:100%;max-width:1560px;background:var(--cream);border-radius:clamp(22px,2.4vw,40px);padding:clamp(22px,3.4vw,56px) clamp(20px,4vw,64px);color:#1d2160;columns:2;column-gap:clamp(30px,4vw,70px);font:600 clamp(16px,1.2vw,21px)/1.6 Nunito,system-ui,sans-serif;cursor:auto}
+.paperbox p{margin:0 0 .9em;text-indent:2em}
+/* controls */
+#ui{position:fixed;right:14px;bottom:14px;display:flex;gap:7px;z-index:11;opacity:.55;transition:opacity .2s}#ui:hover,#ui:focus-within{opacity:1}
+#ui button{width:44px;height:44px;border-radius:22px;border:0;background:rgba(252,243,231,.94);color:var(--blue);font:900 21px/1 Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(29,33,96,.35)}
+@media (max-width:1000px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}.paperbox{columns:1}}
+@media (max-width:760px){
+ .g2,.bodyst{grid-template-columns:minmax(0,1fr)}.g2{gap:52px}
+ .row{grid-template-columns:minmax(0,1fr);gap:8px}
+ .row .pl{order:-1;justify-self:start;padding:.55em 1em}
+ .row svg{display:none}
+ .stack .bar{width:100%!important}
+ #ui{left:50%;right:auto;transform:translateX(-50%)}
+}
+@media (max-width:520px){.g3{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg class="paper" aria-hidden="true"><filter id="pf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0015 0.00225" numOctaves="5" seed="11"/><feDiffuseLighting lighting-color="#fff" surfaceScale="8" result="L"><feDistantLight azimuth="230" elevation="35"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.06  0 0 0 0 0.35  -2.0 0 0 0 1.35" result="D"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.5 0 0 0 -1.0" result="H"/><feMerge><feMergeNode in="D"/><feMergeNode in="H"/></feMerge></filter><rect width="100%" height="100%" fill="#3d4bff"/><rect width="100%" height="100%" filter="url(#pf)"/></svg>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="main"></main>
+<div id="ui"><button id="pv" aria-label="Back">‹</button><button id="nx" aria-label="Next">›</button><button id="rs" aria-label="Hide this section again">↺</button><button id="al" aria-label="Show everything in this section">⤓</button></div>
+<script>
+{
+const C='#fcf3e7',O='#ffb21e',P='#ff80d8';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const TOPIC='Schools and workplaces should adopt a more relaxed dress code.';
+const THESIS='Schools and workplaces should adopt a more relaxed dress code for three main reasons.';
+const MAJ=['Comfort & productivity','Saving money','Self-expression & confidence'];
+const REASONS=[['Comfort & productivity',C,1],['Weather & health',O,0],['Saving money',P,2],['Friendly atmosphere',P,0],['Self-expression & confidence',C,3],['Saving time in the morning',O,0],['Modern image',O,0],['Cultural & religious inclusion',P,0],['Environment',C,0]];
+const CANDS=[
+ [['Better concentration on tasks',1],['Formal clothes look more professional',0],['Shops sell more casual clothes',0],['Coping with hot or cold weather',2]],
+ [['Students make friends more easily',0],['No need for expensive uniforms or suits',1],['Cheaper to clean and look after',2],['Uniforms make everyone look equal',0]],
+ [['Showing personality and culture',1],['Casual clothes are cheaper',0],['People wake up earlier',0],['More confidence, more participation',2]]];
+const FUNNEL=[
+ ['Clothes are an important part of daily life, and they often reflect who people are.','General statement',C],
+ ['In many countries, schools and workplaces have strict dress codes, such as uniforms, suits and ties.','More specific',C],
+ ['These rules are often seen as a sign of discipline and professionalism.','Background',C],
+ ['However, more and more institutions are now questioning whether such strict rules are really necessary.','Link',C],
+ ['Schools and workplaces should adopt a more relaxed dress code for three main reasons.','Thesis statement',O]];
+const OPPOSE=[
+ ['Would you work better in a tight suit or in comfortable clothes?','Intriguing question',C],
+ ['Dress codes have been a part of school and work life for a long time.','General observation',C],
+ ['Some people argue that strict dress codes create discipline and a professional image.','Opposing view',P],
+ ['However, strict rules about clothing can cause more problems than benefits.','Response',P],
+ ['Therefore, schools and workplaces should adopt a more relaxed dress code for three main reasons.','Thesis statement',O]];
+const BL=['Topic sentence','Minor 1','Explanation of minor 1','Example of minor 1','Minor 2','Explanation of minor 2','Example of minor 2'];
+const BC=[O,P,C,C,P,C,C];
+const BODIES=[
+ ['Firstly, a relaxed dress code helps people feel comfortable, which improves their concentration and productivity.',
+  'When students and employees wear comfortable clothes, they can focus better on their tasks.',
+  'This is because tight or formal clothes can be distracting and make people think about their appearance rather than their work.',
+  'For example, a student who wears loose, comfortable clothes during a long exam is more likely to stay focused until the end.',
+  'Moreover, relaxed clothing helps people cope with hot or cold weather.',
+  'Heavy suits and thick uniforms often make people feel tired and uncomfortable, especially in summer.',
+  'For instance, office workers who can wear light shirts instead of jackets in July may feel more energetic and work more efficiently.'],
+ ['Secondly, a more relaxed dress code can help students, employees and their families save money.',
+  'People do not need to buy expensive formal clothes or special uniforms.',
+  'Suits, formal shoes and school uniforms are often costly, and they need to be replaced as people grow or as they wear out.',
+  'For example, parents with two or three children may spend a large amount of money on new uniforms every school year.',
+  'In addition, casual clothes are cheaper and easier to look after.',
+  'Unlike suits, they can usually be washed at home, so there is no need to pay for dry cleaning.',
+  'For instance, an employee who wears jeans and a shirt instead of a suit can save a considerable amount on cleaning costs every month.'],
+ ['Finally, a relaxed dress code allows people to express their personality, which increases their confidence.',
+  'Clothes are a way for people to show who they are.',
+  'When everyone has to wear the same formal clothes, individuals lose an important way of expressing their identity and culture.',
+  'For example, a student may feel proud when he or she can wear clothes that reflect his or her style or cultural background.',
+  'Furthermore, people who feel comfortable with their appearance tend to be more confident.',
+  'As a result, they are more willing to share their ideas and take part in discussions.',
+  'For instance, an employee who feels like himself or herself at work may speak up more often in meetings and suggest creative solutions.']];
+const CONC=[
+ ['In conclusion, I strongly believe that a more relaxed dress code would benefit both schools and workplaces.','Restated thesis',O],
+ ['Comfortable clothes improve concentration and productivity, save people money and help them express their personality with confidence.','Summary of reasons',C],
+ ['Therefore, institutions should replace strict dress rules with simple guidelines that still keep clothing clean and appropriate.','Suggestion',P]];
+const cls=c=>c===O?' or':c===P?' pk':'';
+const DECO=`<svg class="deco d1" viewBox="0 0 330 330"><path d="M30 300 C70 210 150 190 160 120 C170 50 95 30 75 80 C55 130 130 170 185 150 C245 128 255 50 305 28" fill="none" stroke="#fcf3e7" stroke-width="26" stroke-linecap="round"/></svg>
+<svg class="deco d2" viewBox="0 0 100 100"><polygon points="50,6 61,37 94,38 68,58 77,90 50,71 23,90 32,58 6,38 39,37" fill="#ffb21e" stroke="#ffb21e" stroke-width="9" stroke-linejoin="round" transform="rotate(14 50 50)"/></svg>
+<svg class="deco d3" viewBox="0 0 100 100"><g stroke="#ef5241" stroke-width="13" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="92"/><line x1="8" y1="50" x2="92" y2="50"/><line x1="20" y1="20" x2="80" y2="80"/><line x1="80" y1="20" x2="20" y2="80"/></g></svg>
+<svg class="deco d4" viewBox="0 0 300 310"><path d="M150 30 C215 5 285 60 275 130 C270 185 225 195 245 245 C265 300 185 315 140 285 C95 258 45 290 25 230 C8 175 65 160 55 110 C45 55 95 45 150 30Z" fill="#ff80d8"/></svg>
+<svg class="deco d5" viewBox="0 0 100 100"><path d="M50 0 C55 40 60 45 100 50 C60 55 55 60 50 100 C45 60 40 55 0 50 C40 45 45 40 50 0Z" fill="#fcf3e7"/></svg>
+<svg class="deco d6" viewBox="0 0 100 100"><path d="M50 0 C55 40 60 45 100 50 C60 55 55 60 50 100 C45 60 40 55 0 50 C40 45 45 40 50 0Z" fill="#fcf3e7"/></svg>`;
+const head=(top,ttl)=>`<div class="top">${esc(top)}</div><h2 class="ttl">${esc(ttl)}</h2>`;
+const ARW=`<svg viewBox="0 0 100 40" aria-hidden="true"><path d="M0,14 H66 V0 L100,20 L66,40 V26 H0 Z" fill="${O}"/></svg>`;
+const rows=(items,fs,gap)=>`<div class="rows" style="--fs:${fs}vw;--gap:${gap}px">${items.map((r,i)=>`<div class="row" data-s="${i+1}"><div class="st">${esc(r[0])}</div>${ARW}<div class="card pl${cls(r[2])}">${esc(r[1])}</div></div>`).join('')}</div>`;
+const S=[];
+const G={outline:'Outline',intro:'Introduction',b1:'Body 1',b2:'Body 2',b3:'Body 3',conc:'Conclusion',essay:'Essay'};
+S.push({g:'',name:'Start',html:`<h1 class="big">Opinion Essay</h1><div class="sub">${esc(TOPIC)}</div><div class="secs">${Object.entries(G).map(([k,v])=>`<button data-go="${k}">${v}</button>`).join('')}</div>`});
+S.push({g:'outline',html:head('Outline','Thesis Statement')+`<div class="wrapc"><div class="lab">TOPIC</div><div class="topic">${esc(TOPIC)}</div><div class="card or" data-s="1" style="min-height:0;border-radius:999px;padding:.45em 1.6em">AGREE</div><div class="wrapc" data-s="2"><div class="lab">THESIS STATEMENT</div><div class="card thesis">${esc(THESIS)}</div></div></div>`});
+S.push({g:'outline',html:head('Outline · Brainstorming','Major Reasons')+`<div class="g3">${REASONS.map((r,i)=>`<div class="card${cls(r[1])}" data-s="${i+1}" ${r[2]?'data-p="10"':'data-d="10"'}><span class="tx">${esc(r[0])}</span>${r[2]?`<span class="badge" data-s="10">${r[2]}</span>`:''}</div>`).join('')}</div>`});
+MAJ.forEach((m,k)=>S.push({g:'outline',html:head(`Outline · Major reason ${k+1}`,m)+`<div class="lab">MINOR IDEAS</div><div class="g2">${CANDS[k].map((c,i)=>`<div class="card" data-s="${i+1}" ${c[1]?'data-p="5"':'data-d="5"'}><span class="tx">${esc(c[0])}</span>${c[1]?`<span class="mlab" data-s="5">MINOR ${c[1]}</span>`:''}</div>`).join('')}</div>`}));
+S.push({g:'outline',html:head('Outline','Outline')+`<div class="card thesis" style="min-height:0">${esc(THESIS)}</div><div class="cols">${MAJ.map((m,k)=>{const mm=CANDS[k].filter(c=>c[1]).sort((a,b)=>a[1]-b[1]);return `<div class="col" data-s="${k+1}"><div class="lab">MAJOR REASON ${k+1}</div><div class="card or kw">${esc(m)}</div>${mm.map(c=>`<div class="card mn"><small>MINOR ${c[1]}</small>${esc(c[0])}</div>`).join('')}</div>`}).join('')}</div>`});
+const CH=`<svg class="chev" viewBox="0 0 44 22" aria-hidden="true"><path d="M4 4 L22 18 L40 4" fill="none" stroke="${C}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+S.push({g:'intro',html:head('Introduction · Funnel method','Structure')+`<div class="stack">${FUNNEL.map((r,i)=>`<div class="card bar${cls(r[2])}" data-s="${i+1}" style="width:${100-i*12}%">${esc(r[1])}</div>`).join('')}</div>`});
+S.push({g:'intro',dense:1,html:head('Introduction · Funnel method','Introduction')+rows(FUNNEL,1.75,40)});
+S.push({g:'intro',html:head('Introduction · Opposing view','Structure')+`<div class="stack" style="gap:6px">${OPPOSE.map((r,i)=>`<div data-s="${i+1}" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:72%">${i?CH:''}<div class="card bar${cls(r[2])}" style="width:100%">${esc(r[1])}</div></div>`).join('')}</div>`});
+S.push({g:'intro',dense:1,html:head('Introduction · Opposing view','Introduction')+rows(OPPOSE,1.75,40)});
+BODIES.forEach((b,k)=>{
+ S.push({g:'b'+(k+1),html:head(`Body ${k+1} · Structure`,`Body Paragraph ${k+1}`)+`<div class="bodyst"><div class="card bar or wide" data-s="1">Topic sentence (Major reason ${k+1}) · ${esc(MAJ[k])}</div>${[0,1].map(c=>`<div class="colst">${[`Minor ${c+1}`,`Explanation of minor ${c+1}`,`Example of minor ${c+1}`].map((l,r)=>`<div class="card bar${r?'':' pk'}" data-s="${2+c*3+r}">${l}</div>`).join('')}</div>`).join('')}</div>`});
+ S.push({g:'b'+(k+1),dense:1,html:head(`Body ${k+1} · ${MAJ[k]}`,`Body Paragraph ${k+1}`)+rows(b.map((s,i)=>[s,BL[i],BC[i]]),1.55,26)});
+});
+S.push({g:'conc',html:head('Conclusion','Structure')+`<div class="stack">${CONC.map((r,i)=>`<div class="card bar${cls(r[2])}" data-s="${i+1}" style="width:${64+i*18}%">${esc(r[1])}</div>`).join('')}</div>`});
+S.push({g:'conc',dense:1,html:head('Conclusion','Conclusion')+rows(CONC,1.9,56)});
+const para=a=>a.map(r=>Array.isArray(r)?r[0]:r).join(' ');
+S.push({g:'essay',dense:1,html:head('Opinion essay','The Essay')+`<div class="paperbox">${[para(FUNNEL),...BODIES.map(para),para(CONC)].map(p=>`<p>${esc(p)}</p>`).join('')}</div>`});
+
+const main=document.getElementById('main'),nav=document.getElementById('nav');
+main.innerHTML=S.map((s,i)=>`<section class="sec${s.dense?' dense':''}" data-g="${s.g}" data-i="${i}">${DECO}${s.html}</section>`).join('');
+nav.innerHTML=Object.entries(G).map(([k,v])=>`<button data-go="${k}">${v}</button>`).join('');
+const secs=[...main.children];
+const st=secs.map(e=>{let m=0;e.querySelectorAll('[data-s],[data-p],[data-d]').forEach(x=>{m=Math.max(m,+(x.dataset.s||0),+(x.dataset.p||0),+(x.dataset.d||0))});return {max:m,step:0}});
+const paint=i=>{const e=secs[i],k=st[i].step;
+ e.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('in',k>=+x.dataset.s));
+ e.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('pick',k>=+x.dataset.p));
+ e.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('dim',k>=+x.dataset.d));};
+let cur=0,lock=0;
+const smooth=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const go=i=>{if(i<0||i>=secs.length)return;cur=i;lock=Date.now();secs[i].scrollIntoView({behavior:smooth,block:'start'});mark()};
+const mark=()=>{const g=S[cur].g;let on=null;nav.querySelectorAll('button').forEach(b=>{const k=b.dataset.go===g;b.classList.toggle('on',k);if(k)on=b});if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:on.offsetLeft-nav.clientWidth/2+on.offsetWidth/2,behavior:'smooth'})};
+const reveal=i=>{const s=st[i];if(s.step>=s.max)return false;s.step++;paint(i);
+ const nw=[...secs[i].querySelectorAll(`[data-s="${s.step}"]`)].pop();
+ if(nw){const r=nw.getBoundingClientRect();if(r.bottom>innerHeight-70||r.top<64)nw.scrollIntoView({behavior:smooth,block:'center'})}
+ return true};
+const next=()=>{if(!reveal(cur))go(cur+1)};
+const prev=()=>{const s=st[cur];if(s.step>0){s.step--;paint(cur)}else go(cur-1)};
+const sync=()=>{if(Date.now()-lock<900)return;const y=innerHeight*.4;for(let i=0;i<secs.length;i++){const r=secs[i].getBoundingClientRect();if(r.top<=y&&r.bottom>y){if(cur!==i){cur=i;mark()}break}}};
+addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});
+const goGroup=g=>{const i=S.findIndex(s=>s.g===g);if(i>=0)go(i)};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-go]');if(b){e.stopPropagation();goGroup(b.dataset.go);return}
+ if(e.target.closest('#ui,nav,.paperbox'))return;
+ const sec=e.target.closest('.sec');if(!sec)return;
+ const i=+sec.dataset.i;if(i!==cur){cur=i;mark()}next();
+});
+document.getElementById('nx').onclick=()=>next();
+document.getElementById('pv').onclick=()=>prev();
+document.getElementById('rs').onclick=()=>{st[cur].step=0;paint(cur)};
+document.getElementById('al').onclick=()=>{st[cur].step=st[cur].max;paint(cur)};
+addEventListener('keydown',e=>{
+ if(e.target.closest&&e.target.closest('input,textarea'))return;
+ if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+ else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(secs.length-1)}
+});
+secs.forEach((e,i)=>paint(i));mark();
+}
+</script>
+</body>
+</html>
