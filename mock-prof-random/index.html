@@ -67,7 +67,9 @@ h1 em{font-style:italic; color:var(--orange); -webkit-text-stroke:1px var(--ink)
   cursor:pointer; box-shadow:-3px 3px 0 var(--ink)}
 .mini:active{transform:translate(-2px,2px); box-shadow:-1px 1px 0 var(--ink)}
 .mini:first-of-type{margin-left:auto}
-.ideas{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 18px}
+.ideas{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 18px}
+.note{font:700 .9rem var(--font-body); color:var(--muted)}
+.mh{display:flex; flex-direction:column; gap:4px; min-width:0}
 .idea{display:flex; align-items:flex-start; gap:12px; background:var(--paper); border:3px solid var(--ink); border-radius:20px; padding:14px 16px;
   box-shadow:-5px 5px 0 var(--yellow), -5px 5px 0 3px var(--ink); min-width:0}
 .idea .n{flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--orange); border:3px solid var(--ink);
@@ -105,8 +107,10 @@ h1 em{font-style:italic; color:var(--orange); -webkit-text-stroke:1px var(--ink)
 .toast{position:fixed; left:50%; top:18px; transform:translateX(-50%); background:var(--ink); color:var(--cream); font-weight:800;
   padding:10px 18px; border-radius:999px; z-index:5}
 
-@media (max-width:760px){
+@media (max-width:900px){
   .ideas{grid-template-columns:1fr}
+}
+@media (max-width:760px){
   .spark{display:none}
   .tools{margin-left:0}
   .stage, .bar, .hwin{padding-left:8px}
@@ -170,7 +174,7 @@ h1 em{font-style:italic; color:var(--orange); -webkit-text-stroke:1px var(--ink)
         <div class="follow" id="follow" hidden></div>
         <section class="must" aria-label="Ideas you must use">
           <div class="musthead">
-            <h3>You must use these two ideas</h3>
+            <div class="mh"><h3>You must use these three ideas</h3><span class="note">You can add more of your own.</span></div>
             <button class="mini" id="swap" type="button">Change ideas</button>
             <button class="mini" id="allBtn" type="button">Show all ideas</button>
           </div>
@@ -343,19 +347,22 @@ try{
 }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({used:[...state.used], scale:state.scale})); }catch(e){} }
 
-/* Two ideas the pair must use. When the card has two or more idea groups (Agree / Disagree, Advantages /
-   Disadvantages, Reasons / Effects ...), one idea comes from each of the first two groups; otherwise two
-   different ideas from the single group. */
+/* Three ideas the pair must use. When the card has two or more idea groups (Agree / Disagree, Advantages /
+   Disadvantages, Reasons / Effects ...), one idea comes from each of the first two groups and the third from any
+   group; otherwise three different ideas from the single group. */
+const IDEAS = 3;
 function pickIdeas(c, avoid){
   const g = c.k;
   const draw = () => {
+    const all = g.flatMap(([side, items]) => items.map(w => ({side, w})));
+    const out = [];
+    const take = list => { const free = list.filter(x => !out.some(o => o.w === x.w)); if(free.length) out.push(free[rand(free.length)]); };
     if(g.length >= 2){
-      const a = g[0][1], b = g[1][1];
-      return [{side:g[0][0], w:a[rand(a.length)]}, {side:g[1][0], w:b[rand(b.length)]}];
+      take(all.filter(x => x.side === g[0][0]));
+      take(all.filter(x => x.side === g[1][0]));
     }
-    const pool = g[0][1].slice();
-    const i = rand(pool.length); const first = pool.splice(i, 1)[0];
-    return [{side:g[0][0], w:first}, {side:g[0][0], w:pool[rand(pool.length)]}];
+    while(out.length < IDEAS && out.length < all.length) take(all);
+    return out;
   };
   let out = draw();
   for(let t = 0; avoid && t < 12 && out.map(x => x.w).join("|") === avoid.map(x => x.w).join("|"); t++) out = draw();
