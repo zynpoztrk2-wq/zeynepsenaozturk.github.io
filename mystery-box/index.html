@@ -71,7 +71,7 @@ body.ingame .deco{display:none}
 
 /* setup */
 .counts{display:flex;gap:.8vw}
-.counts button{font-family:var(--pixel);font-size:clamp(14px,1.5vw,22px);width:2.8em;height:2.8em;border:4px solid var(--ink);background:#FFFDF5;border-radius:6px;box-shadow:inset 0 -5px 0 #E7DEC4}
+.counts button{font-family:var(--pixel);font-size:clamp(14px,1.5vw,22px);min-width:2.8em;padding:0 .4em;height:2.8em;border:4px solid var(--ink);background:#FFFDF5;border-radius:6px;box-shadow:inset 0 -5px 0 #E7DEC4}
 .counts button[aria-pressed="true"]{background:var(--gold);box-shadow:inset 0 -5px 0 var(--gold-d)}
 .names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vw;width:min(1100px,92vw)}
 .names input{font:600 clamp(15px,1.5vw,22px) var(--text);border:4px solid var(--ink);border-radius:6px;padding:.55em .7em;background:#FFFDF5;width:100%;color:var(--ink)}
@@ -88,15 +88,15 @@ body.ingame .deco{display:none}
 .tool{font-family:var(--pixel);font-size:clamp(9px,.8vw,12px);background:#FFFDF5;border:3px solid var(--ink);border-radius:4px;padding:.8em 1em;box-shadow:inset 0 -4px 0 #E7DEC4}
 
 /* board */
-.boxes{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(10px,1.4vw,24px);margin-top:9vh}
-.qb{position:relative;width:clamp(58px,8.4vw,128px);aspect-ratio:1;border:4px solid var(--ink);border-radius:4px;background:var(--gold);
+.boxes{display:grid;grid-template-columns:repeat(var(--cols,8),1fr);gap:clamp(10px,1.4vw,24px);margin-top:9vh}
+.qb{position:relative;width:min(clamp(58px,8.4vw,128px),calc(84vw / var(--cols,8) - 20px));aspect-ratio:1;border:4px solid var(--ink);border-radius:4px;background:var(--gold);
   box-shadow:inset -6px -6px 0 var(--gold-d),inset 6px 6px 0 var(--gold-l),4px 4px 0 rgba(27,24,56,.3);display:grid;place-items:center;transition:transform .1s}
 .qb::before,.qb::after{content:"";position:absolute;width:10%;height:10%;background:var(--gold-d);top:9%;left:9%;box-shadow:calc(var(--s,1)*0px) 0 0 transparent}
 .qb::after{left:auto;right:9%}
 .qb i{position:absolute;width:10%;height:10%;background:var(--gold-d);bottom:9%}
 .qb i:first-of-type{left:9%} .qb i:last-of-type{right:9%}
 .qb span{font-family:var(--pixel);font-size:clamp(22px,3.4vw,52px);color:#FFFDF5;text-shadow:3px 3px 0 var(--gold-d)}
-.qb em{position:absolute;bottom:-1.7em;left:0;right:0;text-align:center;font-style:normal;font-family:var(--pixel);font-size:clamp(9px,.85vw,13px);color:var(--white);text-shadow:2px 2px 0 #2A5FB8}
+.qb em{position:absolute;bottom:-1.9em;left:0;right:0;text-align:center;font-style:normal;font-family:var(--pixel);font-size:clamp(11px,1.05vw,16px);color:var(--white);text-shadow:2px 2px 0 #2A5FB8}
 .qb:hover:not(.used){transform:translateY(-6px)}
 .qb.used{background:var(--brick);box-shadow:inset -6px -6px 0 var(--brick-d),inset 6px 6px 0 #E8946A;cursor:default}
 .qb.used::before,.qb.used::after,.qb.used i{background:var(--brick-d)}
@@ -174,6 +174,7 @@ body.ingame .deco{display:none}
     <div class="panel"><b>2. KEEP OR GIVE?</b>The winning team decides: keep the mystery box, or give it to another team.</div>
     <div class="panel"><b>3. OPEN IT</b>The box may be good or bad. Its points go to the team that has it.</div>
   </div>
+  <p class="sub">Need the choices? The teacher can show them, but the team that answers loses 5,000.</p>
   <p class="sub">What can be inside?</p>
   <div class="effects">
     <span class="chip g">+50,000</span><span class="chip b">−45,000</span><span class="chip p">SCORE × 3</span><span class="chip p">SCORE × (−1)</span><span class="chip b">SCORE = 0</span>
@@ -184,8 +185,11 @@ body.ingame .deco{display:none}
 <!-- SETUP -->
 <section class="screen" id="sSetup" hidden>
   <h2 class="title mid">TEAMS</h2>
+  <p class="sub">How many teams?</p>
   <div class="counts" id="counts"></div>
   <div class="names" id="names"></div>
+  <p class="sub">How many questions?</p>
+  <div class="counts" id="qcounts"></div>
   <button class="pbtn" id="startBtn" type="button">START</button>
 </section>
 
@@ -203,7 +207,7 @@ body.ingame .deco{display:none}
     <div class="opts" id="opts" hidden></div>
 
     <div class="row" id="askBtns">
-      <button class="pbtn ghost sq" id="optBtn" type="button">SHOW CHOICES</button>
+      <button class="pbtn ghost sq" id="optBtn" type="button">SHOW CHOICES (−5,000)</button>
       <button class="pbtn sq" id="ansBtn" type="button">SHOW ANSWER</button>
       <button class="pbtn ghost sq" id="backBtn" type="button">BACK</button>
     </div>
@@ -253,21 +257,23 @@ body.ingame .deco{display:none}
 </section>
 
 <script>
-const QUESTIONS = [{"q": "It took her years to ___ her fear of speaking in front of large audiences.", "a": "overcome", "o": ["overlook", "derive", "estimate"]}, {"q": "Students should know that cheating has serious ___, such as failing the whole course.", "a": "consequences", "o": ["impulses", "venues", "rewards"]}, {"q": "There has been a ___ improvement in his writing: his grades went from C to A in one term.", "a": "significant", "o": ["pointless", "toxic", "fierce"]}, {"q": "Every year, thousands of Turkish students go ___ to study in the UK, Germany and the USA.", "a": "overseas", "o": ["highly", "relatively", "gradually"]}, {"q": "The school has a strict ___: all phones must be switched off during lessons.", "a": "policy", "o": ["proof", "pattern", "peak"]}, {"q": "After months of ___ during the pandemic, many elderly people felt lonely and forgotten.", "a": "isolation", "o": ["hospitality", "loyalty", "anticipation"]}, {"q": "The ___ of the robbery gave the police a detailed description of the thief.", "a": "victim", "o": ["spectator", "opponent", "candidate"]}, {"q": "Banning cars from the city centre may be the best ___ to the air pollution problem.", "a": "solution", "o": ["shortage", "hazard", "statement"]}, {"q": "Good teachers ___ their students to ask questions instead of staying silent.", "a": "encourage", "o": ["enroll", "interrupt", "deny"]}, {"q": "The company ___ its best employees with an extra week of paid holiday.", "a": "rewards", "o": ["hires", "values", "manages"]}, {"q": "Who is ___ of the project while the manager is on holiday?", "a": "in charge", "o": ["worse off", "win-win", "long-term"]}, {"q": "He scratched his neighbour's car to get ___ for the loud parties every weekend.", "a": "revenge", "o": ["proof", "pressure", "pleasure"]}, {"q": "Many students have to ___ money from the bank to pay their university fees.", "a": "borrow", "o": ["supply", "estimate", "deliver"]}, {"q": "Everyone can ___ to protecting the environment by recycling and using less plastic.", "a": "contribute", "o": ["release", "dump", "sense"]}, {"q": "This restaurant is ___ recommended; you need to book a table weeks in advance.", "a": "highly", "o": ["gradually", "adequately", "accurately"]}, {"q": "Adding a few clear photos can ___ your presentation and keep the audience interested.", "a": "enhance", "o": ["suspend", "deny", "confess"]}, {"q": "Traffic is at its ___ between 8 and 9 a.m., when everyone is driving to work.", "a": "peak", "o": ["policy", "venue", "roots"]}, {"q": "She strongly denied the ___ that she had copied her essay from the internet.", "a": "accusation", "o": ["hospitality", "procrastination", "occasion"]}, {"q": "Without GPS, many young drivers can't ___ their way around the city.", "a": "navigate", "o": ["prioritize", "classify", "idealise"]}, {"q": "Because of strict ___, newspapers in the country cannot criticise the government.", "a": "censorship", "o": ["tolerance", "diversity", "isolation"]}, {"q": "The money was donated by a(n) ___ businessman who didn't want anyone to know his name.", "a": "anonymous", "o": ["liberal", "offensive", "genuine"]}, {"q": "Posting photos of your friends without asking them is an invasion of their ___.", "a": "privacy", "o": ["identity", "workload", "income"]}, {"q": "Winning the scholarship was a ___ achievement: only five out of 3,000 applicants got one.", "a": "tremendous", "o": ["insecure", "toxic", "pointless"]}, {"q": "For many elderly people who live alone, a dog is a loyal ___ that makes life less lonely.", "a": "companion", "o": ["opponent", "spectator", "hypocrite"]}];
+const QUESTIONS = [{"q": "It took her years to ___ her fear of speaking in front of large audiences.", "a": "overcome", "o": ["insist", "derive", "estimate"]}, {"q": "Students should know that cheating has serious ___, such as failing the whole course.", "a": "consequences", "o": ["impulses", "venues", "rewards"]}, {"q": "There has been a ___ improvement in his writing: his grades went from C to A in one term.", "a": "significant", "o": ["pointless", "toxic", "fierce"]}, {"q": "Every year, thousands of Turkish students go ___ to study in the UK, Germany and the USA.", "a": "overseas", "o": ["highly", "relatively", "gradually"]}, {"q": "The school has a strict ___: all phones must be switched off during lessons.", "a": "policy", "o": ["proof", "pattern", "peak"]}, {"q": "After months of ___ during the pandemic, many elderly people felt lonely and forgotten.", "a": "isolation", "o": ["hospitality", "loyalty", "anticipation"]}, {"q": "The ___ of the robbery gave the police a detailed description of the thief.", "a": "victim", "o": ["companion", "opponent", "candidate"]}, {"q": "Banning cars from the city centre may be the best ___ to the air pollution problem.", "a": "solution", "o": ["shortage", "hazard", "statement"]}, {"q": "Good teachers ___ their students to ask questions instead of staying silent.", "a": "encourage", "o": ["enroll", "interrupt", "deny"]}, {"q": "The company ___ its best employees with an extra week of paid holiday.", "a": "rewards", "o": ["hires", "values", "manages"]}, {"q": "Who is ___ of the project while the manager is on holiday?", "a": "in charge", "o": ["worse off", "win-win", "long-term"]}, {"q": "He scratched his neighbour's car to get ___ for the loud parties every weekend.", "a": "revenge", "o": ["proof", "pressure", "pleasure"]}, {"q": "Many students have to ___ money from the bank to pay their university fees.", "a": "borrow", "o": ["supply", "estimate", "deliver"]}, {"q": "Everyone can ___ to protecting the environment by recycling and using less plastic.", "a": "contribute", "o": ["release", "dump", "sense"]}, {"q": "This restaurant is ___ recommended; you need to book a table weeks in advance.", "a": "highly", "o": ["gradually", "adequately", "accurately"]}, {"q": "Adding a few clear photos can ___ your presentation and keep the audience interested.", "a": "enhance", "o": ["suspend", "deny", "confess"]}, {"q": "Traffic is at its ___ between 8 and 9 a.m., when everyone is driving to work.", "a": "peak", "o": ["policy", "venue", "roots"]}, {"q": "She strongly denied the ___ that she had copied her essay from the internet.", "a": "accusation", "o": ["hospitality", "procrastination", "occasion"]}, {"q": "Without GPS, many young drivers can't ___ their way around the city.", "a": "navigate", "o": ["prioritize", "classify", "idealise"]}, {"q": "Because of strict ___, newspapers in the country cannot criticise the government.", "a": "censorship", "o": ["tolerance", "diversity", "isolation"]}, {"q": "The money was donated by a(n) ___ businessman who didn't want anyone to know his name.", "a": "anonymous", "o": ["liberal", "offensive", "genuine"]}, {"q": "Posting photos of your friends without asking them is an invasion of their ___.", "a": "privacy", "o": ["identity", "workload", "income"]}, {"q": "Winning the scholarship was a ___ achievement: only five out of 3,000 applicants got one.", "a": "tremendous", "o": ["insecure", "toxic", "pointless"]}, {"q": "For many elderly people who live alone, a dog is a loyal ___ that makes life less lonely.", "a": "companion", "o": ["opponent", "spectator", "hypocrite"]}, {"q": "After a short ___ with the doctor, she was told she needed more tests.", "a": "consultation", "o": ["qualification", "accusation", "expression"]}, {"q": "The city has changed completely over the last ___; ten years ago there was no metro.", "a": "decade", "o": ["peak", "venue", "policy"]}, {"q": "Local ___ complained about the noise from the new airport near their homes.", "a": "residents", "o": ["candidates", "opponents", "companions"]}, {"q": "It's easy to ___ small mistakes when you check your own writing too quickly.", "a": "overlook", "o": ["overcome", "estimate", "enhance"]}, {"q": "Young children sometimes can't ___ between fantasy and reality.", "a": "distinguish", "o": ["associate", "collaborate", "insist"]}, {"q": "The advert was designed to ___ customers into thinking the product was healthy.", "a": "deceive", "o": ["reward", "suspend", "detect"]}];
 
 // What is in each box: shuffled once per game
 const EFFECTS = [
   {t:"add",v:10000},{t:"add",v:15000},{t:"add",v:25000},{t:"add",v:30000},{t:"add",v:40000},{t:"add",v:50000},{t:"add",v:50000},{t:"add",v:60000},{t:"add",v:70000},
   {t:"add",v:-5000},{t:"add",v:-15000},{t:"add",v:-25000},{t:"add",v:-30000},{t:"add",v:-40000},{t:"add",v:-45000},{t:"add",v:-60000},{t:"add",v:-75000},
-  {t:"mul",v:-1},{t:"mul",v:-1},{t:"mul",v:2},{t:"mul",v:3},{t:"mul",v:3},
+  {t:"add",v:20000},{t:"add",v:35000},{t:"add",v:-10000},{t:"add",v:-20000},{t:"add",v:-50000},
+  {t:"mul",v:-1},{t:"mul",v:-1},{t:"mul",v:2},{t:"mul",v:3},{t:"mul",v:3},{t:"mul",v:-1},
   {t:"zero"},{t:"zero"}
 ];
+const CHOICE_PENALTY = 5000;
 
 const $ = id => document.getElementById(id);
 const fmt = n => (n<0?"−":"") + Math.abs(n).toLocaleString("en-US");
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 
-let nTeams = 4, teams = [], boxes = [], cur = null, owner = null, sound = true;
+let nQ = 30, choicesShown = false, nTeams = 4, teams = [], boxes = [], cur = null, owner = null, sound = true;
 
 /* ---------- pixel art ---------- */
 function pix(rows, pal, size){
@@ -333,15 +339,17 @@ function show(id){
 /* ---------- setup ---------- */
 function drawSetup(){
   $("counts").innerHTML = [2,3,4,5,6,7,8].map(n=>`<button type="button" aria-pressed="${n===nTeams}" data-n="${n}">${n}</button>`).join("");
+  $("qcounts").innerHTML = [10,15,20,25,30].map(n=>`<button type="button" aria-pressed="${n===nQ}" data-q="${n}">${n}</button>`).join("");
   const old = [...$("names").querySelectorAll("input")].map(i=>i.value);
   $("names").innerHTML = Array.from({length:nTeams},(_,i)=>`<input maxlength="18" aria-label="Team ${i+1} name" value="${(old[i]||"Team "+(i+1)).replace(/"/g,"&quot;")}">`).join("");
 }
+$("qcounts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; nQ=+b.dataset.q; SFX.click(); drawSetup(); });
 $("counts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; nTeams=+b.dataset.n; SFX.click(); drawSetup(); });
 
 function newGame(){
   teams = [...$("names").querySelectorAll("input")].map((inp,i)=>({name:inp.value.trim()||"Team "+(i+1), score:0}));
   const fx = shuffle(EFFECTS);
-  boxes = QUESTIONS.map((q,i)=>({...q, fx:fx[i % fx.length], used:false}));
+  boxes = shuffle(QUESTIONS).slice(0,nQ).map((q,i)=>({...q, fx:fx[i % fx.length], used:false}));
   drawScores(); drawBoard(); show("sBoard");
 }
 
@@ -361,6 +369,7 @@ const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':
 
 /* ---------- board ---------- */
 function drawBoard(){
+  $("boxes").style.setProperty("--cols", boxes.length>24 ? 10 : boxes.length>15 ? 8 : boxes.length>10 ? 5 : 5);
   $("boxes").innerHTML = boxes.map((b,i)=>`<button type="button" class="qb${b.used?" used":""}" data-i="${i}" ${b.used?"disabled":""} aria-label="Box ${i+1}"><i></i><i></i><span>?</span><em>${i+1}</em></button>`).join("");
   const left = boxes.filter(b=>!b.used).length;
   $("boardHint").textContent = left ? `Pick a box to see the question. ${left} box${left>1?"es":""} left.` : "All boxes are open!";
@@ -377,10 +386,10 @@ function openQuestion(i){
   $("sentence").innerHTML = esc(b.q).replace("___",`<span class="blank" id="blank">&nbsp;</span>`);
   const opts = shuffle([b.a,...b.o]);
   $("opts").innerHTML = opts.map(o=>`<div class="opt" data-a="${o===b.a?1:0}">${esc(o)}</div>`).join("");
-  $("opts").hidden = true; $("optBtn").disabled = false;
+  $("opts").hidden = true; $("optBtn").disabled = false; choicesShown = false;
   step("askBtns"); show("sQ");
 }
-$("optBtn").onclick = ()=>{ SFX.click(); $("opts").hidden=false; $("optBtn").disabled=true; };
+$("optBtn").onclick = ()=>{ SFX.click(); $("opts").hidden=false; $("optBtn").disabled=true; choicesShown = true; };
 $("backBtn").onclick = ()=>{ SFX.click(); show("sBoard"); };
 $("ansBtn").onclick = ()=>{
   const b = boxes[cur];
@@ -396,7 +405,9 @@ $("whoPick").addEventListener("click",e=>{
   const i=+b.dataset.i;
   if(i<0){ boxes[cur].used=true; drawBoard(); show("sBoard"); return; }
   owner = i;
-  $("kgText").innerHTML = `${esc(teams[i].name).toUpperCase()}<br>KEEP OR GIVE THE MYSTERY BOX?`;
+  let note = "";
+  if(choicesShown){ teams[i].score -= CHOICE_PENALTY; drawScores(i); SFX.bad(); note = `<br><span style="color:#FFE0DA">CHOICES WERE SHOWN: −${fmt(CHOICE_PENALTY)}</span>`; }
+  $("kgText").innerHTML = `${esc(teams[i].name).toUpperCase()}${note}<br>KEEP OR GIVE THE MYSTERY BOX?`;
   step("kgStep");
 });
 $("keepBtn").onclick = ()=>{ SFX.click(); reveal(owner); };
