@@ -245,6 +245,16 @@ main{max-width:900px;margin:0 auto;padding:0 16px 4rem}
 .kindsel{display:inline-flex;background:#efe6d4;border-radius:999px;padding:.25rem;margin:.2rem 0 .7rem}
 .seg3{border:0;background:transparent;color:var(--ink);font-weight:800;border-radius:999px;padding:.35rem 1rem;min-height:40px}
 .seg3.on{background:var(--blue);color:var(--cream)}
+.clist{padding:.9rem 1.1rem}
+.clist summary{cursor:pointer;list-style:none;display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap}
+.clist summary::-webkit-details-marker{display:none}
+.clist summary span{color:var(--muted);font-size:.9rem}
+.clist ul{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.4rem}
+.clist li{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem .5rem;border-radius:12px;line-height:1.4}
+.clist li.now{background:rgba(242,176,75,.22)}
+.clist li.ok span{color:var(--muted)}
+.clb{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);font:900 16px/1 Nunito,sans-serif;cursor:pointer;display:grid;place-items:center}
+.clist li.ok .clb{background:var(--blue);color:#fff}
 
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,calc(100% + 2rem));opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--cream);font-weight:800;padding:.7rem 1.2rem;border-radius:14px;transition:transform .25s,opacity .25s,visibility .25s;z-index:9;max-width:90vw}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
@@ -328,38 +338,38 @@ const TOPICS=[
   {kw:'Awareness of social problems',asp:'Society & culture',ok:['understanding poverty and inequality','more empathy for people in need'],no:[['less stress and a better mood',OTHER+'well-being — it belongs to another reason.'],['many universities offer online courses',NEW]]}]}
 ];
 
-/* Room topics — not on the main Topics page */
+/* Room topics — not on the main Topics page (book-style questions) */
 const RTOPICS=[
- {id:'uniform',c:'orange',sh:'star',shc:'#fbf3e6',title:'School uniforms',q:'All students should wear a school uniform. Do you agree or disagree?',thesis:'Wearing a school uniform has several benefits for students.',majors:[
-  {kw:'Equality',asp:'Society & culture',ok:['no visible difference between rich and poor students','less pressure to wear expensive brands'],no:[['uniforms are cheaper than many clothes',OTHER+'money — it belongs to another reason.'],['students cannot show their own style',OPP]]},
-  {kw:'Saving money',asp:'Economics / money',ok:['one uniform instead of many fashionable clothes','families spend less on clothes every year'],no:[['getting dressed takes less time in the morning',OTHER+'time — it belongs to another reason.'],['uniforms can be uncomfortable in hot weather',DRAW]]},
-  {kw:'Better focus',asp:'Education',ok:['fewer distractions about fashion in class','a serious atmosphere for learning'],no:[['less bullying about clothes',OTHER+'safety — it belongs to another reason.'],['uniforms are popular in many countries',NEW]]},
-  {kw:'Safety',asp:'Security',ok:['strangers are easy to notice in the school','less bullying about clothes'],no:[['families spend less on clothes every year',OTHER+'money — it belongs to another reason.'],['students cannot show their own style',OPP]]}]},
- {id:'fourday',c:'pink',sh:'sparkle',shc:'#fbf3e6',title:'A four-day work week',q:'Companies should introduce a four-day work week. Do you agree or disagree?',thesis:'A four-day work week would bring several advantages.',majors:[
-  {kw:'Better health',asp:'Health',ok:['more time to rest and sleep','lower stress and less burnout'],no:[['companies save money on electricity',OTHER+'money — it belongs to another reason.'],['some customers need services five days a week',OPP]]},
-  {kw:'Higher productivity',asp:'Professional life',ok:['rested workers focus better','fewer unnecessary meetings'],no:[['more time with family',OTHER+'personal life — it belongs to another reason.'],['work may become more stressful on four days',DRAW]]},
-  {kw:'Family and free time',asp:'Personal / social life',ok:['more time with family','time for hobbies and learning new skills'],no:[['lower stress and less burnout',OTHER+'health — it belongs to another reason.'],['salaries might be reduced',DRAW]]},
-  {kw:'Cleaner environment',asp:'Environment',ok:['fewer commuters on the roads','less energy used in offices'],no:[['rested workers focus better',OTHER+'productivity — it belongs to another reason.'],['people may travel more by plane at weekends',OPP]]}]},
- {id:'cycling',c:'cream',sh:'squiggle',shc:'#3a40d8',title:'Cycling in the city',q:'Governments should encourage people to cycle instead of driving in cities. Do you agree or disagree?',thesis:'Governments should encourage cycling in cities for several reasons.',majors:[
-  {kw:'Fitness',asp:'Health',ok:['regular exercise on the way to work','lower risk of heart disease and obesity'],no:[['no money spent on fuel or parking',OTHER+'money — it belongs to another reason.'],['cycling in heavy traffic can be dangerous',DRAW]]},
-  {kw:'Cleaner cities',asp:'Environment',ok:['no exhaust fumes','less noise in the streets'],no:[['regular exercise on the way to work',OTHER+'health — it belongs to another reason.'],['bike lanes take space from cars',OPP]]},
-  {kw:'Saving money',asp:'Economics / money',ok:['no money spent on fuel or parking','bikes are cheap to repair'],no:[['less noise in the streets',OTHER+'the environment — it belongs to another reason.'],['good bicycles can be expensive',OPP]]},
-  {kw:'Less traffic',asp:'Society & culture',ok:['fewer cars in the city centre','faster journeys in rush hour'],no:[['bikes are cheap to repair',OTHER+'money — it belongs to another reason.'],['it is difficult to cycle in the rain',DRAW]]}]},
- {id:'zoos',c:'lilac',sh:'blob',shc:'#f28fd9',title:'Zoos',q:'Zoos should be closed. Do you agree or disagree?',thesis:'Zoos should be closed for several reasons.',majors:[
-  {kw:'Animal welfare',asp:'Society & culture',ok:['small cages instead of natural habitats','stress and unusual behaviour in animals'],no:[['zoos earn money from tickets',OTHER+'money — it doesn’t support this reason.'],['zoos protect endangered species',OPP]]},
-  {kw:'The wrong message for children',asp:'Education',ok:['animals seem like toys for entertainment','children do not see real animal behaviour'],no:[['small cages instead of natural habitats',OTHER+'animal welfare — it belongs to another reason.'],['school trips to zoos are fun',OPP]]},
-  {kw:'Better alternatives',asp:'Environment',ok:['protecting animals in their natural habitats','wildlife documentaries and virtual tours'],no:[['animals seem like toys for entertainment',OTHER+'education — it belongs to another reason.'],['zoos create jobs in cities',OPP]]},
-  {kw:'Health risks for animals',asp:'Health',ok:['diseases spread easily in crowded zoos','unhealthy food from visitors'],no:[['zoos earn money from tickets',OTHER+'money — it doesn’t support this reason.'],['zoo vets give animals regular check-ups',OPP]]}]},
- {id:'recycling',c:'orange',sh:'asterisk',shc:'#dc5a4b',title:'Compulsory recycling',q:'Recycling should be compulsory for every household. Do you agree or disagree?',thesis:'Recycling should be compulsory for several reasons.',majors:[
-  {kw:'Less waste',asp:'Environment',ok:['less rubbish in landfills','less plastic in the sea'],no:[['new jobs in recycling centres',OTHER+'jobs — it belongs to another reason.'],['sorting rubbish takes time',DRAW]]},
-  {kw:'Saving natural resources',asp:'Environment',ok:['fewer trees cut down for paper','reusing metal and glass'],no:[['less plastic in the sea',OTHER+'waste — it belongs to another reason.'],['recycling factories also use energy',DRAW]]},
-  {kw:'New jobs',asp:'Professional life',ok:['workers needed in recycling centres','new businesses that make recycled products'],no:[['less rubbish in landfills',OTHER+'waste — it belongs to another reason.'],['some families do not have space for many bins',DRAW]]},
-  {kw:'Responsible citizens',asp:'Society & culture',ok:['everyone shares the responsibility','children learn good habits at home'],no:[['workers needed in recycling centres',OTHER+'jobs — it belongs to another reason.'],['people should be free to choose',OPP]]}]},
- {id:'coding',c:'pink',sh:'star',shc:'#f2b04b',title:'Coding at primary school',q:'Coding should be taught at primary school. Do you agree or disagree?',thesis:'Coding should be taught at primary school for several reasons.',majors:[
-  {kw:'Future jobs',asp:'Professional life',ok:['many future jobs need digital skills','an early start for a career in technology'],no:[['better problem-solving skills',OTHER+'thinking skills — it belongs to another reason.'],['young children need more time to play outside',OPP]]},
-  {kw:'Problem-solving',asp:'Education',ok:['breaking big problems into small steps','learning from mistakes'],no:[['many future jobs need digital skills',OTHER+'jobs — it belongs to another reason.'],['computers are expensive for some schools',DRAW]]},
-  {kw:'Creativity',asp:'Personal / social life',ok:['creating their own games and stories','turning ideas into real projects'],no:[['learning from mistakes',OTHER+'problem-solving — it belongs to another reason.'],['too much screen time is unhealthy',OPP]]},
-  {kw:'Teamwork',asp:'Personal / social life',ok:['working on projects in pairs and groups','sharing ideas to solve problems'],no:[['creating their own games and stories',OTHER+'creativity — it belongs to another reason.'],['some children prefer to work alone',OPP]]}]}
+ {id:'gapyear',c:'orange',sh:'star',shc:'#fbf3e6',title:'A gap year before university',q:'Many young people take a year off between high school and university. Some people think that a gap year is a waste of time, while others believe it is very useful. Which view do you agree with? Use specific reasons and examples to explain your choice.',thesis:'Taking a gap year before university is beneficial for young people for several reasons.',majors:[
+  {kw:'Work experience',asp:'Professional life',ok:['earning money in a temporary job','learning skills that employers want'],no:[['visiting new countries and cultures',OTHER+'travel — it belongs to another reason.'],['students may forget what they learned at school',DRAW]]},
+  {kw:'Choosing the right major',asp:'Education',ok:['time to think about their real interests','trying different fields before deciding'],no:[['earning money in a temporary job',OTHER+'work — it belongs to another reason.'],['friends start university one year earlier',DRAW]]},
+  {kw:'Travel and new cultures',asp:'Society & culture',ok:['visiting new countries and cultures','learning to live away from home'],no:[['time to think about their real interests',OTHER+'choosing a major — it belongs to another reason.'],['travelling can be very expensive',DRAW]]},
+  {kw:'Rest and motivation',asp:'Health',ok:['a break after stressful exams','coming back to study with more energy'],no:[['learning skills that employers want',OTHER+'work experience — it belongs to another reason.'],['university fees go up every year',NEW]]}]},
+ {id:'bigcity',c:'pink',sh:'sparkle',shc:'#fbf3e6',title:'City or small town',q:'Some people prefer to live in a big city, while others prefer to live in a small town. Which view do you agree with? Use specific reasons and examples to explain your choice.',thesis:'Living in a big city is better than living in a small town for several reasons.',majors:[
+  {kw:'Job opportunities',asp:'Professional life',ok:['more companies and job vacancies','higher salaries in many sectors'],no:[['better hospitals and universities',OTHER+'services — it belongs to another reason.'],['life in a big city is very expensive',DRAW]]},
+  {kw:'Better services',asp:'Education',ok:['better hospitals and universities','more choices of schools and courses'],no:[['concerts, museums and festivals',OTHER+'entertainment — it belongs to another reason.'],['traffic jams waste a lot of time',DRAW]]},
+  {kw:'Entertainment and culture',asp:'Personal / social life',ok:['concerts, museums and festivals','meeting people from different backgrounds'],no:[['more companies and job vacancies',OTHER+'jobs — it belongs to another reason.'],['small towns are quieter and safer',OPP]]},
+  {kw:'Public transport',asp:'Society & culture',ok:['metro, buses and trams in every area','no need to own a car'],no:[['higher salaries in many sectors',OTHER+'jobs — it belongs to another reason.'],['air pollution is higher in big cities',DRAW]]}]},
+ {id:'homework',c:'cream',sh:'squiggle',shc:'#3a40d8',title:'Homework in primary school',q:'Primary school children should not be given homework. Do you agree or disagree with this statement? Use specific reasons and examples to explain your choice.',thesis:'Primary school children should not be given homework for several reasons.',majors:[
+  {kw:'Time to play and rest',asp:'Health',ok:['more time for outdoor games and sports','enough rest and sleep'],no:[['more time with parents and siblings',OTHER+'family time — it belongs to another reason.'],['homework helps children practise what they learn',OPP]]},
+  {kw:'Family time',asp:'Personal / social life',ok:['more time with parents and siblings','fewer arguments about homework at home'],no:[['enough rest and sleep',OTHER+'rest — it belongs to another reason.'],['parents can see what children learn at school',OPP]]},
+  {kw:'Love of learning',asp:'Education',ok:['school does not feel like a burden','children come to class curious and motivated'],no:[['fewer arguments about homework at home',OTHER+'family time — it belongs to another reason.'],['homework teaches children responsibility',OPP]]},
+  {kw:'Equal chances',asp:'Society & culture',ok:['not all children get help at home','some homes have no quiet place to study'],no:[['more time for outdoor games and sports',OTHER+'play — it belongs to another reason.'],['many private schools have small classes',NEW]]}]},
+ {id:'sugartax',c:'lilac',sh:'blob',shc:'#f28fd9',title:'A tax on sugary drinks',q:'Governments should put a high tax on sugary drinks and fast food. Do you agree or disagree with this statement? Use specific reasons and examples to explain your choice.',thesis:'Governments should put a high tax on sugary drinks and fast food for several reasons.',majors:[
+  {kw:'Public health',asp:'Health',ok:['fewer people with obesity and diabetes','people choose healthier food'],no:[['money for sports centres and parks',OTHER+'tax income — it belongs to another reason.'],['people should be free to eat what they want',OPP]]},
+  {kw:'Lower healthcare costs',asp:'Economics / money',ok:['hospitals treat fewer diet-related illnesses','governments spend less on medicine'],no:[['children develop healthy habits early',OTHER+'children — it belongs to another reason.'],['poor families pay more for food',DRAW]]},
+  {kw:'Protecting children',asp:'Education',ok:['children drink fewer sugary drinks','healthy eating habits from an early age'],no:[['governments spend less on medicine',OTHER+'healthcare costs — it belongs to another reason.'],['fast food restaurants create many jobs',OPP]]},
+  {kw:'Money for health programmes',asp:'Society & culture',ok:['money for sports centres and parks','healthy meals in schools'],no:[['fewer people with obesity and diabetes',OTHER+'public health — it belongs to another reason.'],['the tax may hurt small businesses',DRAW]]}]},
+ {id:'livealone',c:'orange',sh:'asterisk',shc:'#dc5a4b',title:'Leaving home for university',q:'Some people think that university students should live with their families, while others believe they should live on their own. Which view do you agree with? Use specific reasons and examples to explain your choice.',thesis:'University students should live on their own rather than with their families for several reasons.',majors:[
+  {kw:'Independence',asp:'Personal / social life',ok:['making their own decisions','solving problems without their parents'],no:[['cooking, cleaning and paying bills',OTHER+'life skills — it belongs to another reason.'],['rent in student flats is very high',DRAW]]},
+  {kw:'Life skills',asp:'Economics / money',ok:['cooking, cleaning and paying bills','managing their own budget'],no:[['joining clubs and campus events',OTHER+'social life — it belongs to another reason.'],['home-cooked food is healthier',OPP]]},
+  {kw:'Social life',asp:'Society & culture',ok:['joining clubs and campus events','meeting students from other cities'],no:[['making their own decisions',OTHER+'independence — it belongs to another reason.'],['students may feel lonely and homesick',DRAW]]},
+  {kw:'More time to study',asp:'Education',ok:['no long journeys between home and campus','a quiet place to study near the university'],no:[['managing their own budget',OTHER+'life skills — it belongs to another reason.'],['parents can support students when they are stressed',OPP]]}]},
+ {id:'museums',c:'pink',sh:'star',shc:'#f2b04b',title:'Free museums',q:'Museums and art galleries should be free for everyone. Do you agree or disagree with this statement? Use specific reasons and examples to explain your choice.',thesis:'Museums and art galleries should be free for everyone for several reasons.',majors:[
+  {kw:'Education',asp:'Education',ok:['learning history outside the classroom','easier school trips for teachers'],no:[['more tourists visit the city',OTHER+'tourism — it belongs to another reason.'],['museums need ticket money to protect old objects',OPP]]},
+  {kw:'Equal access',asp:'Society & culture',ok:['low-income families can visit too','culture is not only for rich people'],no:[['learning history outside the classroom',OTHER+'education — it belongs to another reason.'],['free museums may become too crowded',DRAW]]},
+  {kw:'Tourism',asp:'Economics / money',ok:['more tourists visit the city','local cafés and shops earn more'],no:[['low-income families can visit too',OTHER+'equal access — it belongs to another reason.'],['governments must pay more for museum staff',DRAW]]},
+  {kw:'Well-being',asp:'Health',ok:['looking at art reduces stress','a relaxing free activity at weekends'],no:[['local cafés and shops earn more',OTHER+'tourism — it belongs to another reason.'],['many people prefer shopping centres',NEW]]}]}
 ];
 /* Model sentences, chunked with " / ". ts has no sequence word (added by body position);
    ms[i] and ex[i] belong to minor ok[i]; minor 2 gets an addition linker in front. */
@@ -404,36 +414,36 @@ const SENT={
   {ts:'volunteering / is / a great way / to make new friends.',ms:['Volunteers / meet / people / with similar interests.','Young volunteers / feel / part of a community.'],ex:['For instance, / students / who clean a beach together / often stay in touch.','As a result, / they / feel / less lonely / in a new city.']},
   {ts:'volunteering / can improve / young people’s well-being.',ms:['Helping others / gives / young people / a sense of purpose.','Volunteering / can lead to / less stress / and a better mood.'],ex:['For example, / a student / who teaches children / may feel / proud and useful.','As a result, / volunteers / often feel / happier / in their daily lives.']},
   {ts:'volunteering / makes / young people / more aware / of social problems.',ms:['Volunteers / understand / poverty and inequality / better.','Young people / develop / more empathy / for people in need.'],ex:['For instance, / working in a food bank / shows / how difficult life can be / for poor families.','As a result, / they / may want / to help their communities / in the future.']}],
- uniform:[
-  {ts:'school uniforms / create / a feeling of equality / among students.',ms:['Students from rich and poor families / look / the same / in a uniform.','Students / feel / less pressure / to wear expensive brands.'],ex:['For example, / a student / from a low-income family / does not feel different / at school.','As a result, / teenagers / may judge each other less / by their clothes.']},
-  {ts:'uniforms / help / families / save money.',ms:['Parents / buy / one uniform / instead of many fashionable clothes.','Families / spend / less money on clothes / every year.'],ex:['For instance, / parents / do not need to buy / new trainers / every season.','As a result, / they / can use / the money / for books and other needs.']},
-  {ts:'uniforms / help / students / focus on their lessons.',ms:['There are / fewer distractions / about fashion / in class.','A uniform / creates / a serious atmosphere / for learning.'],ex:['For example, / students / do not spend time / comparing their clothes.','As a result, / they / may pay more attention / to the teacher.']},
-  {ts:'school uniforms / can make / schools / safer.',ms:['Teachers / can easily notice / strangers / in the school.','There is / less bullying / about clothes and appearance.'],ex:['For instance, / staff / can quickly find / their students / on a school trip.','As a result, / shy students / may feel / more comfortable / at school.']}],
- fourday:[
-  {ts:'a shorter week / can improve / employees’ health.',ms:['Employees / have / more time / to rest and sleep.','A three-day weekend / can lower / stress / and prevent burnout.'],ex:['For example, / workers / can go to the gym / or see a doctor / on their day off.','As a result, / fewer people / may take / sick leave.']},
-  {ts:'employees / are often / more productive / in a shorter week.',ms:['Rested workers / focus / better / on their tasks.','Managers / plan / fewer unnecessary meetings.'],ex:['For instance, / a team / may finish / the same project / in less time.','As a result, / the company / does not lose / any work.']},
-  {ts:'a four-day week / gives / people / more free time.',ms:['Parents / can spend / more time / with their families.','Employees / have time / for hobbies / and learning new skills.'],ex:['For example, / a father / can take his children / to the park / every Friday.','As a result, / people / may feel / happier / with their lives.']},
-  {ts:'a shorter work week / is good / for the environment.',ms:['There are / fewer commuters on the roads / one day a week.','Offices / use / less energy / for lighting and heating.'],ex:['For instance, / traffic in big cities / may decrease / on Fridays.','As a result, / companies / may reduce / their carbon emissions.']}],
- cycling:[
-  {ts:'cycling / helps / people / stay fit.',ms:['Cyclists / get / regular exercise / on the way to work.','Cycling / can lower / the risk / of heart disease and obesity.'],ex:['For example, / a twenty-minute ride / is / a good daily workout.','As a result, / people / may need / fewer visits to the doctor.']},
-  {ts:'more bicycles / mean / cleaner cities.',ms:['Bicycles / do not produce / exhaust fumes.','Streets / become / quieter / with fewer cars.'],ex:['For instance, / bike-friendly cities / often have / cleaner air.','As a result, / people / can enjoy / walking / in the city centre.']},
-  {ts:'cycling / is much cheaper / than driving.',ms:['Cyclists / do not spend money / on fuel or parking.','Repairing a bicycle / costs / much less / than repairing a car.'],ex:['For example, / a student / can save / a lot of money / every month.','As a result, / families / may spend less / on transport.']},
-  {ts:'cycling / can reduce / traffic / in big cities.',ms:['There are / fewer cars / in the city centre.','Cyclists / can travel / faster / during rush hour.'],ex:['For instance, / a cyclist / can pass / long lines of cars / at traffic lights.','As a result, / buses and ambulances / can move / more quickly.']}],
- zoos:[
-  {ts:'zoos / are often harmful / to animals.',ms:['Many animals / live / in small cages / instead of natural habitats.','Animals in zoos / may suffer / from stress / and show unusual behaviour.'],ex:['For example, / a lion / cannot run / long distances / in a small area.','As a result, / some animals / walk / in circles / all day.']},
-  {ts:'zoos / send / the wrong message / to children.',ms:['Children / may see / animals / as toys for entertainment.','Children / do not see / how animals / really behave in the wild.'],ex:['For instance, / visitors / often shout / at animals / to make them move.','As a result, / young people / may not learn / to respect nature.']},
-  {ts:'there are / better ways / to protect animals.',ms:['Money / can be spent / on protecting animals / in their natural habitats.','Documentaries and virtual tours / can show / wild animals / without cages.'],ex:['For example, / national parks / protect / whole ecosystems.','As a result, / people / can still learn / about animals.']},
-  {ts:'zoos / can be dangerous / for animals’ health.',ms:['Diseases / can spread easily / in crowded zoos.','Some visitors / give / animals / unhealthy food.'],ex:['For instance, / one sick animal / may infect / others / in the same area.','As a result, / animals / may become / overweight / or ill.']}],
- recycling:[
-  {ts:'compulsory recycling / can reduce / waste.',ms:['There is / less rubbish / in landfills.','Less plastic / ends up / in the sea.'],ex:['For example, / plastic bottles / can become / new products / instead of rubbish.','As a result, / sea animals / may be / safer.']},
-  {ts:'recycling / helps / save / natural resources.',ms:['Recycled paper / means / fewer trees / are cut down.','Metal and glass / can be reused / many times.'],ex:['For instance, / old cans / can be turned / into new ones.','As a result, / forests / can be protected / for the future.']},
-  {ts:'recycling / creates / new jobs.',ms:['Recycling centres / need / many workers.','New businesses / make / products / from recycled materials.'],ex:['For example, / some companies / make / clothes / from old plastic bottles.','As a result, / local unemployment / may decrease.']},
-  {ts:'compulsory recycling / makes / people / more responsible citizens.',ms:['Every household / shares / the responsibility / for the environment.','Children / learn / good habits / at home.'],ex:['For instance, / children / who sort rubbish with their parents / often keep this habit / as adults.','As a result, / the whole community / may become / cleaner.']}],
- coding:[
-  {ts:'coding / prepares / children / for future jobs.',ms:['Many future jobs / are likely to need / digital skills.','Children / get / an early start / for a career in technology.'],ex:['For example, / engineers and doctors / already use / software / every day.','As a result, / they / may find / good jobs / more easily.']},
-  {ts:'coding / improves / children’s problem-solving skills.',ms:['Children / learn / to break big problems / into small steps.','Coding / teaches / children / to learn from their mistakes.'],ex:['For instance, / a child / has to find / the error / when a program does not work.','As a result, / they / may do better / in maths and science.']},
-  {ts:'coding / helps / children / become more creative.',ms:['Children / can create / their own games / and stories.','Coding / helps / children / turn their ideas into real projects.'],ex:['For example, / a class / can design / a simple game / about animals.','As a result, / children / feel / proud / of their work.']},
-  {ts:'coding lessons / can improve / teamwork.',ms:['Students / often work / on projects / in pairs and groups.','Students / share / ideas / to solve problems together.'],ex:['For instance, / one student / writes the code / while another / tests it.','As a result, / they / learn / to listen / to each other.']}]
+ gapyear:[
+  {ts:'a gap year / gives / young people / useful work experience.',ms:['Students / can earn / money / in a temporary job.','They / learn / skills / that employers want.'],ex:['For example, / a student / may work / in a café / and save money / for university.','For instance, / an intern / at a company / learns / how to work in a team.']},
+  {ts:'a gap year / helps / students / choose the right major.',ms:['Young people / have time / to think about / their real interests.','Students / can try / different fields / before they decide.'],ex:['For example, / a student / who volunteers in a hospital / may decide / to study nursing.','For instance, / someone / who works at a design studio / may realise / that architecture is not for them.']},
+  {ts:'a gap year / is / a chance / to travel / and learn about new cultures.',ms:['Young people / can visit / new countries / and meet local people.','Students / learn / to live / away from home.'],ex:['For example, / a student / may join / a summer programme / in another country.','For instance, / they / have to manage / their own money / and cook / for themselves.']},
+  {ts:'a gap year / gives / students / time / to rest / and feel motivated again.',ms:['Many students / need / a break / after stressful university entrance exams.','Students / often come back / with more energy / for their studies.'],ex:['For example, / a student / who studied / for two years / for the exam / may feel / exhausted.','For instance, / they / may attend / their classes / more regularly / after a long break.']}],
+ bigcity:[
+  {ts:'big cities / offer / more job opportunities.',ms:['There are / more companies / and job vacancies / in big cities.','Many sectors / pay / higher salaries / in cities.'],ex:['For example, / most international companies / have / their offices / in Istanbul.','For instance, / a software engineer / may earn / more / in a city / than in a small town.']},
+  {ts:'people in big cities / have access to / better services.',ms:['Big cities / have / better hospitals / and universities.','Families / have / more choices / of schools and courses.'],ex:['For example, / a patient / with a rare illness / can find / a specialist doctor / more easily.','For instance, / children / can attend / music or coding courses / after school.']},
+  {ts:'big cities / offer / more entertainment and culture.',ms:['People / can go to / concerts, museums and festivals.','City life / gives / people / the chance / to meet people / from different backgrounds.'],ex:['For example, / there are / film festivals and exhibitions / almost every weekend.','For instance, / students / can make friends / from many different cities and countries.']},
+  {ts:'public transport / is / much better / in big cities.',ms:['Metro lines, buses and trams / reach / almost every area.','People / do not need / to own / a car.'],ex:['For example, / a student / can travel / across the city / by metro / in thirty minutes.','For instance, / a family / can save / money / on fuel, insurance and parking.']}],
+ homework:[
+  {ts:'children without homework / have / more time / to play and rest.',ms:['Children / can spend / more time / on outdoor games and sports.','Children / can get / enough rest and sleep.'],ex:['For example, / a child / can ride / a bike / in the park / after school.','For instance, / a seven-year-old / who finishes / homework / late at night / may feel / tired / in class.']},
+  {ts:'no homework / means / more family time.',ms:['Children / can spend / more time / with their parents and siblings.','There are / fewer arguments / about homework / at home.'],ex:['For example, / a family / can cook dinner / or play board games / together.','For instance, / parents / do not have to force / their tired children / to finish / their worksheets.']},
+  {ts:'children / enjoy / learning / more / without homework.',ms:['School / does not feel / like a burden.','Children / come to class / curious and motivated.'],ex:['For example, / a child / who is not tired of worksheets / may read / books / for fun.','For instance, / pupils / may ask / more questions / during lessons.']},
+  {ts:'homework / can be / unfair / for some children.',ms:['Not all children / get / help / with their homework / at home.','Some homes / do not have / a quiet place / to study.'],ex:['For example, / a child / whose parents / work long hours / may have / no one / to help.','For instance, / a child / who shares / a small room / with siblings / may not concentrate.']}],
+ sugartax:[
+  {ts:'a sugar tax / can improve / public health.',ms:['Fewer people / may suffer / from obesity and diabetes.','Higher prices / encourage / people / to choose / healthier food.'],ex:['For example, / people / may drink / water / instead of cola.','For instance, / a family / may cook / at home / instead of ordering / burgers.']},
+  {ts:'this tax / can reduce / healthcare costs.',ms:['Hospitals / treat / fewer illnesses / caused by unhealthy diets.','Governments / spend / less money / on medicine.'],ex:['For example, / treating diabetes / costs / a lot of money / every year.','For instance, / fewer patients / need / heart operations.']},
+  {ts:'a tax on unhealthy food / protects / children.',ms:['Children / drink / fewer sugary drinks / when prices are high.','Children / develop / healthy eating habits / from an early age.'],ex:['For example, / students / may buy / fruit / instead of fizzy drinks / at school.','For instance, / children / who eat healthily / often keep / this habit / as adults.']},
+  {ts:'the money from this tax / can pay for / health programmes.',ms:['Governments / can build / sports centres and parks.','Schools / can offer / healthy meals.'],ex:['For example, / a city / can open / free swimming pools / for teenagers.','For instance, / pupils / can get / fresh vegetables / at lunch / every day.']}],
+ livealone:[
+  {ts:'living alone / helps / students / become independent.',ms:['Students / learn / to make / their own decisions.','They / solve / problems / without their parents.'],ex:['For example, / a student / decides / when to study / and when to go out.','For instance, / a student / has to call / a plumber / when the kitchen tap breaks.']},
+  {ts:'students / who live alone / learn / important life skills.',ms:['They / learn / to cook, clean / and pay bills.','Students / learn / to manage / their own budget.'],ex:['For example, / a student / who shares a flat / must do / the shopping / every week.','For instance, / they / plan / how much to spend / on food and transport / each month.']},
+  {ts:'living on their own / gives / students / a richer social life.',ms:['Students / can join / clubs and campus events / more easily.','They / meet / students / from other cities.'],ex:['For example, / a student / in a dormitory / can attend / a club meeting / in the evening.','For instance, / flatmates / from different cities / often become / close friends.']},
+  {ts:'students / who live near the campus / have / more time / to study.',ms:['They / do not waste / hours / travelling / between home and campus.','They / have / a quiet place / to study / near the university.'],ex:['For example, / a student / who lives / two hours away / loses / four hours / on the road / every day.','For instance, / they / can work / in the library / until late / and walk home.']}],
+ museums:[
+  {ts:'free museums / support / education.',ms:['Students / can learn / history / outside the classroom.','Teachers / can organise / school trips / more easily.'],ex:['For example, / pupils / can see / real Ottoman objects / instead of pictures / in a textbook.','For instance, / a teacher / does not need / to collect / ticket money / from every family.']},
+  {ts:'free entry / gives / everyone / equal access / to culture.',ms:['Low-income families / can visit / museums too.','Culture / does not become / something / only for rich people.'],ex:['For example, / a family / with three children / can visit / an art gallery / without spending money.','For instance, / young people / from poor neighbourhoods / may discover / a love of art.']},
+  {ts:'free museums / can help / tourism.',ms:['More tourists / visit / the city.','Local cafés and shops / earn / more money.'],ex:['For example, / free museums / in London / attract / millions of visitors / every year.','For instance, / visitors / often eat / in nearby restaurants / after a museum visit.']},
+  {ts:'visiting museums / is good / for people’s well-being.',ms:['Looking at art / can reduce / stress.','A museum visit / is / a relaxing activity / at weekends.'],ex:['For example, / a tired office worker / may feel / calmer / after an hour / in a gallery.','For instance, / friends / can spend / a calm Sunday afternoon / in a gallery.']}]
 };
 [...TOPICS,...RTOPICS].forEach(t=>t.majors.forEach((m,i)=>Object.assign(m,SENT[t.id][i])));
 
@@ -943,6 +953,31 @@ Reply with only JSON:
  const g=n(j&&j.grammar,6),s=n(j&&j.structure,2),r=n(j&&j.relevance,2);
  return {g,s,r,score:g+s+r,errors:errs,snote:String(j&&j.structure_note||'').slice(0,200),rnote:String(j&&j.relevance_note||'').slice(0,200),corrected:String(j&&j.corrected||'').slice(0,400),engine:'ai'};
 }
+const CHECKLIST=[
+ {k:['ts'],t:'Topic sentence starts with <b>Firstly, / Secondly, / Finally,</b> and states the major reason.'},
+ {k:['m1'],t:'Minor 1 is an <b>idea</b> that supports the major reason, not an example.'},
+ {k:['m1b','m2b'],t:'Each explanation says <b>why or how</b>: because … / This means that …'},
+ {k:['m1c','m2c'],t:'Each example starts with <b>For example, / For instance,</b> and is specific (who, what, where).'},
+ {k:['m2'],t:'Minor 2 starts with <b>Moreover, / Furthermore, / In addition,</b>'},
+ {k:[],t:'Every sentence is about the <b>major reason</b>.'},
+ {k:[],t:'Academic style: no <b>I / we / you</b>, no short forms (<b>don’t, it’s</b>), no personal examples.'}
+];
+function checklistHTML(m,k){const d=FD();const c=(d.cl||{})[m]||[];
+ return `<details class="card clist" open><summary><b>Checklist</b> <span>Tick each item when your body does it.</span></summary><ul>${CHECKLIST.map((it,i)=>`<li class="${it.k.includes(k)?'now':''}${c[i]?' ok':''}"><button class="clb" data-act="f-cl" data-v="${i}" aria-pressed="${!!c[i]}">${c[i]?'✓':''}</button><span>${it.t}</span></li>`).join('')}</ul></details>`}
+async function aiGrammar(text){
+ const prompt=`You check ONE sentence written by a B2-level EFL student (Turkish university prep school) for an opinion essay. Check ONLY grammar, spelling, punctuation and word choice. Academic-style problems (I / we / you, contractions such as don't or it's) also count as errors. Do not judge ideas, structure or relevance. Be fair to a B2 learner.
+
+Student sentence: "${text}"
+
+List each error with the exact wrong words from the student's sentence. Correct only errors; do not rewrite the student's ideas. Keep each reason short and simple.
+
+Reply with only JSON:
+{"errors":[{"wrong":"exact words","fix":"correction","why":"short reason"}],"corrected":"the full sentence with only the errors corrected"}`;
+ const j=await SAMPLE.json(prompt,{modelTier:'quick',cache:false});
+ const errs=Array.isArray(j&&j.errors)?j.errors.slice(0,6).map(e=>({wrong:String(e&&e.wrong||'').slice(0,80),fix:String(e&&e.fix||'').slice(0,80),why:String(e&&e.why||'').slice(0,140)})).filter(e=>e.wrong||e.fix):[];
+ const g=Math.max(0,10-2*errs.length);
+ return {g,score:g,errors:errs,corrected:String(j&&j.corrected||'').slice(0,400),engine:'ai',gonly:true};
+}
 async function fCheck(){
  const t=FT(),d=FD(),m=d.majors[FST().bb],mj=t.majors[m],st=FSTEPS[FST().step],x=FS(m,st.k),text=x.text.trim().replace(/\s+/g,' ');
  if(words(text)<3){toast('Write a full sentence first.');return}
@@ -950,14 +985,15 @@ async function fCheck(){
  fChecking=true;fErr='';freeRefresh();
  let res;
  try{
-  const eng=ENGINE();
-  if(eng==='ai') res=await aiResult(st.k,text,t,mj,d,m);
+  const eng=ENGINE(),go=inRoomFree();
+  if(eng==='ai') res=go?await aiGrammar(text):await aiResult(st.k,text,t,mj,d,m);
   else{
    let errs=eng==='lt'?await ltWithRetry(text):basicErrors(text);
    errs=errs.concat(extraGrammar(text).filter(e=>!errs.some(x=>e.wrong.toLowerCase().includes(x.wrong.toLowerCase())||x.wrong.toLowerCase().includes(e.wrong.toLowerCase()))));
    errs=errs.concat(styleErrors(text).filter(e=>!errs.some(x=>x.wrong.toLowerCase()===e.wrong.toLowerCase())));
-   const sc=structureCheck(st.k,text,mj),rc=relevanceCheck(st.k,text,t,mj,d,m),g=Math.max(0,6-2*errs.length);
-   res={g,s:sc.p,r:rc.p,score:g+sc.p+rc.p,errors:errs,snote:sc.note,rnote:rc.note,corrected:'',engine:eng};
+   if(go){const g=Math.max(0,10-2*errs.length);res={g,score:g,errors:errs,corrected:'',engine:eng,gonly:true}}
+   else{const sc=structureCheck(st.k,text,mj),rc=relevanceCheck(st.k,text,t,mj,d,m),g=Math.max(0,6-2*errs.length);
+   res={g,s:sc.p,r:rc.p,score:g+sc.p+rc.p,errors:errs,snote:sc.note,rnote:rc.note,corrected:'',engine:eng};}
   }
  }catch(e){
   const c=e&&e.code;
@@ -976,7 +1012,7 @@ function freeHTML(){
  const F=FST();
  if(!FT()) F.stage='pick';
  if(F.stage==='write'&&FD().majors.length<1) F.stage='majors';
- if(F.stage==='pick') return `<section class="hero"${inRoomFree()?' style="padding-top:.8rem"':''}><h1${inRoomFree()?' style="font-size:clamp(2rem,6vw,3.2rem)"':''}>${inRoomFree()?'Choose your topic':'Free Writing'}</h1><p>Choose a topic and the major reasons. Then write the body yourself, sentence by sentence. Each sentence is checked and scored out of 10.</p>${inRoomFree()?'<div class="rules" style="justify-content:center"><span>Each sentence up to 10 points</span><span>Grammar 6</span><span>Structure 2</span><span>Relevance 2</span></div>':''}</section>
+ if(F.stage==='pick') return `<section class="hero"${inRoomFree()?' style="padding-top:.8rem"':''}><h1${inRoomFree()?' style="font-size:clamp(2rem,6vw,3.2rem)"':''}>${inRoomFree()?'Choose your topic':'Free Writing'}</h1><p>Choose a topic and the major reasons. Then write the body yourself, sentence by sentence. ${inRoomFree()?'Each sentence gets a grammar check out of 10.':'Each sentence is checked and scored out of 10.'}</p>${inRoomFree()?'<div class="rules" style="justify-content:center"><span>Each sentence up to 10 points</span><span>Grammar check only</span><span>−2 for each mistake</span><span>Use the checklist for structure</span></div>':''}</section>
  <div class="grid">${FTOP().map(t=>{const d=F.data[t.id];const st=!d||!d.majors.length?'New':`${fWritten(d)}/${d.majors.length*7} sentences · ${fTotal(d)} pts`;
   return `<button class="tcard c-${t.c}" data-act="f-topic" data-v="${t.id}">${shape(t.sh,t.shc)}<span class="tt">${esc(t.title)}</span><span class="tq">${esc(t.q)}</span><span class="tstat">${esc(st)}</span></button>`}).join('')}</div>`;
  const t=FT(),d=FD();
@@ -997,6 +1033,7 @@ function freeHTML(){
  return `<div class="top2"><button class="back" data-act="f-stage" data-v="majors">← Major reasons</button><h2>Free Writing</h2><span class="fpts" id="fscore">${fTotal(d)} pts</span></div>
  <div class="bpills">${d.majors.map((mm,j)=>`<button class="bp${j===F.bb?' on':''}" data-act="f-bb" data-v="${j}">Body ${j+1} · ${esc(t.majors[mm].kw)}</button>`).join('')}</div>
  <div class="mini"><div><b>Thesis</b>${esc(t.thesis)}</div><div><b>Major</b>${esc(mj.kw)}</div></div>
+${inRoomFree()?checklistHTML(m,st.k):''}
  <ol class="dots dots7" id="fdots">${FSTEPS.map((s,j)=>{const y=FS(m,s.k);return `<li><button class="dot${j===F.step?' on':''}${y.res?' done':''}" data-act="f-step" data-v="${j}" aria-label="${s.short}"><i>${y.res?y.res.score:j+1}</i><span>${s.short}</span></button></li>`}).join('')}</ol>
  <section class="card"><span class="ptag">Sentence ${F.step+1} of 7</span><h3>${st.name}</h3><p class="do">${st.do}</p><p class="idea">${idea}</p>
  <div class="chips">${fStarters(st.k).map(v=>`<button class="chip" data-act="f-ins" data-v="${esc(v)}">${esc(v.replace(/^,\s*/,'').trim())}</button>`).join('')}</div>
@@ -1012,9 +1049,9 @@ function fbHTML(x){
  if(fErr) return `<div class="fb bad"><p class="fbn">${esc(fErr)}</p></div>`;
  const r=x.res;if(!r) return '';
  const stale=x.checked!==x.text.trim().replace(/\s+/g,' ');
- return `<div class="fb${r.score>=8?' good':''}"><div class="fbhead"><span class="fbscore">${r.score}<small>/10</small></span><span class="fbparts">Grammar ${r.g}/6 · Structure ${r.s}/2 · Relevance ${r.r}/2</span></div>
+ return `<div class="fb${r.score>=8?' good':''}"><div class="fbhead"><span class="fbscore">${r.score}<small>/10</small></span><span class="fbparts">${r.gonly?`Grammar · ${r.errors.length} mistake${r.errors.length===1?'':'s'} (−2 each)`:`Grammar ${r.g}/6 · Structure ${r.s}/2 · Relevance ${r.r}/2`}</span></div>
  ${r.errors.length?`<ul class="errs">${r.errors.map(e=>`<li><s>${esc(e.wrong)}</s>${e.fix?` → <b>${esc(e.fix)}</b>`:''}${e.why?` <small>${esc(e.why)}</small>`:''}</li>`).join('')}</ul>`:'<p class="fbn ok">No grammar mistakes found.</p>'}
- <p class="fbn"><b>Structure:</b> ${esc(r.snote)}</p><p class="fbn"><b>Relevance:</b> ${esc(r.rnote)}</p>
+ ${r.gonly?'':`<p class="fbn"><b>Structure:</b> ${esc(r.snote)}</p><p class="fbn"><b>Relevance:</b> ${esc(r.rnote)}</p>`}
  ${r.corrected&&r.corrected!==x.checked?`<p class="fbn corr"><b>Corrected:</b> ${esc(r.corrected)}</p>`:''}
  ${stale?'<p class="fbn stale">You changed the sentence. Press Check again for a new score.</p>':''}</div>`;
 }
@@ -1047,6 +1084,7 @@ document.addEventListener('click',e=>{
   case 'f-next': if(F.step<6){F.step++;fIdea=false;fErr='';focus=true;break}
    {const p=$('#fpaper');if(p)p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}return;
   case 'f-idea': fIdea=true;break;
+  case 'f-cl':{const d=FD(),m=d.majors[F.bb];d.cl=d.cl||{};const c=d.cl[m]=d.cl[m]||[];c[+v]=!c[+v];save();break}
   case 'f-ins':{const ta=$('#ftext');if(!ta)return;const s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s;let before=ta.value.slice(0,s),after=ta.value.slice(en),val=v;
    if(/^,/.test(val))before=before.replace(/\s+$/,'');else if(before&&!/\s$/.test(before))val=' '+val;
    if(!before&&/^[A-Z]/.test(val)&&/^[A-Z][a-z]/.test(after))after=after[0].toLowerCase()+after.slice(1);
