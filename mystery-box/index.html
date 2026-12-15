@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mystery Box · Vocabulary Revision</title>
+<title>Mystery Box · Vocabulary & Grammar Revision</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap">
 <style>
@@ -73,6 +73,8 @@ body.ingame .deco{display:none}
 .counts{display:flex;gap:.8vw}
 .counts button{font-family:var(--pixel);font-size:clamp(14px,1.5vw,22px);min-width:2.8em;padding:0 .4em;height:2.8em;border:4px solid var(--ink);background:#FFFDF5;border-radius:6px;box-shadow:inset 0 -5px 0 #E7DEC4}
 .counts button[aria-pressed="true"]{background:var(--gold);box-shadow:inset 0 -5px 0 var(--gold-d)}
+.topics{flex-wrap:wrap;justify-content:center;max-width:1100px;gap:.6vw}
+.topics button{font-family:var(--text);font-weight:700;font-size:clamp(13px,1.2vw,19px);height:auto;padding:.55em .9em}
 .names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vw;width:min(1100px,92vw)}
 .names input{font:600 clamp(15px,1.5vw,22px) var(--text);border:4px solid var(--ink);border-radius:6px;padding:.55em .7em;background:#FFFDF5;width:100%;color:var(--ink)}
 
@@ -162,15 +164,18 @@ body.ingame .deco{display:none}
 <!-- TITLE -->
 <section class="screen" id="sTitle">
   <h1 class="title big">MYSTERY<br>BOX</h1>
-  <p class="sub">Prep-C Vocabulary Revision · Proficiency Wordlist</p>
-  <button class="pbtn" id="playBtn" type="button">LET'S PLAY!</button>
+  <p class="sub">Prep-C Revision · Choose a game</p>
+  <div class="row">
+    <button class="pbtn" id="playVocab" type="button">VOCABULARY</button>
+    <button class="pbtn green" id="playGram" type="button">GRAMMAR</button>
+  </div>
 </section>
 
 <!-- HOW TO -->
 <section class="screen" id="sHow" hidden>
   <h2 class="title mid">HOW TO PLAY</h2>
   <div class="steps">
-    <div class="panel"><b>1. RACE</b>Read the sentence. Write the missing word on your whiteboard. First team with the right word wins the box.</div>
+    <div class="panel"><b>1. RACE</b>Read the sentence. Write the missing word(s) on your whiteboard. First team with the right answer wins the box.</div>
     <div class="panel"><b>2. KEEP OR GIVE?</b>The winning team decides: keep the mystery box, or give it to another team.</div>
     <div class="panel"><b>3. OPEN IT</b>The box may be good or bad. Its points go to the team that has it.</div>
   </div>
@@ -184,10 +189,11 @@ body.ingame .deco{display:none}
 
 <!-- SETUP -->
 <section class="screen" id="sSetup" hidden>
-  <h2 class="title mid">TEAMS</h2>
+  <h2 class="title mid" id="setupTitle">TEAMS</h2>
   <p class="sub">How many teams?</p>
   <div class="counts" id="counts"></div>
   <div class="names" id="names"></div>
+  <div id="topicWrap" hidden><p class="sub">Grammar topics</p><div class="counts topics" id="topics"></div></div>
   <p class="sub">How many questions?</p>
   <div class="counts" id="qcounts"></div>
   <button class="pbtn" id="startBtn" type="button">START</button>
@@ -259,6 +265,8 @@ body.ingame .deco{display:none}
 <script>
 const QUESTIONS = [{"q": "It took her years to ___ her fear of speaking in front of large audiences.", "a": "overcome", "o": ["insist", "derive", "estimate"]}, {"q": "Students should know that cheating has serious ___, such as failing the whole course.", "a": "consequences", "o": ["impulses", "venues", "rewards"]}, {"q": "There has been a ___ improvement in his writing: his grades went from C to A in one term.", "a": "significant", "o": ["pointless", "toxic", "fierce"]}, {"q": "Every year, thousands of Turkish students go ___ to study in the UK, Germany and the USA.", "a": "overseas", "o": ["highly", "relatively", "gradually"]}, {"q": "The school has a strict ___: all phones must be switched off during lessons.", "a": "policy", "o": ["proof", "pattern", "peak"]}, {"q": "After months of ___ during the pandemic, many elderly people felt lonely and forgotten.", "a": "isolation", "o": ["hospitality", "loyalty", "anticipation"]}, {"q": "The ___ of the robbery gave the police a detailed description of the thief.", "a": "victim", "o": ["companion", "opponent", "candidate"]}, {"q": "Banning cars from the city centre may be the best ___ to the air pollution problem.", "a": "solution", "o": ["shortage", "hazard", "statement"]}, {"q": "Good teachers ___ their students to ask questions instead of staying silent.", "a": "encourage", "o": ["enroll", "interrupt", "deny"]}, {"q": "The company ___ its best employees with an extra week of paid holiday.", "a": "rewards", "o": ["hires", "values", "manages"]}, {"q": "Who is ___ of the project while the manager is on holiday?", "a": "in charge", "o": ["worse off", "win-win", "long-term"]}, {"q": "He scratched his neighbour's car to get ___ for the loud parties every weekend.", "a": "revenge", "o": ["proof", "pressure", "pleasure"]}, {"q": "Many students have to ___ money from the bank to pay their university fees.", "a": "borrow", "o": ["supply", "estimate", "deliver"]}, {"q": "Everyone can ___ to protecting the environment by recycling and using less plastic.", "a": "contribute", "o": ["release", "dump", "sense"]}, {"q": "This restaurant is ___ recommended; you need to book a table weeks in advance.", "a": "highly", "o": ["gradually", "adequately", "accurately"]}, {"q": "Adding a few clear photos can ___ your presentation and keep the audience interested.", "a": "enhance", "o": ["suspend", "deny", "confess"]}, {"q": "Traffic is at its ___ between 8 and 9 a.m., when everyone is driving to work.", "a": "peak", "o": ["policy", "venue", "roots"]}, {"q": "She strongly denied the ___ that she had copied her essay from the internet.", "a": "accusation", "o": ["hospitality", "procrastination", "occasion"]}, {"q": "Without GPS, many young drivers can't ___ their way around the city.", "a": "navigate", "o": ["prioritize", "classify", "idealise"]}, {"q": "Because of strict ___, newspapers in the country cannot criticise the government.", "a": "censorship", "o": ["tolerance", "diversity", "isolation"]}, {"q": "The money was donated by a(n) ___ businessman who didn't want anyone to know his name.", "a": "anonymous", "o": ["liberal", "offensive", "genuine"]}, {"q": "Posting photos of your friends without asking them is an invasion of their ___.", "a": "privacy", "o": ["identity", "workload", "income"]}, {"q": "Winning the scholarship was a ___ achievement: only five out of 3,000 applicants got one.", "a": "tremendous", "o": ["insecure", "toxic", "pointless"]}, {"q": "For many elderly people who live alone, a dog is a loyal ___ that makes life less lonely.", "a": "companion", "o": ["opponent", "spectator", "hypocrite"]}, {"q": "After a short ___ with the doctor, she was told she needed more tests.", "a": "consultation", "o": ["qualification", "accusation", "expression"]}, {"q": "The city has changed completely over the last ___; ten years ago there was no metro.", "a": "decade", "o": ["peak", "venue", "policy"]}, {"q": "Local ___ complained about the noise from the new airport near their homes.", "a": "residents", "o": ["candidates", "opponents", "companions"]}, {"q": "It's easy to ___ small mistakes when you check your own writing too quickly.", "a": "overlook", "o": ["overcome", "estimate", "enhance"]}, {"q": "Young children sometimes can't ___ between fantasy and reality.", "a": "distinguish", "o": ["associate", "collaborate", "insist"]}, {"q": "The advert was designed to ___ customers into thinking the product was healthy.", "a": "deceive", "o": ["reward", "suspend", "detect"]}];
 
+const GRAMMAR = [{"t": "Simple Present", "q": "Water ___ at 100 degrees Celsius at sea level.", "a": "boils", "o": ["is boiling", "boiled", "has boiled"]}, {"t": "Simple Present", "q": "My brother rarely ___ breakfast before he goes to work.", "a": "eats", "o": ["is eating", "ate", "has eaten"]}, {"t": "Simple Present", "q": "The train to Ankara ___ at 7:45 every morning, so don't be late.", "a": "leaves", "o": ["is leaving", "left", "has left"]}, {"t": "Simple Present", "q": "___ your sister still work at the hospital, or has she changed jobs?", "a": "Does", "o": ["Is", "Did", "Has"]}, {"t": "Simple Present", "q": "I ___ what you mean, but I don't agree with you.", "a": "understand", "o": ["am understanding", "was understanding", "had understood"]}, {"t": "Present Continuous", "q": "Look! The children ___ in the garden without their coats on.", "a": "are playing", "o": ["play", "played", "have played"]}, {"t": "Present Continuous", "q": "I ___ with my cousin this week because my flat is being painted.", "a": "am staying", "o": ["stay", "stayed", "had stayed"]}, {"t": "Present Continuous", "q": "Be quiet, please. The baby ___ in the next room.", "a": "is sleeping", "o": ["sleeps", "slept", "has slept"]}, {"t": "Present Continuous", "q": "We ___ dinner with Emre's parents tomorrow evening; it's all arranged.", "a": "are having", "o": ["were having", "had", "have had"]}, {"t": "Present Continuous", "q": "Prices ___ all the time these days; everything costs more than last month.", "a": "are rising", "o": ["rose", "were rising", "had risen"]}, {"t": "Present Perfect", "q": "I ___ this film three times so far, so I know the ending by heart.", "a": "have seen", "o": ["saw", "had seen", "am seeing"]}, {"t": "Present Perfect", "q": "She ___ in Istanbul since 2019, so she knows the city very well.", "a": "has lived", "o": ["lives", "lived", "is living"]}, {"t": "Present Perfect", "q": "Have you ever ___ sushi? It's delicious.", "a": "tried", "o": ["try", "trying", "to try"]}, {"t": "Present Perfect", "q": "Oh no! I ___ my keys, and now I can't get into the house.", "a": "have lost", "o": ["lose", "had lost", "am losing"]}, {"t": "Present Perfect", "q": "This is the most boring book I ___.", "a": "have ever read", "o": ["had ever read", "am ever reading", "was ever reading"]}, {"t": "Simple Past", "q": "Shakespeare ___ more than thirty plays during his life.", "a": "wrote", "o": ["has written", "writes", "had written"]}, {"t": "Simple Past", "q": "When I was a child, we ___ to the seaside every summer.", "a": "went", "o": ["have gone", "had gone", "are going"]}, {"t": "Simple Past", "q": "I ___ my old school friend at the airport yesterday by chance.", "a": "met", "o": ["have met", "was meeting", "had met"]}, {"t": "Simple Past", "q": "How long ago ___ you move to this city?", "a": "did", "o": ["have", "were", "had"]}, {"t": "Simple Past", "q": "The museum ___ in 1923, and it has been open ever since.", "a": "opened", "o": ["has opened", "had opened", "was opening"]}, {"t": "Past Continuous", "q": "I ___ a shower when the phone rang, so I couldn't answer it.", "a": "was having", "o": ["have", "have had", "had had"]}, {"t": "Past Continuous", "q": "At 9 o'clock last night, we ___ a film, so we didn't hear the doorbell.", "a": "were watching", "o": ["had watched", "have watched", "are watching"]}, {"t": "Past Continuous", "q": "While she ___ home, she saw an accident on the motorway.", "a": "was driving", "o": ["has driven", "had driven", "drives"]}, {"t": "Past Continuous", "q": "It ___ heavily when we left the cinema, so we took a taxi.", "a": "was raining", "o": ["has rained", "rains", "is raining"]}, {"t": "Past Continuous", "q": "What ___ you doing when the earthquake started?", "a": "were", "o": ["did", "have", "had"]}, {"t": "Past Perfect", "q": "When we got to the station, the train ___, so we had to wait an hour for the next one.", "a": "had left", "o": ["has left", "leaves", "is leaving"]}, {"t": "Past Perfect", "q": "She didn't recognise me because she ___ me since we were children.", "a": "hadn't seen", "o": ["didn't see", "hasn't seen", "wasn't seeing"]}, {"t": "Past Perfect", "q": "By the time the police arrived, the thief ___ through the back window.", "a": "had escaped", "o": ["has escaped", "escapes", "is escaping"]}, {"t": "Past Perfect", "q": "It was the first time I ___ snow, so I was really excited.", "a": "had seen", "o": ["have seen", "see", "am seeing"]}, {"t": "Past Perfect", "q": "After he ___ his homework, he went out to play football.", "a": "had finished", "o": ["has finished", "finishes", "is finishing"]}, {"t": "Noun Clauses", "q": "Excuse me, can you tell me ___?", "a": "where the station is", "o": ["where is the station", "where does the station", "is where the station"]}, {"t": "Noun Clauses", "q": "I don't know ___ she will come to the party or not.", "a": "whether", "o": ["that", "what", "which"]}, {"t": "Noun Clauses", "q": "___ he said at the meeting surprised everyone.", "a": "What", "o": ["That", "Whether", "Which"]}, {"t": "Noun Clauses", "q": "The problem is ___ we don't have enough money for the trip.", "a": "that", "o": ["what", "which", "who"]}, {"t": "Noun Clauses", "q": "Do you know ___ the meeting starts?", "a": "what time", "o": ["what time does", "does what time", "what time is"]}, {"t": "Relative Clauses", "q": "The woman ___ lives next door is a doctor.", "a": "who", "o": ["which", "whose", "where"]}, {"t": "Relative Clauses", "q": "That's the restaurant ___ we had our first date.", "a": "where", "o": ["which", "who", "whose"]}, {"t": "Relative Clauses", "q": "My friend, ___ father is a pilot, has travelled all over the world.", "a": "whose", "o": ["who", "which", "that"]}, {"t": "Relative Clauses", "q": "Istanbul, ___ is the largest city in Turkey, attracts millions of tourists.", "a": "which", "o": ["that", "where", "who"]}, {"t": "Relative Clauses", "q": "1999 was the year ___ the big earthquake hit İzmit.", "a": "when", "o": ["which", "where", "whose"]}];
+const TOPICS = [...new Set(GRAMMAR.map(g=>g.t))];
 // What is in each box: shuffled once per game
 const EFFECTS = [
   {t:"add",v:10000},{t:"add",v:15000},{t:"add",v:25000},{t:"add",v:30000},{t:"add",v:40000},{t:"add",v:50000},{t:"add",v:50000},{t:"add",v:60000},{t:"add",v:70000},
@@ -273,7 +281,7 @@ const $ = id => document.getElementById(id);
 const fmt = n => (n<0?"−":"") + Math.abs(n).toLocaleString("en-US");
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 
-let nQ = 30, choicesShown = false, nTeams = 4, teams = [], boxes = [], cur = null, owner = null, sound = true;
+let mode = "vocab", topicsOn = new Set(), nQ = 30, choicesShown = false, nTeams = 4, teams = [], boxes = [], cur = null, owner = null, sound = true;
 
 /* ---------- pixel art ---------- */
 function pix(rows, pal, size){
@@ -339,17 +347,35 @@ function show(id){
 /* ---------- setup ---------- */
 function drawSetup(){
   $("counts").innerHTML = [2,3,4,5,6,7,8].map(n=>`<button type="button" aria-pressed="${n===nTeams}" data-n="${n}">${n}</button>`).join("");
-  $("qcounts").innerHTML = [10,15,20,25,30].map(n=>`<button type="button" aria-pressed="${n===nQ}" data-q="${n}">${n}</button>`).join("");
+  $("setupTitle").textContent = mode==="vocab" ? "VOCABULARY · TEAMS" : "GRAMMAR · TEAMS";
+  $("topicWrap").hidden = mode!=="gram";
+  $("topics").innerHTML = TOPICS.map(t=>`<button type="button" aria-pressed="${topicsOn.has(t)}" data-t="${t}">${t}</button>`).join("");
+  const avail = pool().length;
+  const opts = [10,15,20,25,30,35,40].filter(n=>n<=avail);
+  if(!opts.includes(avail)) opts.push(avail);
+  if(!opts.includes(nQ)) nQ = opts[opts.length-1];
+  $("qcounts").innerHTML = opts.map(n=>`<button type="button" aria-pressed="${n===nQ}" data-q="${n}">${n}</button>`).join("");
   const old = [...$("names").querySelectorAll("input")].map(i=>i.value);
   $("names").innerHTML = Array.from({length:nTeams},(_,i)=>`<input maxlength="18" aria-label="Team ${i+1} name" value="${(old[i]||"Team "+(i+1)).replace(/"/g,"&quot;")}">`).join("");
 }
+function pool(){ return mode==="vocab" ? QUESTIONS : GRAMMAR.filter(g=>topicsOn.has(g.t)); }
+$("topics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const t=b.dataset.t;
+  if(topicsOn.has(t)){ if(topicsOn.size>1) topicsOn.delete(t); } else topicsOn.add(t);
+  SFX.click(); drawSetup(); });
 $("qcounts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; nQ=+b.dataset.q; SFX.click(); drawSetup(); });
 $("counts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; nTeams=+b.dataset.n; SFX.click(); drawSetup(); });
 
 function newGame(){
   teams = [...$("names").querySelectorAll("input")].map((inp,i)=>({name:inp.value.trim()||"Team "+(i+1), score:0}));
-  const fx = shuffle(EFFECTS);
-  boxes = shuffle(QUESTIONS).slice(0,nQ).map((q,i)=>({...q, fx:fx[i % fx.length], used:false}));
+  const fx = shuffle(EFFECTS).concat(shuffle(EFFECTS));
+  let picked;
+  if(mode==="vocab") picked = shuffle(QUESTIONS).slice(0,nQ);
+  else { // spread the questions evenly across the chosen topics
+    const byT = [...topicsOn].map(t=>shuffle(GRAMMAR.filter(g=>g.t===t)));
+    const rr = []; for(let k=0; rr.length<nQ && k<10; k++) byT.forEach(a=>{ if(a[k] && rr.length<nQ) rr.push(a[k]); });
+    picked = shuffle(rr);
+  }
+  boxes = picked.map((q,i)=>({...q, fx:fx[i % fx.length], used:false}));
   drawScores(); drawBoard(); show("sBoard");
 }
 
@@ -382,7 +408,7 @@ function step(id){ ["askBtns","whoStep","kgStep","giveStep","openStep"].forEach(
 function openQuestion(i){
   cur = i; owner = null;
   const b = boxes[i];
-  $("qNum").textContent = `BOX ${i+1}`;
+  $("qNum").textContent = `BOX ${i+1}` + (b.t ? ` · ${b.t.toUpperCase()}` : "");
   $("sentence").innerHTML = esc(b.q).replace("___",`<span class="blank" id="blank">&nbsp;</span>`);
   const opts = shuffle([b.a,...b.o]);
   $("opts").innerHTML = opts.map(o=>`<div class="opt" data-a="${o===b.a?1:0}">${esc(o)}</div>`).join("");
@@ -459,10 +485,11 @@ function endGame(){
 }
 $("finishBtn").onclick = ()=>{ SFX.click(); endGame(); };
 $("resumeBtn").onclick = ()=>{ SFX.click(); show("sBoard"); };
-$("againBtn").onclick = ()=>{ SFX.click(); drawSetup(); show("sSetup"); };
+$("againBtn").onclick = ()=>{ SFX.click(); show("sTitle"); };
 $("soundBtn").onclick = ()=>{ sound=!sound; $("soundBtn").textContent = "SOUND: "+(sound?"ON":"OFF"); };
 
-$("playBtn").onclick = ()=>{ SFX.coin(); show("sHow"); };
+$("playVocab").onclick = ()=>{ mode="vocab"; SFX.coin(); show("sHow"); };
+$("playGram").onclick = ()=>{ mode="gram"; topicsOn = new Set(TOPICS); nQ = 40; SFX.coin(); show("sHow"); };
 $("toSetup").onclick = ()=>{ SFX.click(); drawSetup(); show("sSetup"); };
 $("startBtn").onclick = ()=>{ SFX.good(); newGame(); };
 
