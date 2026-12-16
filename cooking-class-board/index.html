@@ -147,6 +147,11 @@ nav button:focus-visible,#ui button:focus-visible{outline:3px solid var(--orange
 .stu .sent{width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px}
 .stu .sent div{background:rgba(252,243,231,.15);border-radius:14px;padding:10px 12px;font:600 15px/1.35 Nunito,system-ui,sans-serif}
 .stu .cnt{font:700 13px/1 Nunito,system-ui,sans-serif;color:#6b6f9a;text-align:right}
+
+.ger{margin-top:8px;font:700 14px/1.35 Nunito,system-ui,sans-serif;color:#b0174f}
+.ger summary{cursor:pointer;font-weight:900}
+.ger div{margin-top:4px;color:#1d2160}.ger s{color:#c0392b}.ger b{color:#1a8a4a}
+.gok{display:inline-block;margin-top:8px;font:900 13px/1 Nunito,system-ui,sans-serif;color:#1a8a4a}
 </style>
 </head>
 <body>
@@ -230,29 +235,80 @@ if(JOIN){
 /* ---------- student phone: send to the board ---------- */
 {
 const SK='cookboard.stu.v1',ST=store.get(SK,{nm:'',sent:[]});const saveS=()=>store.set(SK,ST);
-let peer=null,conn=null,P=null,retryT=0,queue=[];
+let peer=null,conn=null,P=null,retryT=0,queue=[],lastChk=null,busy=false;
+const F_PRON=/\b(I|me|my|mine|we|us|our|you|your)\b/i;
+const F_CONTR=/\b[a-z]+n['’]t\b|\b(it|that|there|they|we|you|i|he|she|what|who)['’](s|re|ll|ve|m|d)\b/i;
+function styleErrors(text){const e=[];
+ if(F_PRON.test(text.replace(/\bUS\b/g,''))) e.push({wrong:(text.replace(/\bUS\b/g,'').match(F_PRON)||[''])[0],fix:'people / students',why:'Academic style: avoid I / we / you.'});
+ const c=text.match(F_CONTR); if(c) e.push({wrong:c[0],fix:'full form (cannot, it is …)',why:'Academic style: no short forms.'});return e}
+function britishOK(word,reps){const w=String(word).toLowerCase();
+ const alts=[w.replace(/our/g,'or'),w.replace(/isation/g,'ization').replace(/ise/g,'ize').replace(/ising/g,'izing').replace(/ised/g,'ized'),w.replace(/yse/g,'yze'),w.replace(/tre$/,'ter'),w.replace(/lled$/,'led').replace(/lling$/,'ling'),w.replace(/ogue$/,'og'),w.replace(/mme$/,'m')];
+ return (reps||[]).some(r=>alts.includes(String(r.value||'').toLowerCase())&&String(r.value||'').toLowerCase()!==w)}
+function extraGrammar(text){const e=[];let m;
+ const pl=/\b(people|they|students|children|families|parents|teenagers|schools|cooks)\s+(is|was|has|does|doesn't|doesn’t)\b/i;
+ if((m=text.match(pl))){const f={is:'are',was:'were',has:'have',does:'do',"doesn't":"don't",'doesn’t':'don’t'}[m[2].toLowerCase()];e.push({wrong:m[0],fix:m[1]+' '+f,why:'Agreement: a plural subject needs a plural verb.'})}
+ const md=/\b(can|could|may|might|should|must|will|would)\s+to\s+([a-z]+)/i;
+ if((m=text.match(md))) e.push({wrong:m[0],fix:m[1]+' '+m[2],why:'No “to” after can / may / should / will.'});
+ const sg=/\b(cooking|food|it|he|she|everyone|every student|a student)\s+(save|help|make|give|cause|create|allow|reduce|improve|provide|offer|lead|need|have|do|go|become|mean|take|bring|keep|spend|cost|use|show|teach|change|affect|increase|learn|eat|know|want)\b/i;
+ if((m=text.match(sg))){const v=m[2].toLowerCase(),f=v==='have'?'has':v==='do'?'does':v==='go'?'goes':/(s|sh|ch|x)$/.test(v)?v+'es':v+'s';e.push({wrong:m[0],fix:m[1]+' '+f,why:'Agreement: a singular subject needs a verb with -s.'})}
+ return e}
+const PHRASE_RULES=/^(UPPERCASE_SENTENCE_START|PUNCTUATION_PARAGRAPH_END|SENTENCE_FRAGMENT|EN_A_VS_AN)$/;
+async function ltErrors(text,phrase){
+ const body=new URLSearchParams({text,language:'en-US',disabledCategories:'TYPOGRAPHY,STYLE,REDUNDANCY',level:'default'});
+ let r;try{r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body})}catch(e){throw {code:'down'}}
+ if(r.status===429) throw {code:'rate'}; if(!r.ok) throw {code:'down'};
+ const j=await r.json();
+ return (j.matches||[]).filter(m=>{const id=(m.rule&&m.rule.id)||'';return !/^COMMA_COMPOUND_SENTENCE/.test(id)&&!(phrase&&PHRASE_RULES.test(id))&&!(m.rule&&m.rule.issueType==='misspelling'&&britishOK(text.substr(m.offset,m.length),m.replacements))}).slice(0,6)
+  .map(m=>({wrong:text.substr(m.offset,m.length)||'…',fix:(m.replacements&&m.replacements[0]&&String(m.replacements[0].value))||'',why:String(m.shortMessage||m.message||'').slice(0,140)}));
+}
+async function checkGrammar(text,phrase){
+ let errs=[],ok=true;
+ for(let a=0;;a++){try{errs=await ltErrors(text,phrase);break}catch(e){
+  if(e&&e.code==='rate'&&a<2){const w=6+Math.floor(Math.random()*8);for(let s=w;s>0;s--){status('Many students are checking at once… '+s+' s');await new Promise(r=>setTimeout(r,1000))}continue}
+  ok=false;break}}
+ const add=(L)=>L.forEach(e=>{if(!errs.some(x=>x.wrong.toLowerCase().includes(e.wrong.toLowerCase())||e.wrong.toLowerCase().includes(x.wrong.toLowerCase())))errs.push(e)});
+ add(extraGrammar(text));if(!phrase)add(styleErrors(text));
+ return {errs:errs.slice(0,6),ok};
+}
+
 document.body.innerHTML=`<div class="stu"><h1>Class board</h1><div class="st" id="st">Connecting to room ${JOIN}…</div>
-<form class="card" id="f"><label for="nm">YOUR NAME</label><input id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Elif" value="${esc(ST.nm)}">
+<div class="card" id="look" style="text-align:center;align-items:center"><div style="font-size:64px;line-height:1">👀</div><div class="pr">Look at the screen</div><div class="bl" id="lk"></div><div style="font-size:15px;color:#555">The writing box opens when your teacher opens a class board.</div></div><form class="card" id="f" style="display:none"><label for="nm">YOUR NAME</label><input id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Elif" value="${esc(ST.nm)}">
 <div class="bl" id="bl">Waiting for the teacher…</div><div class="pr" id="pr"></div>
 <div id="tyw" style="display:none"><label for="ty">THIS SENTENCE IS A…</label><select id="ty"></select></div>
 <label for="tx">YOUR IDEA</label><textarea id="tx" maxlength="220" placeholder="Write here…"></textarea><div class="cnt" id="cnt"></div>
-<button class="go" id="go" type="submit">Send to the board</button></form><div class="sent" id="sent"></div></div>`;
+<div id="fb"></div><button class="go" id="go" type="submit">Check and send</button></form><div class="sent" id="sent"></div></div>`;
 const $=id=>document.getElementById(id);
 const drawSent=()=>{$('sent').innerHTML=ST.sent.slice(-8).reverse().map(s=>`<div>${s.ok?'✓':'…'} ${esc(s.tx)}</div>`).join('')};
-const setPrompt=m=>{P=m;$('bl').textContent=m.label;$('pr').textContent=m.prompt;$('tx').maxLength=m.max||220;
+const setPrompt=m=>{const look=!m.b;$('look').style.display=look?'':'none';$('f').style.display=look?'none':'';if(look){$('lk').textContent=m.label||'';P=null;return}
+ P=m;$('bl').textContent=m.label;$('pr').textContent=m.prompt;$('tx').maxLength=m.max||220;
  $('tyw').style.display=m.typed?'':'none';if(m.typed)$('ty').innerHTML=(m.types||[]).map(t=>`<option>${esc(t)}</option>`).join('');cnt()};
 const cnt=()=>{$('cnt').textContent=$('tx').value.length+' / '+((P&&P.max)||220)};
 $('tx').addEventListener('input',cnt);
 const status=t=>{$('st').textContent=t};
 const flush=()=>{if(!conn||!conn.open)return;queue.forEach(m=>{try{conn.send(m)}catch(e){}})};
-$('f').addEventListener('submit',e=>{e.preventDefault();
+const sendNote=(nm,tx,chk)=>{
+ const m={t:'note',id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),b:P.b,nm,tx,ty:P.typed?$('ty').value:'',er:chk.ok?chk.errs:null};
+ ST.sent.push({id:m.id,tx,ok:false});ST.sent=ST.sent.slice(-30);saveS();queue.push(m);flush();
+ $('tx').value='';cnt();drawSent();$('fb').innerHTML='';lastChk=null;
+ status((conn&&conn.open?'Sent!':'Saved – it will be sent when you reconnect.')+(chk.ok?(chk.errs.length?'':' No grammar mistakes ✓'):' (Grammar check not available.)'));
+};
+const fbHTML=(chk)=>`<div style="background:#fff0f5;border:3px solid #ff80d8;border-radius:16px;padding:12px 14px;color:#1d2160"><b>${chk.errs.length} possible mistake${chk.errs.length>1?'s':''}</b><ul style="margin:8px 0 10px;padding-left:20px">${chk.errs.map(e=>`<li><s style="color:#c0392b">${esc(e.wrong)}</s>${e.fix?` → <b style="color:#1a8a4a">${esc(e.fix)}</b>`:''} <span style="font-size:14px;color:#555">${esc(e.why)}</span></li>`).join('')}</ul><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="go" id="fix" style="font-size:16px;padding:12px 16px;flex:1">Correct it</button><button type="button" class="go" id="anyway" style="font-size:16px;padding:12px 16px;flex:1;background:#cdd0ff">Send anyway</button></div></div>`;
+$('fb').addEventListener('click',e=>{
+ if(e.target.id==='fix'&&lastChk){let t=$('tx').value;lastChk.errs.forEach(x=>{if(x.fix&&!/full form|people \//.test(x.fix))t=t.replace(x.wrong,x.fix)});$('tx').value=t;cnt();$('fb').innerHTML='';lastChk=null;$('tx').focus();status('Check your sentence and press “Check and send” again.')}
+ if(e.target.id==='anyway'&&lastChk){const nm=clean($('nm').value,24),tx=clean($('tx').value,(P&&P.max)||220);if(nm&&tx&&P)sendNote(nm,tx,lastChk)}
+});
+$('tx').addEventListener('input',()=>{if(lastChk){lastChk=null;$('fb').innerHTML=''}});
+$('f').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
  const nm=clean($('nm').value,24),tx=clean($('tx').value,(P&&P.max)||220);
  if(!nm){$('nm').focus();status('Write your name first.');return}
  if(!tx){$('tx').focus();return}
  if(!P){status('Wait for the teacher’s screen to connect.');return}
- ST.nm=nm;const m={t:'note',id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),b:P.b,nm,tx,ty:P.typed?$('ty').value:''};
- ST.sent.push({id:m.id,tx,ok:false});ST.sent=ST.sent.slice(-30);saveS();queue.push(m);flush();
- $('tx').value='';cnt();drawSent();status(conn&&conn.open?'Sent!':'Saved – it will be sent when you reconnect.');
+ ST.nm=nm;saveS();busy=true;$('go').disabled=true;$('go').textContent='Checking…';status('Checking your grammar…');
+ const phrase=!/^(thesis|body)/.test(P.b);
+ const chk=await checkGrammar(tx,phrase);
+ busy=false;$('go').disabled=false;$('go').textContent='Check and send';
+ if(chk.ok&&chk.errs.length){lastChk=chk;$('fb').innerHTML=fbHTML(chk);status('Fix your mistakes, or send anyway.');return}
+ sendNote(nm,tx,chk);
 });
 function connect(){
  if(!peer||peer.destroyed)return;if(peer.disconnected){retryT=setTimeout(connect,2000);return}
@@ -354,14 +410,15 @@ const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[M
 if(!/^[A-Z0-9]{4}$/.test(H.code))H.code=newCode();
 const saveH=()=>store.set(HK,H);saveH();
 const joinURL=()=>{const p=new URLSearchParams();p.set('join',H.code);['ph','pp','pa','ps'].forEach(k=>{if(QS.get(k))p.set(k,QS.get(k))});return location.origin+location.pathname+'?'+p.toString()};
-let peer=null,conns=new Set(),live=false,tries=0,retryT=0,curBoard='reasons';
+let peer=null,conns=new Set(),live=false,tries=0,retryT=0,curBoard='';
 const roomBtn=document.createElement('button');roomBtn.id='room';roomBtn.innerHTML=`<i></i>Room <b>${H.code}</b> · <span id="nstu">0</span> students`;document.body.appendChild(roomBtn);
 const ov=document.createElement('div');ov.id='ov';ov.innerHTML=`<div class="box"><h2>Join the class board</h2><div>Scan the code with your phone</div><div class="qrbig" id="qrbig"></div><div class="code">${H.code}</div><div class="lnk" id="lnk"></div><button class="close" id="ovc">Start</button></div>`;document.body.appendChild(ov);
 const fillQR=()=>{const u=joinURL(),s=qrSvg(u);document.getElementById('qrbig').innerHTML=s||'<div class="empty">QR could not load – use the link below.</div>';document.getElementById('lnk').textContent=u;document.querySelectorAll('.bqr i').forEach(x=>x.innerHTML=s)};
 roomBtn.onclick=e=>{e.stopPropagation();fillQR();ov.classList.add('open')};
 ov.onclick=e=>{if(e.target===ov||e.target.id==='ovc')ov.classList.remove('open')};
 const liveUI=()=>{roomBtn.classList.toggle('live',live);document.getElementById('nstu').textContent=conns.size};
-const noteHTML=n=>`<div class="note${n.pin?' pin':''}" data-n="${n.id}">${n.ty?`<span class="ty">${esc(n.ty)}</span>`:''}<div>${esc(n.tx)}</div><span class="who">${esc(n.nm)}</span><span class="nb"><button data-pin="${n.id}" aria-label="Pin">★</button><button data-del="${n.id}" aria-label="Remove">×</button></span></div>`;
+const errHTML=n=>!Array.isArray(n.er)?'':n.er.length?`<details class="ger"><summary>✎ ${n.er.length} grammar mistake${n.er.length>1?'s':''}</summary>${n.er.map(e=>`<div><s>${esc(e.wrong)}</s>${e.fix?` → <b>${esc(e.fix)}</b>`:''}</div>`).join('')}</details>`:'<span class="gok">✓ grammar</span>';
+const noteHTML=n=>`<div class="note${n.pin?' pin':''}" data-n="${n.id}">${n.ty?`<span class="ty">${esc(n.ty)}</span>`:''}<div>${esc(n.tx)}</div>${errHTML(n)}<span class="who">${esc(n.nm)}</span><span class="nb"><button data-pin="${n.id}" aria-label="Pin">★</button><button data-del="${n.id}" aria-label="Remove">×</button></span></div>`;
 function drawBoard(b){const el=document.querySelector(`.board[data-b="${b}"]`);if(!el)return;
  const L=H.notes.filter(n=>n.b===b).sort((x,y)=>(y.pin|0)-(x.pin|0)||x.at-y.at);
  el.querySelector('.notes').innerHTML=L.length?L.map(noteHTML).join(''):'';
@@ -378,14 +435,16 @@ function setupBoards(){
   const c=e.target.closest('[data-clear]');if(c){if(c.dataset.sure){H.notes=H.notes.filter(x=>x.b!==c.dataset.clear);saveH();drawBoard(c.dataset.clear);c.textContent='Clear';delete c.dataset.sure}else{c.dataset.sure=1;c.textContent='Click again to clear';setTimeout(()=>{if(c.dataset.sure){delete c.dataset.sure;c.textContent='Clear'}},3000)}return}
  },true);
 }
-function promptMsg(){const B=BOARDS[curBoard];return {t:'prompt',b:curBoard,label:B.label,prompt:B.prompt,max:B.max,typed:!!B.typed,types:TYPES}}
+let curTitle='';
+function promptMsg(){if(!curBoard)return {t:'prompt',b:'',label:curTitle,prompt:''};const B=BOARDS[curBoard];return {t:'prompt',b:curBoard,label:B.label,prompt:B.prompt,max:B.max,typed:!!B.typed,types:TYPES}}
 function broadcast(){const m=promptMsg();conns.forEach(c=>{try{if(c.open)c.send(m)}catch(e){}})}
 function addNote(m,conn){
- const b=BOARDS[m.b]?m.b:curBoard,B=BOARDS[b],tx=clean(m.tx,B.max),nm=clean(m.nm,24)||'Student';if(!tx)return;
+ const b=BOARDS[m.b]?m.b:curBoard,B=BOARDS[b];if(!B)return;const tx=clean(m.tx,B.max),nm=clean(m.nm,24)||'Student';if(!tx)return;
  const id=clean(m.id,40)||String(Date.now()+Math.random());
  if(H.notes.some(n=>n.id===id)){try{conn.send({t:'ack',id})}catch(e){}return}
  const ty=B.typed&&TYPES.includes(m.ty)?m.ty:'';
- H.notes.push({id,b,tx,nm,ty,at:Date.now()});if(H.notes.length>600)H.notes=H.notes.slice(-600);saveH();drawBoard(b);
+ const er=Array.isArray(m.er)?m.er.slice(0,6).map(e=>({wrong:clean(e&&e.wrong,80),fix:clean(e&&e.fix,80)})).filter(e=>e.wrong):null;
+ H.notes.push({id,b,tx,nm,ty,er,at:Date.now()});if(H.notes.length>600)H.notes=H.notes.slice(-600);saveH();drawBoard(b);
  try{conn.send({t:'ack',id})}catch(e){}
 }
 function startHost(){
@@ -404,7 +463,7 @@ function startHost(){
  });
 }
 let lastCur=-1;
-setInterval(()=>{if(cur!==lastCur){lastCur=cur;let b=S[cur].b;if(b&&b!==curBoard){curBoard=b;broadcast()}}},400);
+setInterval(()=>{if(cur!==lastCur){lastCur=cur;const sec=secs[cur],tp=sec.querySelector('.top'),tt=sec.querySelector('.ttl,.big');curTitle=[tp&&tp.textContent,tt&&tt.textContent].filter(Boolean).join(' · ');curBoard=S[cur].b||'';broadcast()}},400);
 setupBoards();liveUI();
 const waitPeer=(n)=>{if(typeof window.Peer==='function')startHost();else if(n>0)setTimeout(()=>waitPeer(n-1),500);else liveUI()};waitPeer(20);
 
